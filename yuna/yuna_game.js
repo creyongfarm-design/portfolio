@@ -154,7 +154,7 @@ const USE = {wf:[{at:[25.4, 1.35], k:"arcade", n:"PIXEL"}, {at:[26.4, 1.35], k:"
     // 헬스장 · 게임방 · 식당 (2026-11-23 감독님 "요가도 하고 러닝머신도 하고 세세한거 다 해줘")
     {at:[18.3, 10.75], k:"run", h:0, r:1.4}, {at:[19.8, 15.9], k:"yoga", h:0}, {at:[21.3, 10.5], k:"lift", h:0}, {at:[22.54, 13.3], k:"pullup", h:-PI / 2, r:1.0},
     {at:[22.3, 11.0], k:"bounce", h:-PI / 2, r:1.0}, {at:[22.55, 17.2], k:"squat", h:0}, {at:[26.3, 3.1], k:"pong", r:1.0}, {at:[28.45, 2.6], k:"claw"}, {at:[8.3, 1.05], k:"drink", h:PI}, {at:[27.2, 10.1], k:"read", h:0}],
-  s4:[{at:[27.7, 16.35], k:"vod", h:0.88}],
+  s4:[{at:[27.7, 16.35], k:"vod", h:0.88}, {at:[22.0, 7.95], k:"s4_film", h:PI, r:0.8}],   // 촬영 세트장 (2026-11-29)
   // 유나네 집 (2026-11-24 감독님 "집에 자전거라든지 마당도 갈수있게하고 이용거리들 많이 재밌게")
   roof:[{at:[26.0, 16.75], k:"squirt", h:0, r:1.0}],   // 물총 싸움 (2026-11-28)
   home1:[{at:[10.8, 16.4], k:"bike", r:1.1}, {at:[18.4, 6.9], k:"splash", h:0, r:1.25}, {at:[20.0, 3.6], k:"bbq", h:PI / 2}, {at:[16.95, 8.95], k:"easel", h:0}, {at:[2.0, 16.55], k:"flower", h:0}],
@@ -250,7 +250,8 @@ const BADGES = [
   ["gym", "🏋️", "헬스장 기구 4개 써 보기", r => GYM.filter(k => r.uses?.[k]).length >= 4],
   ["claw", "🧸", "인형뽑기 성공", r => (r.dolls || []).length > 0],
   ["tncup", "🏆", "동네 테니스 대회 우승", r => (r.cup?.tennis || 0) >= 1], ["swcup", "🥇", "동네 수영 대회 우승", r => (r.cup?.swim || 0) >= 1],
-  ["bumper", "🚗", "범퍼카 대결 1등", r => (r.bumper?.win || 0) >= 1], ["dodge", "🤾", "피구왕 (셋 다 아웃)", r => (r.dodge?.win || 0) >= 1], ["shop", "🍢", "분식집 알바왕 (손님 10명)", r => (r.shop?.bestN || 0) >= 10]];
+  ["bumper", "🚗", "범퍼카 대결 1등", r => (r.bumper?.win || 0) >= 1], ["dodge", "🤾", "피구왕 (셋 다 아웃)", r => (r.dodge?.win || 0) >= 1], ["shop", "🍢", "분식집 알바왕 (손님 10명)", r => (r.shop?.bestN || 0) >= 10],
+  ["film", "🎬", "영화인 (감독·촬영감독·배우 ⭐)", r => ["dir", "dp", "act"].every(k => r.film?.[k]?.star)], ["film6", "🎞️", "작품 여섯 편 다 찍기", r => Object.keys(r.film?.eps || {}).length >= 6]];
 
 const YU_HI = ["안녕하세요! 뭐 해요? 👀", "저 왔어요~ 😆", "우와 이거 뭐예요?", "같이 놀래요? 🥺", "오늘 바빠요?", "저 심심해요~ 😗", "저 보물 찾는 중이에요! ✨", "제 점프 볼래요? 🦘"];
 const RE_ANY = ["유나 왔어? 😊", "오늘도 신났네~ 😆", "이따 같이 놀자!", "엄마는 4층에 계셔 🌈", "옥상 수영장 가 봤어? 🏊‍♀️", "간식 먹었어? 🍪", "뛰지 말고 천천히~ 😅",
@@ -415,6 +416,82 @@ const CSS = `
 .yg-shop .tip{margin:0;text-align:center;font-size:11px;font-weight:600;opacity:.5}
 @keyframes ygShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (max-height:520px){.yg-shop{width:min(720px,calc(100% - 16px));grid-template-columns:1.15fr 1fr;padding:10px 12px;gap:8px}.yg-shop .hd{grid-column:1/-1}.yg-shop .cs{grid-column:1;grid-row:2/4}.yg-shop .tr{grid-column:2;grid-row:2}.yg-shop .mn{grid-column:2;grid-row:3}.yg-shop .tip{display:none}.yg-shop .c{min-height:0}.yg-shop .mn button{min-height:52px;padding:6px 0 5px}}
+/* 촬영 세트장: 촬영 모니터 패널 (2026-11-29) */
+.yg-film{pointer-events:auto;position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(480px,calc(100% - 16px));box-sizing:border-box;background:#1A1A1E;color:#F4F1EA;border:1px solid #34343B;border-radius:24px;padding:11px 12px 12px;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);z-index:6;display:grid;gap:9px;animation:ygUp .3s ease-out;touch-action:none;user-select:none;-webkit-user-select:none}
+.yg-film[hidden]{display:none}
+.yg-film .hd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14.5px}.yg-film .hd b{margin-right:auto;white-space:nowrap}
+.yg-film .hd span{font-variant-numeric:tabular-nums;white-space:nowrap;background:#2B2B31;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;color:#D9D4C8}.yg-film .hd .t{background:#E8A04A;color:#2A2A28}
+.yg-film .hd .q{border:0;background:#2B2B31;color:#A9A49B;width:28px;height:28px;border-radius:50%;font-size:13px;font-weight:800;padding:0;cursor:pointer}
+.yg-film .st{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;container-type:inline-size;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.yg-film .sky,.yg-film .gr{position:absolute;left:0;right:0}.yg-film .sky{top:0;bottom:0}.yg-film .gr{bottom:0;height:27%}
+.yg-film .prs span{position:absolute;transform:translate(-50%,-50%);line-height:1;opacity:.95}
+.yg-film .e-sageuk .sky{background:linear-gradient(#111836,#2A3970 72%,#3A4A86)}.yg-film .e-sageuk .gr{background:linear-gradient(#5B4936,#3A2D22)}
+.yg-film .e-zombie .sky{background:linear-gradient(#1C2922,#3C5A46 74%)}.yg-film .e-zombie .gr{background:repeating-linear-gradient(90deg,#6E7D66 0 9%,#63715C 9% 18%)}
+.yg-film .e-romance .sky{background:repeating-linear-gradient(102deg,transparent 0 13px,rgba(255,255,255,.2) 13px 14px),linear-gradient(#5B7896,#9FB6CA);background-size:28px 60px,auto;animation:fmRain .5s linear infinite}.yg-film .e-romance .gr{background:linear-gradient(#57626E,#3B444D)}
+.yg-film .e-space .sky{background:radial-gradient(circle at 12% 30%,#fff 0 .5px,transparent 1.2px),radial-gradient(circle at 46% 12%,#fff 0 .6px,transparent 1.3px),radial-gradient(circle at 72% 40%,#fff 0 .5px,transparent 1.2px),radial-gradient(circle at 92% 18%,#fff 0 .6px,transparent 1.3px),radial-gradient(circle at 30% 48%,#fff 0 .5px,transparent 1.1px),radial-gradient(circle at 70% 20%,#2C2658,#08081A 72%)}.yg-film .e-space .gr{background:linear-gradient(#9A9AA6,#62626E);border-radius:60% 60% 0 0/38% 38% 0 0;left:-8%;right:-8%}
+.yg-film .e-cf .sky{background:repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,255,255,.2) 0 7deg,transparent 7deg 14deg),linear-gradient(#FFE08A,#FFC64A)}.yg-film .e-cf .gr{background:linear-gradient(#E8604A,#C24937)}
+.yg-film .e-action .sky{background:linear-gradient(#35285C,#B8587A 55%,#F08A4B 80%,#FFC27A)}.yg-film .e-action .gr{background:linear-gradient(#3B3B46,#25252D)}
+@keyframes fmRain{to{background-position:-6px 60px,0 0}}
+.yg-film .ac{position:absolute;left:30%;top:68%;transform:translate(-50%,-50%);font-size:15cqw;line-height:1;z-index:3}
+.yg-film .ac.b{left:70%}
+.yg-film .ac.a em{scale:-1 1}
+.yg-film .ac em{display:block;font-style:normal;filter:drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.35))}
+.yg-film .ac::after{content:"";position:absolute;left:12%;right:12%;bottom:-5%;height:11%;border-radius:50%;background:rgba(0,0,0,.3);z-index:-1}
+.yg-film .ac i{position:absolute;left:50%;bottom:108%;transform:translateX(-50%) scale(.6);transform-origin:50% 100%;opacity:0;font-style:normal;font-size:3.5cqw;font-weight:800;line-height:1.32;letter-spacing:-.01em;color:#2A2A28;background:#fff;border-radius:2.6cqw;padding:1.3cqw 2.4cqw;width:max-content;max-width:44cqw;text-align:center;white-space:normal;word-break:keep-all;transition:opacity .14s,transform .18s cubic-bezier(.3,1.5,.6,1);box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.25);pointer-events:none}
+.yg-film .ac i.on{opacity:1;transform:translateX(-50%) scale(1)}
+.yg-film .ac.say em{animation:fmHop .42s ease 2}
+@keyframes fmHop{50%{transform:translateY(-13%) rotate(-4deg)}}
+.yg-film .ng{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1;opacity:0;z-index:2;pointer-events:none;white-space:nowrap}
+.yg-film .ng.on{opacity:1}
+.yg-film .ng.g-phone{left:80%;top:47%;font-size:7cqw;z-index:4}.yg-film .ng.g-phone.on{animation:fmBuzz .14s linear infinite}.yg-film .ng.g-phone.soft{font-size:5cqw}
+.yg-film .ng.g-boom{top:-16%;font-size:13cqw;z-index:4;transform:translate(-50%,-50%) rotate(180deg);transition:top .35s ease-out,opacity .1s}.yg-film .ng.g-boom.on{top:9%}.yg-film .ng.g-boom.soft.on{top:2%}
+.yg-film .ng.g-staff{top:55%;left:112%;font-size:8cqw;z-index:1;filter:brightness(.8)}.yg-film .ng.g-staff.on{animation:fmCross 2.7s linear forwards}.yg-film .ng.g-staff.soft{font-size:6cqw;filter:brightness(.6)}
+.yg-film .ng.g-cat{top:88%;left:-12%;font-size:8cqw;z-index:4}.yg-film .ng.g-cat.on{animation:fmCat 2.5s linear forwards}.yg-film .ng.g-cat.soft{font-size:5.5cqw}
+.yg-film .ng.g-odd{font-size:6.5cqw;z-index:2}.yg-film .ng.g-odd.soft{font-size:5cqw}
+@keyframes fmBuzz{0%,100%{transform:translate(-50%,-50%) rotate(-9deg)}50%{transform:translate(-46%,-50%) rotate(9deg)}}
+@keyframes fmCross{to{left:-14%}}
+@keyframes fmCat{from{left:-12%;transform:translate(-50%,-50%) scaleX(-1)}to{left:112%;transform:translate(-50%,-50%) scaleX(-1)}}
+.yg-film .ov{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:2cqw;padding:2.2cqw 3cqw;font:700 2.7cqw/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);z-index:6;pointer-events:none;letter-spacing:.02em}
+.yg-film .ov .rec{display:flex;align-items:center;gap:1.2cqw;opacity:.35}.yg-film .ov .rec::before{content:"";width:2cqw;height:2cqw;border-radius:50%;background:#E5484D}
+.yg-film .st.roll .ov .rec{opacity:1}.yg-film .st.roll .ov .rec::before{animation:fmBlink 1s steps(2) infinite}
+@keyframes fmBlink{50%{opacity:.15}}
+.yg-film .ov .sc{margin:0 auto;font-family:inherit;font-weight:800;letter-spacing:0;opacity:.9}
+.yg-film .st::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.42));z-index:5;pointer-events:none}
+.yg-film .vf{display:none;position:absolute;width:44%;height:62%;box-sizing:border-box;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 200cqw rgba(6,6,10,.64);z-index:4;pointer-events:none;transition:border-color .12s}
+.yg-film .vf.on{display:block}.yg-film .vf.out{border-color:#E5484D}
+.yg-film .vf u{position:absolute;left:50%;top:50%;width:5cqw;height:5cqw;transform:translate(-50%,-50%);background:linear-gradient(#fff,#fff) 50% 50%/100% 1.5px no-repeat,linear-gradient(#fff,#fff) 50% 50%/1.5px 100% no-repeat;opacity:.55}
+.yg-film .tg{display:none;position:absolute;transform:translate(-50%,-50%);font-size:5cqw;line-height:1;z-index:4;pointer-events:none;animation:fmBob .7s ease-in-out infinite}.yg-film .tg.on{display:block}
+@keyframes fmBob{50%{margin-top:-1.6cqw}}
+.yg-film.r-dp .ac{font-size:11.5cqw}.yg-film.r-dp .ac i{display:none}
+.yg-film.r-act .ac.a{left:46%;top:72%;font-size:21cqw}.yg-film.r-act .ac.b{left:84%;top:72%;font-size:11cqw}.yg-film.r-act .ac.a i{bottom:102%}
+.yg-film .cue{position:absolute;left:50%;top:9%;transform:translate(-50%,-8%);width:86%;box-sizing:border-box;background:rgba(18,18,22,.82);border:1px solid rgba(255,255,255,.14);border-radius:3cqw;padding:2.2cqw 3cqw 2.8cqw;display:grid;gap:1cqw;text-align:center;opacity:0;z-index:6;transition:opacity .15s,transform .2s;pointer-events:none;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.yg-film .cue.on{opacity:1;transform:translate(-50%,0)}
+.yg-film .cue small{font-size:3cqw;font-weight:800;color:#F2C078}.yg-film .cue.blind small{color:#9C97A6}
+.yg-film .cue b{font-size:4.5cqw;font-weight:800;line-height:1.3;letter-spacing:-.01em;word-break:keep-all}
+.yg-film .cue u{display:block;height:.9cqw;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:.6cqw}.yg-film .cue u s{display:block;height:100%;width:100%;background:#E8A04A;border-radius:9px}
+.yg-film .sl{position:absolute;left:50%;top:50%;width:64%;transform:translate(-50%,-42%) scale(.7);opacity:0;z-index:8;pointer-events:none;transition:opacity .16s,transform .22s cubic-bezier(.3,1.4,.6,1)}
+.yg-film .sl.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.yg-film .sl .arm{height:4.2cqw;border-radius:1cqw 1cqw 0 0;background:repeating-linear-gradient(115deg,#F4F1EA 0 5cqw,#17171A 5cqw 10cqw);transform-origin:0 100%;transform:rotate(-17deg);transition:transform .09s ease-in;box-shadow:0 0 0 1px #000}
+.yg-film .sl.clap .arm{transform:rotate(0)}
+.yg-film .sl .bd{background:#17171A;border:1px solid #000;border-top:.9cqw solid #F4F1EA;border-radius:0 0 2cqw 2cqw;padding:2.4cqw 3cqw 3cqw;display:grid;gap:1.2cqw;text-align:center;box-shadow:0 2cqw 5cqw rgba(0,0,0,.5)}
+.yg-film .sl small{font:700 2.2cqw/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#8E8A82}.yg-film .sl b{font-size:6.2cqw;font-weight:900;letter-spacing:.02em;color:#fff;line-height:1.1}.yg-film .sl span{font-size:3cqw;font-weight:700;color:#F2C078;line-height:1.35;word-break:keep-all}
+.yg-film .sl.end b{font-size:5.4cqw}
+.yg-film .big{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-7deg) scale(2);opacity:0;font-size:12cqw;font-weight:900;letter-spacing:.02em;line-height:1;white-space:nowrap;padding:1.2cqw 3.4cqw 1.6cqw;border:1cqw solid currentColor;border-radius:2.4cqw;background:rgba(10,10,14,.35);z-index:7;pointer-events:none}
+.yg-film .big.on{animation:fmStamp 1.35s ease-out forwards}
+.yg-film .big.ok{color:#5FD3BB}.yg-film .big.ng{color:#FF6B6B}.yg-film .big.bad{color:#B9B4C4;font-size:9cqw}.yg-film .big.cut{color:#F2C078}.yg-film .big.cue{color:#fff;font-size:7cqw;border-width:.6cqw}
+@keyframes fmStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(2)}14%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.94)}22%{transform:translate(-50%,-50%) rotate(-7deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}}
+.yg-film .msg{margin:0;min-height:36px;display:flex;align-items:center;font-size:13px;font-weight:600;line-height:1.38;color:#CFC9BD;word-break:keep-all}
+.yg-film .ct{min-height:62px;display:grid;align-items:stretch}
+.yg-film .ct button{font:inherit;border:0;cursor:pointer;border-radius:18px;font-weight:800;font-size:17px;min-height:60px;color:#2A2A28;transition:transform .08s,filter .15s;-webkit-tap-highlight-color:transparent}
+.yg-film .ct button:active{transform:scale(.96)}
+.yg-film .ct .main{background:#E8A04A;position:relative;overflow:hidden}
+.yg-film .ct .cut,.yg-film .ct .ngb{background:#E5484D;color:#fff}.yg-film .ct .cut[disabled]{filter:grayscale(.7) brightness(.6)}
+.yg-film .ct .ok{background:#4DAA97;color:#fff}
+.yg-film .ct .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yg-film .ct .emo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.yg-film .ct .emo button{background:#2B2B31;box-shadow:inset 0 0 0 1px #3D3D45;font-size:34px;line-height:1;padding:0}
+.yg-film .ct .mash span{font-size:24px;vertical-align:-3px}.yg-film .ct .mash i{position:absolute;left:0;bottom:0;height:6px;width:0;background:#2A2A28;opacity:.55;transition:width .08s}
+.yg-film .ct .pad{min-height:84px;border:1.5px dashed #4A4A54;border-radius:18px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#A9A49B;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.03) 22px 23px);touch-action:none}
+@media (max-height:520px){.yg-film{width:min(760px,calc(100% - 16px));grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);padding:9px 10px;gap:8px 10px;align-items:start}.yg-film .hd{grid-column:1/-1}.yg-film .st{grid-column:1;grid-row:2/4}.yg-film .msg{grid-column:2;grid-row:2;align-items:flex-start;min-height:54px}.yg-film .ct{grid-column:2;grid-row:3;align-self:end}.yg-film .ct .emo{grid-template-columns:repeat(2,1fr)}.yg-film .ct .emo button{min-height:50px;font-size:28px}}
 .yg-tm{position:absolute;left:50%;top:31%;transform:translateX(-50%);pointer-events:none;text-align:center;font-weight:900;font-size:30px;letter-spacing:.02em;white-space:nowrap;opacity:0;color:#3A8A78;text-shadow:0 2px 0 rgba(255,255,255,.95),0 6px 18px rgba(40,20,60,.35)}
 .yg-tm small{display:block;font-size:13px;font-weight:800;margin-top:3px;color:#5A5048;letter-spacing:0}
 .yg-tm[data-g="perfect"]{color:#F0A020;font-size:34px}.yg-tm[data-g="early"],.yg-tm[data-g="late"]{color:#8E86B0;font-size:24px}
@@ -631,8 +708,8 @@ Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET)
     } catch(e){ console.warn("동네 연결", f, e); } });
 });
 /* 동네 놀이 (ACTS 형식. give = 끝나면 손에 듦, anim = 도는 동안 소품 움직임) */
-const PLAYS = [["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
-const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
+const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
+const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
 const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge"]);
 const AREA_PLAY = ["pk_slide", "pk_merry", "pk_seesaw", "pk_sand", "pk_fountain", "pk_duck", "pk_icecream", "tw_gacha", "tw_slime", "tw_tteok", "tw_fishcake", "tw_bungeo", "tw_store", "tw_bell"];
 const GACHA = [["🦖", "공룡 피규어"], ["🦄", "유니콘 키링"], ["🐰", "토끼 지우개"], ["💍", "반짝 반지"], ["🚀", "로켓 팽이"], ["🧸", "곰돌이 자석"], ["🌈", "무지개 스티커"], ["👑", "황금 왕관 캡슐", 1]];
@@ -715,7 +792,7 @@ Object.assign(ACTS, {
   tw_bungeo:{ms:3400, pose:"drink", lb:["🐟", "붕어빵"], say:"붕어빵 3개요! 팥으로요 🐟", fx:["🐟", "♨️"], done:"🐟 붕어빵 사 먹기", end:"따끈따끈 🐟", give:["🐟"]},
   tw_store:{ms:3000, pose:"drink", lb:["🏪", "편의점"], say:"뭐 먹지~ 🤔", fx:["🍙", "🥛", "🍫"], done:"🏪 골목 편의점 간식", end:"아빠한텐 비밀 😋", give:["🍙", "🥛", "🍫", "🍬"]}});
 Object.assign(USE_LB, {gy_race:["🏊", "50m 수영 시합"], ct_tennis:["🎾", "테니스 치기"], ct_wall:["🧱", "벽치기 연습"], squirt:["💦", "물총 싸움"]});
-Object.assign(USE_LB, {pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
+Object.assign(USE_LB, {s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
 const AREA_NPC_TALK = {
   ice:[["아저씨 무슨 맛 있어요?", "딸기, 초코, 바닐라~ 오늘은 메론맛도 있어 🍈", "메론맛 궁금하다!"], ["아저씨 트럭 어디로 가요?", "해 지면 강가 공원으로 가지 🚚", "나도 데려가 주세요 😆"]],
   kid:[["연재야 뭐 해?", "개미 구경! 이거 봐 🐜", "우와 줄 서서 간다!"], ["같이 그네 탈래?", "좋아! 누가 더 높이 가나 시합 😎", "내가 이길걸?"], ["너 숙제 했어?", "아… 아직 😱", "나도 😅"]],
@@ -1035,7 +1112,7 @@ export function start(api){
       r.onclick = () => { panel.hidden = true; openRace(); }; panel.append(r); }
     { const h = document.createElement("p"); h.className = "yg-sec"; h.innerHTML = "🎮 놀이 하러 가기 <small>누르면 그 자리까지 데려다줘요</small>"; panel.append(h);   // 2026-11-29 감독님 "피구는 어디서해??"
       const g = document.createElement("div"); g.className = "yg-plays";
-      PLAYS.forEach(pl => { if(!AREA_MOD[pl[0]]) return; const b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span><b></b><small></small>"; b.querySelector("span").textContent = pl[2]; b.querySelector("b").textContent = pl[3]; b.querySelector("small").textContent = pl[4]; b.onclick = () => goPlay(pl); g.append(b); });
+      PLAYS.forEach(pl => { if(!AREA_MOD[pl[0]] && !TOWER_F.includes(pl[0])) return; const b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span><b></b><small></small>"; b.querySelector("span").textContent = pl[2]; b.querySelector("b").textContent = pl[3]; b.querySelector("small").textContent = pl[4]; b.onclick = () => goPlay(pl); g.append(b); });
       panel.append(g); const h2 = document.createElement("p"); h2.className = "yg-sec"; h2.textContent = "📋 할 일"; panel.append(h2);
       if(S.char && S.char !== "yu"){ const n = document.createElement("p"); n.className = "yg-note"; n.textContent = "심부름(할 일)은 유나로 바꾸면 할 수 있어요."; panel.append(n); } }
     (S.char && S.char !== "yu" ? [] : QUESTS).forEach(q => { const r = document.createElement("button"); r.type = "button"; r.className = "yg-row" + (Q === q ? " cur" : "");
@@ -1051,7 +1128,7 @@ export function start(api){
     toast(`${CH[k].e} ${ro(CH[k].full)} 놀아요`, k === "yu" ? "할 일 · 놀이 · 보물 찾기" : "놀이 · 보물 찾기를 할 수 있어요", 2200, true); }
   function goPlay(pl){ const [f, k, em, nm, where] = pl; panel.hidden = true; if(S.busy && !S.boat){ toast("지금 하는 놀이가 끝나면 갈 수 있어요", "", 1400); return; } if(S.boat) landBoat();
     endGame(); if(Q){ E()?.playActor("fr", null); Q = null; setCarry(""); } S.goto = {f, k, em, nm, where}; renderCard();
-    if(S.floor === f) setup(); else { sfx("blip"); walkTo({f:S.floor, to:f, spawn:AREA[f].spawn}); } }
+    if(S.floor === f) setup(); else if(AREA[f]){ sfx("blip"); walkTo({f:S.floor, to:f, spawn:AREA[f].spawn}); } else ride(f); }   // 타워 층(4층 세트장)은 엘리베이터로
   function begin(q){
     S.goto = null; endGame(); Q = q; step = 0; setCarry(""); REQ = null; E()?.playActor("fr", null); S.frF = null; S.trail = [];
     if(q.id === "party"){ step = rec.partyCh || 0; S.secret = rec.partySecret ?? 3; q.steps.forEach(x => { if(x.goAuto) x.go = null; }); }
@@ -1141,6 +1218,7 @@ export function start(api){
     if(was === "bumper") bpClean(wasG);
     if(was === "dodge") dgClean();
     if(was === "shop"){ if(shEl) shEl.hidden = true; if(wasG.back) e?.playSet({pos:wasG.back}); }
+    if(was === "film"){ if(fmEl) fmEl.hidden = true; fmKeys.clear(); if(wasG.back) e?.playSet({pos:wasG.back}); }
     if(was === "race"){ e?.playSet({auto:null, camLock:null, camLead:null, cam:{el:0.62, d:5.2}}); if(wasG.phase !== "end" && S.floor === "gym") rcClean(wasG.riv); } }
   /* ================= 새 놀이 셋 (2026-11-28 감독님 "다 만들어"): 범퍼카 쿵쿵 대결 · 학교 피구 · 분식집 알바 ================= */
   const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -1314,6 +1392,174 @@ export function start(api){
     shEl.hidden = true; toast(ok ? `🏆 알바왕 유나! 손님 ${G.served}명` : `🍢 영업 끝! 손님 ${G.served}명`, `오늘 매출 ${shWon(G.money)}` + (ok ? " · ⭐ +1" : ` · ${SH_GOAL}명 받으면 ⭐`), 3200, true);
     npcSay("@aunt", ok ? "오늘 알바비는 떡볶이 곱빼기다! 😆" : "수고했어~ 다음엔 더 잘할 거야 😊", 2600); E()?.playEmote?.("yu", ok ? "🏆" : "😊", 1500); firstUse("tw_shop", "🍢 분식집 알바"); renderCard(); later0(1200, checkBadges); later(3000, () => endGame()); }
   window.__ygSH = {start:() => shStart((USE.town || []).find(u => u.k === "tw_shop")), add:k => shAdd(k), serve:k => shServe(k), g:() => G};   // 시험용
+  /* ================= 촬영 세트장 (4층 백록당 호리존, 2026-11-29 감독님 "촬영 세트장도 만들까 감독 체험하고 촬영감독 체험 배우 체험도 하고 다양한 에피소드로 재밌게") =================
+     촬영 모니터 패널 하나로 세 가지 체험. 작품(에피소드) 여섯 편이 돌아가며 나옴.
+     감독 = NG가 보이면 컷, 끝까지 깨끗하면 OK (7테이크) · 촬영감독 = 뷰파인더를 끌어 배우를 화면 안에 (40초) · 배우 = 지문에 맞는 표정 고르기 + 액션 연타 (7컷) */
+  const FM_EMO = {"😡":"화난", "😱":"놀란", "😭":"우는", "😎":"멋진", "😋":"맛있는", "😂":"웃는", "😍":"설레는", "🤢":"찡그린", "😴":"졸린", "🥶":"덜덜 떠는"};
+  const FM_EPS = [
+    {id:"sageuk", em:"🏯", t:"달빛 주막의 결투", a:["🤺", "검객"], b:["🥷", "자객"], pr:[["🌕", 82, 20, 13], ["🛖", 13, 52, 20], ["🏮", 29, 34, 6]], odd:["🥤", "조선 시대에 테이크아웃 컵이 있어요", 21, 76],
+      pairs:[["멈춰라! 떡볶이 값은 내고 가야지!", "외상이오. 다음 달에 갚겠소."], ["네 정체가 무엇이냐!", "지나가던… 배달부요."], ["칼을 뽑아라!", "잠깐, 신발 끈 좀 묶고."]],
+      cues:[["화를 내며", "네 이놈! 감히 내 떡볶이를!", "😡"], ["깜짝 놀라며", "아니, 자객이 둘이나?!", "😱"], ["슬프게", "스승님… 흑흑", "😭"], ["멋지게", "내 칼을 받아라.", "😎"], ["맛있게", "주모, 국밥 맛이 일품이오!", "😋"], ["크게 웃으며", "하하하! 속았지?", "😂"]], mash:["🗡️", "칼싸움 장면! 챙챙챙!"]},
+    {id:"zombie", em:"🧟", t:"급식실의 좀비", a:["🧟", "좀비"], b:["🧑‍🍳", "조리사님"], pr:[["🍛", 86, 50, 10], ["🪟", 14, 26, 12], ["🪟", 50, 26, 12]], odd:["🤳", "좀비가 셀카를 찍고 있어요", 16, 60],
+      pairs:[["으어어… 배… 고… 파…", "줄 서세요! 새치기 금지!"], ["으어… 뇌… 뇌…", "오늘 메뉴는 카레예요."], ["크아아아!", "편식하면 안 돼요. 당근도 먹어요."]],
+      cues:[["깜짝 놀라며", "으악! 좀비다!", "😱"], ["찡그리며", "웩, 이게 무슨 냄새야", "🤢"], ["슬프게", "내 친구가… 좀비가 됐어", "😭"], ["화를 내며", "내 급식 건드리지 마!", "😡"], ["맛있게", "어? 카레는 맛있네?", "😋"], ["졸린 듯이", "좀비도… 졸려…", "😴"]], mash:["🏃", "도망치는 장면! 다다다다!"]},
+    {id:"romance", em:"☔", t:"비 오는 날의 우산", a:["🧑‍🦱", "남자"], b:["👩‍🦰", "여자"], pr:[["🌧️", 22, 16, 12], ["🌧️", 70, 13, 14], ["☂️", 50, 50, 9], ["🪑", 88, 66, 9]], odd:["🌞", "비 오는 장면인데 해가 쨍쨍해요", 48, 17],
+      pairs:[["우산… 같이 쓰실래요?", "저 우비 입었는데요."], ["저… 할 말이 있어요.", "붕어빵 사 달라고요?"], ["첫눈에 반했습니다!", "지금 비 오는데요."]],
+      cues:[["설레며", "혹시… 저 좋아하세요?", "😍"], ["슬프게", "가지 마세요…", "😭"], ["크게 웃으며", "하하, 농담이에요!", "😂"], ["깜짝 놀라며", "네?! 결혼이요?!", "😱"], ["덜덜 떨며", "비를 맞아서… 으으 추워", "🥶"], ["화를 내며", "내 붕어빵 누가 먹었어!", "😡"]], mash:["🏃", "빗속을 달리는 장면! 다다다!"]},
+    {id:"space", em:"🚀", t:"달나라 떡볶이 배달", a:["👩‍🚀", "배달원"], b:["👽", "외계인"], pr:[["🌍", 16, 22, 15], ["🚀", 88, 46, 13], ["✨", 60, 14, 5], ["✨", 38, 30, 4]], odd:["🚌", "우주에 마을버스가 지나가요", 52, 40],
+      pairs:[["배달 왔습니다! 떡볶이 2인분!", "…매운맛은 안 시켰는데."], ["여기가 달나라 3번지 맞나요?", "옆 분화구예요."], ["지구에서 여기까지 왔어요.", "배달비는 못 드려요."]],
+      cues:[["깜짝 놀라며", "외, 외계인이다!", "😱"], ["맛있게", "달에서 먹는 떡볶이 최고!", "😋"], ["멋지게", "지구는 내가 지킨다.", "😎"], ["슬프게", "지구가 그리워…", "😭"], ["크게 웃으며", "무중력이다~ 둥둥!", "😂"], ["찡그리며", "우주 식량은 맛없어…", "🤢"]], mash:["🚀", "로켓 발사 장면! 꾹꾹꾹!"]},
+    {id:"cf", em:"🍜", t:"크레용 라면 광고", a:["👩‍🍳", "모델"], b:["🐶", "강아지"], pr:[["🍜", 50, 56, 12], ["✨", 20, 22, 6], ["✨", 80, 26, 7]], odd:["🍕", "라면 광고인데 피자가 놓여 있어요", 14, 70],
+      pairs:[["후루룩~ 바로 이 맛이야!", "멍! (나도 한 입만)"], ["국물이~ 끝내줘요!", "멍멍! (광고비는 간식으로)"], ["크레용 라면, 지금 만나 보세요!", "왈! (면이 다 불었어요)"]],
+      cues:[["맛있게", "음~ 바로 이 맛!", "😋"], ["깜짝 놀라며", "이 가격에 이 맛이?!", "😱"], ["설레며", "첫 입에 반했어요", "😍"], ["크게 웃으며", "온 가족이 하하호호!", "😂"], ["화를 내며", "앗 뜨거! 누가 이렇게 끓였어!", "😡"], ["멋지게", "라면은, 크레용.", "😎"]], mash:["🥢", "면치기 장면! 후루루룩!"]},
+    {id:"action", em:"🌇", t:"옥상 추격전", a:["🕵️", "형사"], b:["🦹", "악당"], pr:[["🏢", 12, 40, 18], ["🏙️", 86, 36, 20], ["🚁", 60, 15, 9]], odd:["🛴", "악당이 킥보드를 타고 왔어요", 88, 72],
+      pairs:[["거기 서!", "싫은데요~"], ["넌 이미 포위됐다!", "혼자 오셨잖아요."], ["가방 내놔!", "제 도시락인데요?"]],
+      cues:[["멋지게", "게임은 끝났다.", "😎"], ["화를 내며", "거기 서라니까!", "😡"], ["깜짝 놀라며", "뭐?! 쌍둥이였어?!", "😱"], ["크게 웃으며", "하하, 잡았다 요놈!", "😂"], ["슬프게", "내 선글라스가… 깨졌어", "😭"], ["졸린 듯이", "밤새 잠복했더니… 졸려", "😴"]], mash:["🏃", "추격 장면! 다다다다!"]}];
+  const FM_NG = {phone:"배우 휴대폰이 울렸어요 📱", boom:"붐 마이크가 화면에 들어왔어요 🎤", staff:"스태프가 커피 들고 지나갔어요 ☕", laugh:"배우가 웃음이 터졌어요 🤣", cat:"고양이 크레파스가 난입했어요 🐈", forgot:"배우가 대사를 까먹었어요 😅"};
+  const FM_ROLE = {dir:["🎬", "감독"], dp:["🎥", "촬영감독"], act:["🎭", "배우"]};
+  const FM_TAKES = 7, FM_DP_MS = 40000, FM_FW = 0.44, FM_FH = 0.62;
+  let fmEl = null;
+  const fq = s => fmEl.querySelector(s);
+  function fmBuild(){ if(fmEl) return fmEl; fmEl = document.createElement("div"); fmEl.className = "yg-film"; fmEl.hidden = true;
+    fmEl.innerHTML = '<div class="hd"><b></b><span class="n"></span><span class="t"></span><button class="q" type="button" data-a="quit" aria-label="그만하기">✕</button></div>'
+      + '<div class="st"><div class="sky"></div><div class="gr"></div><div class="prs"></div><span class="ng"></span><span class="ac a"><em></em><i></i></span><span class="ac b"><em></em><i></i></span><span class="tg">🎯</span><div class="vf"><u></u></div>'
+      + '<div class="ov"><span class="rec">REC</span><span class="sc"></span><span class="tc"></span></div><div class="cue"><small></small><b></b><u><s></s></u></div>'
+      + '<div class="sl"><div class="arm"></div><div class="bd"><small>CREYONG PICTURES</small><b></b><span></span></div></div><div class="big"></div></div>'
+      + '<p class="msg"></p><div class="ct"></div>';
+    fmEl.addEventListener("pointerdown", ev => { ev.stopPropagation(); const b = ev.target.closest("[data-a]"); if(b){ ev.preventDefault(); fmAct(b.dataset.a); return; }
+      if(G?.type === "film" && G.role === "dp" && G.phase === "run" && ev.target.closest(".st, .pad")){ ev.preventDefault(); const el = ev.target.closest(".st, .pad"); G.drag = {id:ev.pointerId, x:ev.clientX, y:ev.clientY, k:el.classList.contains("pad") ? 1.35 : 1}; try { el.setPointerCapture(ev.pointerId); } catch(e){} } });
+    fmEl.addEventListener("pointermove", ev => { const d = G?.type === "film" && G.drag; if(!d || d.id !== ev.pointerId) return; const r = fq(".st").getBoundingClientRect();
+      fmFrame(G.fx + (ev.clientX - d.x) / r.width * d.k, G.fy + (ev.clientY - d.y) / r.height * d.k); d.x = ev.clientX; d.y = ev.clientY; });
+    ["pointerup", "pointercancel"].forEach(k => fmEl.addEventListener(k, ev => { if(G?.type === "film" && G.drag?.id === ev.pointerId) G.drag = null; }));
+    ["click", "touchstart", "touchmove", "wheel"].forEach(k => fmEl.addEventListener(k, ev => ev.stopPropagation()));
+    root.append(fmEl); return fmEl; }
+  const fmMsg = s => { fq(".msg").textContent = tx(s); };
+  const fmCt = h => { fq(".ct").innerHTML = h; };
+  function fmSay(w, s, ms = 1700){ const a = fq(".ac." + w), i = a.querySelector("i"); if(!s){ i.classList.remove("on"); return; } i.textContent = s; i.classList.add("on"); a.classList.remove("say"); void a.offsetWidth; a.classList.add("say");
+    const g = G; later(ms, () => { if(G === g && i.textContent === s) i.classList.remove("on"); }); }
+  function fmBig(s, c){ const b = fq(".big"); b.textContent = s; b.className = "big " + c; void b.offsetWidth; b.classList.add("on"); }
+  function fmSlate(top, sub, fn){ const s = fq(".sl"); s.querySelector("b").textContent = top; s.querySelector("span").textContent = tx(sub); s.className = "sl on"; sfx("ready");
+    const g = G; later(520, () => { if(G !== g) return; s.classList.add("clap"); sfx("bump"); }); later(1050, () => { if(G !== g) return; s.className = "sl"; fn && fn(); }); }
+  function fmHead(){ const g = G, t = now(); let n = "", tm = "";
+    if(g.role === "dir"){ n = `테이크 ${Math.min(FM_TAKES, Math.max(1, g.take))}/${FM_TAKES}`; tm = `맞힘 ${g.score}`; }
+    if(g.role === "dp"){ n = `화면 안 ${g.tot ? Math.round(g.inn / g.tot * 100) : 0}%`; tm = `⏱ ${g.phase === "run" ? Math.max(0, Math.ceil((g.until - t) / 1000)) : FM_DP_MS / 1000}`; }
+    if(g.role === "act"){ n = `컷 ${Math.min(g.cues.length, g.ci + 1)}/${g.cues.length}`; tm = `OK ${g.score}`; }
+    fq(".hd .n").textContent = n; fq(".hd .t").textContent = tm; }
+  function fmOpen(u){ const F = rec.film || {}, st = k => F[k]?.star ? " ⭐" : "";
+    yuSay("우와, 진짜 촬영장이다! 🎬", 1500);
+    choose("🎬 백록당 촬영 세트장", "오늘은 뭘 해 볼까?", [["🎬", "감독 · NG를 잡아라" + st("dir"), "dir"], ["🎥", "촬영감독 · 배우를 따라 찍기" + st("dp"), "dp"], ["🎭", "배우 · 표정 연기" + st("act"), "act"], ["↩️", "다음에 할래", ""]])
+      .then(o => { if(G || S.floor !== "s4" || !o[2]) return; fmStart(u, o[2]); }); }
+  function fmStart(u, role, epId){ const e = E(); if(!e) return; startGame("film"); fmBuild();
+    const F = rec.film = rec.film || {}; F.eps = F.eps || {};
+    const pool = FM_EPS.filter(x => x.id !== F.last), fresh = pool.filter(x => !F.eps[x.id]), ep = FM_EPS.find(x => x.id === epId) || pick(fresh.length ? fresh : pool); F.last = ep.id;
+    Object.assign(G, {role, ep, phase:"intro", score:0, take:0, ci:0, cues:[], inn:0, tot:0, fx:0.5, fy:0.6, back:[u.at[0], u.at[1], u.h ?? PI], me:CH[S.char || "yu"]});
+    e.playSet({pos:G.back, freeze:true, mark:null});
+    fmEl.className = "yg-film r-" + role; fmEl.hidden = false; const st = fq(".st"); st.className = "st e-" + ep.id;
+    fq(".hd b").textContent = `${FM_ROLE[role][0]} ${FM_ROLE[role][1]} 체험`; fq(".sc").textContent = `〈${ep.t}〉`; fq(".tc").textContent = "00:00:00";
+    const prs = fq(".prs"); prs.innerHTML = ""; ep.pr.forEach(([em, x, y, s]) => { const p = document.createElement("span"); p.textContent = em; p.style.cssText = `left:${x}%;top:${y}%;font-size:${s}cqw`; prs.append(p); });
+    fq(".ac.a em").textContent = role === "act" ? G.me.e : ep.a[0]; fq(".ac.b em").textContent = ep.b[0]; ["a", "b"].forEach(w => { const a = fq(".ac." + w); a.style.left = a.style.top = ""; a.querySelector("i").className = ""; });
+    fq(".ng").className = "ng"; fq(".big").className = "big"; fq(".cue").className = "cue"; fq(".vf").className = "vf"; fmHead();
+    toast(`${ep.em} 오늘 작품 〈${ep.t}〉`, `${FM_ROLE[role][1]} ${G.me.full}`, 2200); sfx("go");
+    if(role === "dir"){ const p = [1, 1, 1, 1, 0, 0, 0]; do { p.sort(() => Math.random() - 0.5); } while(p[0] === p[1]);
+      const gags = ["phone", "boom", "staff", "laugh", "cat", "forgot", "odd"].sort(() => Math.random() - 0.5); G.plan = p.map(x => x ? gags.pop() : null);
+      fmMsg("📣 조감독: NG가 보이면 바로 컷! 끝까지 깨끗하면 OK를 주세요"); fmDirNext(); }
+    if(role === "dp"){ G.A = {x:0.3, y:0.68, tx:0.3, ty:0.68, w:600}; G.B = {x:0.7, y:0.68, tx:0.7, ty:0.68, w:1400}; G.tgt = "A"; fmFrame(0.5, 0.6); fq(".vf").classList.add("on");
+      fmMsg(`📣 감독: 🎯 표시가 붙은 배우가 화면 밖으로 나가면 안 돼요`); fmCt('<button class="main" type="button" data-a="go">🎥 카메라 잡기</button>'); }
+    if(role === "act"){ const c = ep.cues.map(x => ({dir:x[0], line:x[1], e:x[2]})).sort(() => Math.random() - 0.5); c.splice(3, 0, {mash:ep.mash[0], line:ep.mash[1]}); G.cues = c;
+      fmMsg("📣 감독: 지문을 읽고 딱 맞는 표정을 골라요. 빠를수록 명연기!"); fmCt('<button class="main" type="button" data-a="go">🎭 준비됐어요!</button>'); fmHead(); } }
+  /* ----- 감독: 레디 액션 → 연기 4.4초 → (NG가 보이면 컷) → 끝나면 OK / NG ----- */
+  function fmDirNext(){ if(G.take >= FM_TAKES){ fmEnd(); return; } G.take++; G.phase = "idle"; G.ng = null; fq(".st").classList.remove("roll"); fq(".ng").className = "ng"; fq(".ac.a em").textContent = G.ep.a[0]; fmSay("a", ""); fmSay("b", ""); fmHead();
+    if(G.take > 1) fmMsg(G.take === FM_TAKES ? "📣 조감독: 마지막 테이크예요. 준비되면 불러 주세요" : `📣 조감독: 테이크 ${G.take} 준비됐어요. NG가 보이면 바로 컷!`);
+    fmCt('<button class="main" type="button" data-a="go">📣 레디~ 액션!</button>'); }
+  function fmDirRoll(){ const g = G, k = g.plan[g.take - 1]; g.pair = g.ep.pairs[(g.take - 1) % g.ep.pairs.length]; g.ng = k ? {k, at:k === "forgot" ? 2100 : k === "odd" ? 0 : 900 + Math.random() * 2100, shown:false, soft:g.take >= 4} : null; g.l1 = g.l2 = false;
+    g.phase = "slate"; fmCt('<button class="cut" type="button" data-a="cut" disabled>✂️ 컷! NG</button>'); yuSay("레디~ 액션! 🎬", 1100);
+    fmSlate(`S#${1 + (g.take - 1) % 3}  T${g.take}`, `〈${g.ep.t}〉 · 감독 ${g.me.full}`, () => { if(G !== g) return; g.phase = "roll"; g.t0 = now(); fq(".st").classList.add("roll"); fq(".ct .cut")?.removeAttribute("disabled"); }); }
+  function fmGag(on){ const g = G, n = g.ng, el = fq(".ng"); if(!n) return;
+    if(!on){ el.className = "ng"; if(n.k === "laugh") fq(".ac.a em").textContent = g.ep.a[0]; return; }
+    n.shown = true; n.t1 = now();
+    if(n.k === "laugh"){ fq(".ac.a em").textContent = "🤣"; fmSay("a", "푸흡…! 죄송합니다 ㅋㅋ", 1200); return; }
+    if(n.k === "forgot"){ fmSay("a", ""); fmSay("b", "…어, 제 대사가 뭐였죠? 😅", 1900); return; }
+    el.style.left = el.style.top = ""; if(n.k === "odd"){ el.textContent = g.ep.odd[0]; el.style.left = g.ep.odd[2] + "%"; el.style.top = g.ep.odd[3] + "%"; }
+    else el.textContent = {phone:"📱", boom:"🎤", staff:"🚶☕", cat:"🐈"}[n.k];
+    el.className = "ng g-" + n.k + (n.soft ? " soft" : ""); void el.offsetWidth; el.classList.add("on"); if(n.k === "phone") sfx("ding"); }
+  function fmDirRes(ok, stamp, cls, text){ const g = G; g.phase = "res"; g.tr = now() + 1750; fq(".st").classList.remove("roll"); if(ok) g.score++; fmBig(stamp, cls); fmMsg(text); fmCt(""); fmHead(); sfx(ok ? "pick" : "bump");
+    E()?.playEmote?.("yu", ok ? "👍" : "😵", 900); }
+  const fmNgName = g => g.ng.k === "odd" ? g.ep.odd[1] : FM_NG[g.ng.k];
+  function fmDirCut(){ const g = G; if(g.phase !== "roll") return; const n = g.ng;
+    if(n && n.shown){ const fast = now() - n.t1 < 1300; fmDirRes(true, "NG!", "ng", (fast ? "👀 매의 눈! " : "✂️ 잘 잡았어요! ") + fmNgName(g)); if(fast) sfx("goal"); }
+    else { fmSay("b", "저… 방금 잘했는데요? 😢", 1500); fmDirRes(false, "앗!", "bad", "멀쩡한 연기를 끊었어요. 배우가 삐졌어요 😢"); } }
+  function fmDirJudge(ok){ const g = G; if(g.phase !== "judge") return; const n = g.ng;
+    if(ok) n ? fmDirRes(false, "방송 사고", "bad", "앗, NG 장면이 그대로 나갔어요! " + fmNgName(g)) : fmDirRes(true, "OK!", "ok", pick(["깔끔한 OK 컷! 👏", "한 번에 OK! 배우들이 좋아해요 😊", "이 장면은 이대로 갑니다 👍"]));
+    else n ? fmDirRes(true, "NG!", "ng", "🔁 맞아요, 다시 찍어야 해요. " + fmNgName(g)) : fmDirRes(false, "앗!", "bad", "잘 나온 장면인데 또 찍어요? 배우가 지쳤어요 😮‍💨"); }
+  /* ----- 촬영감독: 배우 둘이 세트를 돌아다님. 🎯 붙은 배우를 뷰파인더 안에 ----- */
+  function fmFrame(x, y){ const g = G; g.fx = clampN(x, FM_FW / 2, 1 - FM_FW / 2); g.fy = clampN(y, FM_FH / 2, 1 - FM_FH / 2); const v = fq(".vf"); v.style.left = (g.fx - FM_FW / 2) * 100 + "%"; v.style.top = (g.fy - FM_FH / 2) * 100 + "%"; }
+  function fmDpTick(st, t){ const g = G, dt = Math.min(60, t - (g.tl || t)); g.tl = t; const el = t - g.t0, lv = Math.min(1, el / FM_DP_MS);
+    const kx = (fmKeys.has("ArrowRight") ? 1 : 0) - (fmKeys.has("ArrowLeft") ? 1 : 0), ky = (fmKeys.has("ArrowDown") ? 1 : 0) - (fmKeys.has("ArrowUp") ? 1 : 0); if(kx || ky) fmFrame(g.fx + kx * dt * 0.0011, g.fy + ky * dt * 0.0011);
+    ["A", "B"].forEach((k, n) => { const a = g[k], v = (k === g.tgt ? 0.17 + lv * 0.17 : 0.13) * dt / 1000;
+      if(a.w > 0) a.w -= dt; else { const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy); if(d <= v){ a.x = a.tx; a.y = a.ty; a.w = 250 + Math.random() * (900 - lv * 500); let nx, ny, c = 0; do { nx = 0.1 + Math.random() * 0.8; ny = 0.5 + Math.random() * 0.32; } while(Math.hypot(nx - a.x, ny - a.y) < 0.28 && ++c < 12); a.tx = nx; a.ty = ny; } else { a.x += dx / d * v; a.y += dy / d * v; } }
+      const s = fq(".ac." + "ab"[n]); s.style.left = a.x * 100 + "%"; s.style.top = a.y * 100 + "%"; });
+    const sw = el > 27000 ? "A" : el > 14000 ? "B" : "A"; if(sw !== g.tgt){ g.tgt = sw; sfx("ding"); const nm = sw === "A" ? g.ep.a : g.ep.b; fmMsg(`📣 감독: 이번엔 ${nm[1]}! ${nm[0]} 쪽을 따라가요`); fmBig(nm[0] + " 따라가!", "cue"); }
+    const T = g[g.tgt], inn = Math.abs(T.x - g.fx) < FM_FW / 2 - 0.035 && Math.abs(T.y - g.fy) < FM_FH / 2 - 0.07; g.tot += dt; if(inn){ g.inn += dt; g.out = 0; } else g.out = (g.out || 0) + dt;
+    fq(".vf").classList.toggle("out", !inn); const tg = fq(".tg"); tg.style.left = T.x * 100 + "%"; tg.style.top = (T.y - 0.2) * 100 + "%";
+    if(g.out > 1300 && t > (g.nag || 0)){ g.nag = t + 3200; sfx("bump"); fmMsg("📣 감독: " + pick(["어디 찍어요! 배우는 저쪽!", "화면에 아무도 없잖아요 😂", "배우가 화면 밖으로 나갔어요!"])); }
+    fq(".tc").textContent = "00:00:" + String(Math.floor(el / 1000)).padStart(2, "0"); fmHead();
+    if(t >= g.until) fmEnd(); }
+  /* ----- 배우: 지문 + 대사 → 표정 넷 중 하나. 가운데 한 번은 액션 연타 ----- */
+  function fmCue(){ const g = G; if(g.ci >= g.cues.length){ fmEnd(); return; } const c = g.cues[g.ci], cu = fq(".cue"); fq(".ac.a em").textContent = g.me.e; fmSay("a", ""); fmHead();
+    if(c.mash){ g.phase = "mash"; g.taps = 0; g.need = 14; g.lim = 4200; g.tc0 = now(); cu.querySelector("small").textContent = "액션 장면"; cu.querySelector("b").textContent = c.line; cu.className = "cue on";
+      fmCt(`<button class="main mash" type="button" data-a="mash"><span>${c.mash}</span> 연타!<i></i></button>`); fmMsg("📣 감독: 액션! 버튼을 빠르게 여러 번 눌러요"); sfx("go"); return; }
+    const pool = Object.keys(FM_EMO).filter(x => x !== c.e).sort(() => Math.random() - 0.5).slice(0, 3), opts = [c.e, ...pool].sort(() => Math.random() - 0.5), blind = g.ci >= 4;
+    g.phase = "cue"; g.lim = 4600 - g.ci * 200; g.tc0 = now(); cu.querySelector("small").textContent = blind ? "지문 없음 · 대사만 보고" : `(${c.dir})`; cu.querySelector("b").textContent = c.line; cu.className = "cue on" + (blind ? " blind" : "");
+    fmCt('<div class="emo">' + opts.map((x, n) => `<button type="button" data-a="e:${x}" aria-label="${FM_EMO[x]} 표정">${x}</button>`).join("") + "</div>"); if(g.ci === 4) fmMsg("📣 감독: 이제부터는 지문이 없어요. 대사를 보고 표정을 정해요"); sfx("blip"); }
+  function fmCueRes(ok, face, stamp, cls, text){ const g = G, c = g.cues[g.ci]; g.phase = "res"; g.tr = now() + 1350; fq(".cue").className = "cue"; fmCt(""); if(ok) g.score++; if(face) fq(".ac.a em").textContent = face;
+    fmBig(stamp, cls); if(text) fmMsg(text); fmHead(); sfx(ok ? "pick" : "bump"); E()?.playEmote?.("yu", ok ? face || "🌟" : "😵", 800); }
+  function fmPickEmo(x){ const g = G; if(g.phase !== "cue") return; const c = g.cues[g.ci], dt = now() - g.tc0;
+    if(x === c.e){ const fast = dt < 1500; fmCueRes(true, x, fast ? "명연기!" : "OK!", "ok", fast ? "📣 감독: 와, 한 번에 OK! 명연기예요 ✨" : "📣 감독: 좋아요, OK!"); if(fast) sfx("goal"); }
+    else fmCueRes(false, x, "NG!", "ng", `📣 감독: 컷! 거기서 ${FM_EMO[x]} 표정이 나오면 어떡해요 😂`); }
+  function fmMash(){ const g = G; if(g.phase !== "mash") return; g.taps++; sfx("blip"); const a = fq(".ac.a"); a.classList.remove("say"); void a.offsetWidth; a.classList.add("say");
+    const i = fq(".ct .mash i"); if(i) i.style.width = Math.min(100, g.taps / g.need * 100) + "%"; if(g.taps >= g.need){ fmCueRes(true, "🤩", "액션 OK!", "ok", "📣 감독: 박력 최고! 스턴트 없이 해냈어요 💥"); sfx("goal"); } }
+  /* ----- 공통 ----- */
+  function fmAct(a){ const g = G; if(g?.type !== "film") return;
+    if(a === "quit"){ endGame(); return; }
+    if(a === "go"){ if(g.role === "dir" && g.phase === "idle") fmDirRoll();
+      else if(g.role === "dp" && g.phase === "intro"){ g.phase = "slate"; fmCt('<div class="pad">👆 여기를 문질러 카메라를 움직여요</div>'); fmSlate("S#1  T1", `〈${g.ep.t}〉 · 촬영감독 ${g.me.full}`, () => { if(G !== g) return; g.phase = "run"; g.t0 = g.tl = now(); g.until = g.t0 + FM_DP_MS; fq(".st").classList.add("roll"); fq(".tg").classList.add("on"); sfx("go"); }); }
+      else if(g.role === "act" && g.phase === "intro"){ g.phase = "slate"; fmCt(""); fmSlate("S#1  T1", `〈${g.ep.t}〉 · 배우 ${g.me.full}`, () => { if(G !== g) return; g.t0 = now(); fq(".st").classList.add("roll"); fmCue(); }); }
+      return; }
+    if(a === "cut") fmDirCut(); else if(a === "ok") fmDirJudge(true); else if(a === "ng") fmDirJudge(false); else if(a === "mash") fmMash(); else if(a.startsWith("e:")) fmPickEmo(a.slice(2)); }
+  const fmKeys = new Set();
+  function fmKey(e, down){ const g = G; if(g?.type !== "film") return false; const c = e.code;
+    if(c.startsWith("Arrow")){ if(down) fmKeys.add(c); else fmKeys.delete(c); return g.role === "dp"; }
+    if(!down || e.repeat) return c === "Space";
+    if(c === "Space" || c === "Enter" || c === "KeyE"){ const b = fq(".ct .main, .ct .cut:not([disabled])"); if(b) fmAct(b.dataset.a); return true; }
+    if(g.phase === "judge" && (c === "KeyO" || c === "Digit1")){ fmAct("ok"); return true; } if(g.phase === "judge" && (c === "KeyN" || c === "Digit2")){ fmAct("ng"); return true; }
+    const d = /^(?:Digit|Numpad)([1-4])$/.exec(c); if(d && g.phase === "cue"){ const b = fmEl.querySelectorAll(".ct .emo button")[+d[1] - 1]; if(b) fmAct(b.dataset.a); return true; }
+    return false; }
+  function fmTick(st, t){ const g = G; if(!fmEl || fmEl.hidden) return;
+    if(g.role === "dir"){
+      if(g.phase === "roll"){ const el = t - g.t0, n = g.ng; fq(".tc").textContent = "00:00:0" + Math.min(9, Math.floor(el / 1000));
+        if(!g.l1 && el > 350){ g.l1 = true; fmSay("a", g.pair[0], 1650); }
+        if(!g.l2 && el > 2150){ g.l2 = true; if(n?.k === "forgot") fmGag(true); else { fmSay("a", ""); fmSay("b", g.pair[1], 1900); } }
+        if(n && !n.shown && n.k !== "forgot" && el > n.at) fmGag(true);
+        if(n && n.shown && n.soft && !n.gone && ["phone", "boom", "laugh", "odd"].includes(n.k) && t - n.t1 > (n.k === "odd" ? 2200 : 1250)){ n.gone = true; fmGag(false); }
+        if(el > 4400){ g.phase = "judge"; g.tj = t + 5000; fq(".st").classList.remove("roll"); fmBig("컷!", "cut"); sfx("ready"); fmMsg("📣 조감독: 방금 테이크, 어땠어요?"); fmCt('<div class="two"><button class="ok" type="button" data-a="ok">👍 OK!</button><button class="ngb" type="button" data-a="ng">🔁 NG, 다시</button></div>'); } }
+      else if(g.phase === "judge" && t > g.tj) fmDirJudge(true);
+      else if(g.phase === "res" && t > g.tr) fmDirNext(); }
+    if(g.role === "dp" && g.phase === "run") fmDpTick(st, t);
+    if(g.role === "act"){ if(g.t0 && g.phase !== "end" && g.phase !== "slate" && g.phase !== "intro") fq(".tc").textContent = "00:00:" + String(Math.min(59, Math.floor((t - g.t0) / 1000))).padStart(2, "0");
+      if(g.phase === "cue" || g.phase === "mash"){ const left = 1 - (t - g.tc0) / g.lim; fq(".cue u s").style.width = Math.max(0, left * 100) + "%";
+        if(left <= 0) g.phase === "mash" ? fmCueRes(false, "😮‍💨", "NG!", "ng", "📣 감독: 컷! 힘이 빠졌어요. 조금만 더 빨리!") : fmCueRes(false, "😶", "NG!", "ng", "📣 감독: 컷! 표정이 안 나왔어요. 멍하니 있으면 안 돼요 😂"); }
+      else if(g.phase === "res" && t > g.tr){ g.ci++; fmCue(); } } }
+  function fmEnd(){ const g = G; if(g?.type !== "film" || g.phase === "end") return; g.phase = "end"; fq(".st").classList.remove("roll"); fq(".tg").classList.remove("on"); fq(".vf").classList.remove("on"); fq(".cue").className = "cue"; fmCt("");
+    const F = rec.film = rec.film || {}, R = F[g.role] = F[g.role] || {play:0, best:0}, nm = FM_ROLE[g.role][1]; F.eps = F.eps || {}; F.eps[g.ep.id] = (F.eps[g.ep.id] || 0) + 1; R.play++;
+    const pct = g.tot ? Math.round(g.inn / g.tot * 100) : 0, val = g.role === "dp" ? pct : g.score, ok = g.role === "dp" ? pct >= 70 : g.score >= 5, top = g.role === "dp" ? pct >= 90 : g.score >= 7;
+    R.best = Math.max(R.best || 0, val); if(ok && !R.star){ R.star = 1; rec.stars++; } save(); sfx(ok ? "star" : "ding");
+    const res = g.role === "dir" ? `판정 ${g.score}/${FM_TAKES}개 맞힘` : g.role === "dp" ? `배우가 화면 안에 ${pct}%` : `OK 컷 ${g.score}/${g.cues.length}개`;
+    const title = g.role === "dir" ? (top ? `🏆 명감독 ${g.me.full}!` : ok ? "🎬 감독 데뷔 성공!" : "🎬 오늘 촬영 끝!") : g.role === "dp" ? (top ? `🏆 촬영감독상 ${g.me.full}!` : ok ? "🎥 화면이 아주 좋아요!" : pct < 40 ? "🎥 배우 대신 스태프 김밥이 찍혔어요 🍙" : "🎥 오늘 촬영 끝!") : (top ? `🏆 연기 대상 ${g.me.full}!` : ok ? "🎭 배우 데뷔 성공!" : "🎭 오늘 촬영 끝!");
+    const s = fq(".sl"); s.querySelector("b").textContent = "수고하셨습니다!"; s.querySelector("span").textContent = tx(`〈${g.ep.t}〉 · ${nm} ${g.me.full} · ${res}`); s.className = "sl on clap end";
+    fmMsg(ok ? "📣 조감독: 오늘 촬영 끝! 다들 박수~ 👏" : "📣 조감독: 수고했어요. 한 번 더 하면 더 잘할 거예요 😊");
+    toast(title, res + (ok ? (R.star === 1 && R.play === 1 || R.best === val ? " · ⭐" : "") : g.role === "dp" ? " · 70% 넘으면 ⭐" : " · 5개 넘으면 ⭐"), 3200, true);
+    E()?.playEmote?.("yu", ok ? "🏆" : "😊", 1500); firstUse("s4_film", "🎬 영화 촬영 체험"); renderCard(); later0(1200, checkBadges); later(3400, () => endGame()); }
+  window.__ygFM = {open:() => fmOpen((USE.s4 || []).find(u => u.k === "s4_film")), start:(r, ep) => fmStart((USE.s4 || []).find(u => u.k === "s4_film"), r, ep), act:a => fmAct(a), g:() => G, frame:(x, y) => fmFrame(x, y), el:() => fmEl};   // 시험용
   /* 이야기 연출: 위아래 검은 띠 + 장 제목 */
   const lbOn = on => lbEl.classList.toggle("on", !!on);
   function chapter([no, title], sub){ lbOn(true); chapEl.querySelector("small").textContent = no.replace(/(\d)장/, "CHAPTER $1"); chapEl.querySelector("b").textContent = title; chapEl.classList.add("on"); sfx("ding");
@@ -1873,7 +2119,7 @@ export function start(api){
     if(G.type === "dodge") h = dgHud(tm);
     if(G.type === "tennis") h = G.rv === "wall" ? `🧱 연속 ${G.rally} · 최고 ${Math.max(G.best, G.rally)} · 놓침 ${G.miss}/3 ${tm}` : G.pts ? `🎾 유나 <b>${G.pts[0] >= 3 && G.pts[1] >= 3 ? (G.pts[0] > G.pts[1] ? "AD" : "40") : TN_PT[Math.min(3, G.pts[0])]}</b> : <b>${G.pts[0] >= 3 && G.pts[1] >= 3 ? (G.pts[1] > G.pts[0] ? "AD" : "40") : TN_PT[Math.min(3, G.pts[1])]}</b> ${TN_RIV[G.rv].n} · 게임 ${G.games[0]}:${G.games[1]}${G.rally >= 3 ? ` <i>랠리 ${G.rally}</i>` : ""}` : "🎾";
     if(G.type === "catmeat") h = G.phase === "run" ? `🐈 크레파스 잡기! ${tm}` : "😱 고기 도둑!";
-    if(["grill", "edit", "ending", "claw", "shop"].includes(G.type)){ hud.hidden = true; return; }
+    if(["grill", "edit", "ending", "claw", "shop", "film"].includes(G.type)){ hud.hidden = true; return; }
     if(S.st?.boost > 0) h += ` <i>⚡${Math.ceil(S.st.boost / 1000)}</i>`;
     h = tx(h); if(hud.innerHTML !== h) hud.innerHTML = h;
   }
@@ -1896,6 +2142,7 @@ export function start(api){
     if(G.type === "bumper"){ bpTick(st, t); gameHud(); return; }
     if(G.type === "dodge"){ dgTick(st, t); gameHud(); return; }
     if(G.type === "shop"){ shTick(st, t); gameHud(); return; }
+    if(G.type === "film"){ fmTick(st, t); gameHud(); return; }
     // 공이 경기장 밖으로 나가면 잠깐 뒤 가운데로 (2026-11-24 감독님 "축구할때 공나가면 자동으로 들어와야지 다시")
     if((G.type === "ball" || G.type === "futsal") && st.ball){ const b = st.ball, m = 0.15, out = b.i < FSC.i0 - m || b.i > FSC.i1 + m || b.j < FSC.j0 - m || b.j > FSC.j1 + m;
       if(!out || G.cool || G.phase === "goal") G.outT = 0; else if(!G.outT) G.outT = t + 900;
@@ -2256,6 +2503,7 @@ export function start(api){
     if(u.k === "fn_bumper"){ bpStart(u); return; }
     if(u.k === "sc_dodge"){ dgStart(); return; }
     if(u.k === "tw_shop"){ shStart(u); return; }
+    if(u.k === "s4_film"){ fmOpen(u); return; }
     if(FUN_RIDE[u.k]){ funRide(u); return; }
     if(u.k === "futsal") startGame("futsal");
     if(u.k === "pong" || u.k === "claw") startGame(u.k);
@@ -2548,7 +2796,7 @@ export function start(api){
       const qn = n && sp && sp.f === st.floor && (sp.talk === n.id || Array.isArray(sp.talk) && sp.talk.includes(n.id));   // 할 일 상대가 엘베 앞에 있어도 말 걸기 먼저
       const land = S.boat && st.floor === "river" && now() - S.boat.t0 > 2500 && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) < 1.7;   // 오리배: 선착장 앞이면 내리기
       if(S.boat && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) > 2.5) S.boat.far = true;
-      let mode = S.boat ? (land ? "land" : "") : G?.type === "grill" ? "flip" : G?.type === "arcade" ? "mash" : G?.type === "futsal" ? "shoot" : G?.type === "pong" ? "hit" : G?.type === "tennis" ? "" : G?.type === "squirt" ? "squirt" : G?.type === "bumper" ? "bboost" : G?.type === "dodge" ? (G.holder === "yu" ? "dthrow" : "dcatch") : G?.type === "shop" ? "" : G?.type === "race" ? "kick" : G?.type === "claw" ? "grab" : hideAt ? "hide" : PR.chase ? "" : qn ? "talk" : nearElev ? "elev" : retry ? "retry" : booth ? "dress" : myRoom && PR.place ? "place" : use ? "use:" + use.k : n ? "talk" : myRoom ? "room" : !G && !S.busy && PR.down >= 4 && !st.moving && PRANK[st.floor] ? "tidy" : "";
+      let mode = S.boat ? (land ? "land" : "") : G?.type === "grill" ? "flip" : G?.type === "arcade" ? "mash" : G?.type === "futsal" ? "shoot" : G?.type === "pong" ? "hit" : G?.type === "tennis" ? "" : G?.type === "squirt" ? "squirt" : G?.type === "bumper" ? "bboost" : G?.type === "dodge" ? (G.holder === "yu" ? "dthrow" : "dcatch") : G?.type === "shop" || G?.type === "film" ? "" : G?.type === "race" ? "kick" : G?.type === "claw" ? "grab" : hideAt ? "hide" : PR.chase ? "" : qn ? "talk" : nearElev ? "elev" : retry ? "retry" : booth ? "dress" : myRoom && PR.place ? "place" : use ? "use:" + use.k : n ? "talk" : myRoom ? "room" : !G && !S.busy && PR.down >= 4 && !st.moving && PRANK[st.floor] ? "tidy" : "";
       { const tp = G?.type === "tennis" && G.phase !== "end"; if(tnPad.hidden === tp){ tnPad.hidden = !tp; toastEl.classList.toggle("up", tp); root.classList.toggle("tn", tp); jumpB.style.visibility = tp ? "hidden" : ""; runB.querySelector("b").textContent = tp ? "대시" : "달리기"; }
         const sv = tp && G.phase === "yuserve" ? "1" : tp && G.phase === "toss" ? "2" : ""; if(tp && tnPad.dataset.sv !== sv){ tnPad.dataset.sv = sv; tnPad.querySelector(".d b").textContent = sv === "2" ? "지금!" : sv ? "강서브" : "강타"; tnPad.querySelector(".l b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "로브"; tnPad.querySelector(".p b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "드롭"; } }
       if(mode !== act.dataset.m || (mode === "talk" && act.dataset.id !== n.id)){
@@ -2609,6 +2857,7 @@ export function start(api){
   const KM = {KeyW:"u", ArrowUp:"u", KeyS:"d", ArrowDown:"d", KeyA:"l", ArrowLeft:"l", KeyD:"r", ArrowRight:"r"};
   const kd = e => {
     if(S.race) return;   // 레이싱 중엔 키를 레이싱 화면이 씀
+    if(G?.type === "film" && fmKey(e, true)){ e.preventDefault(); e.stopPropagation(); return; }   // 촬영 세트장: 스페이스·숫자·화살표
     if(e.target.closest && e.target.closest("input,textarea")) return;
     auInit();
     if(e.key === "Shift"){ if(!e.repeat) doRun(); return; }
@@ -2623,7 +2872,7 @@ export function start(api){
     if(e.code === "KeyE" || e.code === "Enter"){ if(!act.hidden){ act.click(); e.preventDefault(); } }
     if(e.key === "Escape"){ if(!panel.hidden) panel.hidden = true; else if(!elevP.hidden) closeElev(); else stop(); }
   };
-  const ku = e => { if(S.race) return; if(KM[e.code]){ keys.delete(KM[e.code]); push(); } };
+  const ku = e => { if(S.race) return; if(G?.type === "film") fmKey(e, false); if(KM[e.code]){ keys.delete(KM[e.code]); push(); } };
   addEventListener("keydown", kd, true); addEventListener("keyup", ku, true);
   const blur = () => { keys.clear(); jOn = false; jx = jy = 0; knob.style.transform = ""; push(); }; addEventListener("blur", blur);
   let jid = null;
@@ -2643,7 +2892,7 @@ export function start(api){
     if(G?.type === "squirt"){ sqFire(); return; }
     if(G?.type === "bumper"){ bpBoost(); return; }
     if(G?.type === "dodge"){ dgPress(); return; }
-    if(G?.type === "shop") return;
+    if(G?.type === "shop" || G?.type === "film") return;
     if(G?.type === "race"){ rcTap(); return; }
     if(G?.type === "claw"){ grab(); return; }
     if(S.st?.sit){ e.playSit?.(null); sfx("blip"); return; }
