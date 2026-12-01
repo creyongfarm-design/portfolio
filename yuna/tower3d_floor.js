@@ -96,12 +96,8 @@ const STAFF = [
   {id:"_yuna",  name:"유나", role:"크레용 · 노라 이사님 딸 · 10살", hex:"#FF6FA8", at:[23.95,4.1], pose:"stand", face:-2.3, kid:true, look:{skin:"#F6D7C2", hair:"#3A261C", style:"pig", ribbon:"#FF5FA8", shirt:"#FF8FB8", pants:"#6FA8DC"}, build:{h:0.74, w:0.9}, task:"리뷰 세트 구경하며 종알종알 💕"},
 ];
 /* 행복한 회사 (2026-11-23 감독님 "행복한 크리스찬 회사가 되자~ 일하는 사람들이 행복한 곳", "mz 직원도 있고 애플 헤드폰끼고") — 빈 책상에 MZ 직원 둘 */
-const MZ = [
-  {id:"_mz1", name:"막내", role:"숏폼 편집 막내 · 자막·썸네일 보조", hex:"#B9A3E3", zone:"farm", spare:"graphic", desk:[1.7,2.6,2.3,1.0], island:true, seat:[2.9,2.15], dir:"+j", status:"working", headphones:"max", hpC:"#F4C7D3",
-   look:{skin:"#F3D6C2", hair:"#2A211D", style:"bob", shirt:"#C9B8EC", pants:"#86A9CF"}, build:{h:0.97, w:0.95}, task:"릴스 자막 뽑는 중 🎧"},
-  {id:"_mz2", name:"인턴", role:"제작 인턴 · 촬영 보조", hex:"#8FC7B0", zone:"prod", spare:"pedit", desk:[7.75,13.75,1.5,0.5], village:true, seat:[8.5,14.7], dir:"-j", status:"working", headphones:"max", hpC:"#D5D9DE",
-   look:{skin:"#EAC5A6", hair:"#3A2A20", style:"short", shirt:"#A9CFA0", pants:"#3E4C60"}, build:{h:1.0, w:1.0}, task:"촬영 장비 리스트 정리 중 🎧"},
-];
+// 막내·인턴은 2026-12-01 감독님 "막내랑 인턴 해고해. 하는게 없네 타워에서"로 뺌. 다시 넣지 말 것
+const MZ = [];
 const REVIEW_SPOTS = [[32.15,4.45],[33.55,4.45]];
 const NORA_TALKS = [
   [[0,"여보, 점심 뭐 먹을래? 🍜"],[1,"국밥 어때?"],[0,"콜 😋"]],
@@ -2077,6 +2073,9 @@ function playMakeAvatars(){
         F("melon", geo("melonIn", () => new THREE.CylinderGeometry(0.13, 0.13, 0.045, 16, 1, false, 0, Math.PI)), "#F0485C", c0, qm);
         F("melon", geo("melonRind", () => new THREE.CylinderGeometry(0.148, 0.148, 0.038, 16, 1, false, 0, Math.PI)), "#3E9B57", c0.clone().addScaledVector(UP, 0.004), qm);
         [[0.04, 0.04], [0.07, -0.03], [0.035, -0.06], [0.08, 0.05]].forEach(([dx, dz]) => F("melon", sph(1, 6, 4), "#2A1A14", c0.clone().addScaledVector(X, dx).addScaledVector(Z, dz).addScaledVector(Y, 0.024), qm).scale.set(0.009, 0.004, 0.006)); }
+      { const c0 = HAND.clone().addScaledVector(FW, 0.05).addScaledVector(UP, 0.02);   // 손에 든 초밥 한 점 (회전초밥 놀이): 밥 + 위에 얹은 것
+        [["su_salmon", "#F28A6A"], ["su_egg", "#F2C94C"], ["su_tuna", "#E05A4A"], ["su_shrimp", "#F9B8A0"], ["su_squid", "#F4F1EA"], ["su_wasabi", "#6FBF4A"]].forEach(([kd, col]) => {
+          F(kd, sph(1, 10, 8), "#FFFFFF", c0, qUp).scale.set(0.05, 0.03, 0.038); F(kd, sph(1, 10, 8), col, c0.clone().addScaledVector(UP, 0.026), qUp).scale.set(0.058, 0.017, 0.042); }); }
       p.food.forEach(o => o.userData.s0.copy(o.scale)); }
     return p; };
   const yus = {}; Object.keys(YU_FITS).forEach(k => yus[k] = mk("yu", YU_FITS[k]));
@@ -2528,6 +2527,18 @@ function actPose(p, t, now){
       if(q < 0.22){ a1.sh.rotation.set(-1.05 * reach, 0, -0.08); a1.el.rotation.set(-0.3 * reach, 0, 0); p.chest.rotation.x = 0.2 * reach; } else lift(a1, -1, u); }
     const cw = reduce ? 0 : chew; p.head.rotation.x += nod + cw * Math.sin(el * 17) * 0.05; p.head.rotation.z = cw * Math.sin(el * 8.5) * 0.045; p.head.scale.y = 1 - cw * Math.max(0, Math.sin(el * 17)) * 0.025;
     A.fk = fk; p.food?.forEach(o => o.scale.copy(o.userData.s0).multiplyScalar(o.userData.pick ? 1 : Math.max(0.001, fk))); }
+  else if(k === "sushi"){ const G = A.st || {}, cl = x => Math.max(0, Math.min(1, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, a1 = p.arms[1], a0 = p.arms[0];   // 회전초밥: 앉아서 접시에서 집기 → 입으로 → 오물오물. G.n이 바뀌면 한 점 집은 것
+    pose(p, "sit", t, {seatY:(A.seat || 0.45) / p.root.scale.y});
+    if(G.n !== A.gn){ A.gn = G.n; A.gt = G.n ? now : 0; }
+    const q = A.gt ? (now - A.gt) / 1000 : 9; let fk = 0, nod = 0, chew = 0;
+    a0.sh.rotation.set(-0.85, 0, 0.14); a0.el.rotation.set(-0.8, 0, 0);   // 왼손은 카운터에
+    if(q < 0.2){ const r = Math.sin(q / 0.2 * Math.PI / 2); a1.sh.rotation.set(-0.85 - 0.4 * r, 0, -0.1); a1.el.rotation.set(-0.8 + 0.55 * r, 0, 0); p.chest.rotation.x = 0.24 * r; }   // 손 뻗기
+    else if(q < 1.1){ const v = sm((q - 0.2) / 0.18) * (1 - sm((q - 0.72) / 0.38)); a1.sh.rotation.set(-0.85 + 0.25 * v, 0, -0.1 - 0.9 * v); a1.el.rotation.set(-0.8 - 0.8 * v, 0, 0); p.chest.rotation.x = 0.24 * (1 - sm((q - 0.2) / 0.2));
+      fk = q < 0.56 ? 1 : 0; nod = 0.24 * Math.sin(cl((q - 0.42) / 0.16) * Math.PI); chew = q > 0.54 ? 1 : 0; }
+    else { a1.sh.rotation.set(-0.85, 0, -0.14); a1.el.rotation.set(-0.8, 0, 0); }
+    if(G.hot && q > 0.55){ const w = reduce ? 0 : 1; p.head.rotation.z = w * Math.sin(el * 22) * 0.13; p.head.rotation.x = -0.18; p.arms.forEach((a, n) => { a.sh.rotation.set(-0.5, 0, (n ? -1 : 1) * (0.5 + w * Math.sin(el * 24 + n) * 0.3)); a.el.rotation.set(-1.9, 0, 0); }); up += w * Math.abs(Math.sin(el * 11)) * 0.035; chew = 0; nod = 0; }   // 와사비: 으악 매워 (손부채)
+    const cw = reduce ? 0 : chew; p.head.rotation.x += nod + cw * Math.sin(el * 17) * 0.05; if(cw) p.head.rotation.z = Math.sin(el * 8.5) * 0.045; p.head.scale.y = 1 - cw * Math.max(0, Math.sin(el * 17)) * 0.025;
+    A.food = G.food || ""; A.fk = fk; A.hold = false; p.food?.forEach(o => o.scale.copy(o.userData.s0).multiplyScalar(o.userData.pick ? 1 : Math.max(0.001, fk))); }
   else if(k === "vod"){ pose(p, "stand", t, {talk:true, wave:Math.sin(el * 1.3) > 0.4}); }
   /* 유나네 집 놀이 (2026-11-24 감독님 "집에 자전거라든지 … 이용거리들 많이 재밌게") */
   else if(k === "bike" || k === "horse"){ const bk = k === "bike"; if(A.drive){ const dtp = Math.min(0.1, (now - (A.pl || now)) / 1000); A.pl = now; A.pd = (A.pd || 0) + dtp * Math.abs(PL.dv || 0) * 4.2; }   // 직접 모는 자전거: 달리는 만큼만 페달
@@ -2675,7 +2686,7 @@ export function playHideSpot(minD = 7){
 }
 export const playOn = () => PL.on;
 export const playPos = () => PL.on && R && R.pl ? [PL.i, PL.j] : null;   // 1층 차가 유나 앞에서 멈추게 (2026-11-23)
-export const playDebug = () => ({i:PL.i, j:PL.j, jy:PL.jy, h:PL.h, yaw:PL.yaw, sy:PL.sitYaw, el:PL.el, drag:PL.dragAt, cam:R?.camera ? [R.camera.position.x + OX, R.camera.position.z + OZ] : null, actors:JSON.parse(JSON.stringify(PL.actors)), items:PL.items.map(it => [it.id, it.e, +it.i?.toFixed(2), +it.j?.toFixed(2)]), idle:PL.idleK?.k || null, still:Math.round(clock() - PL.still), fx:PL.fx.length});
+export const playDebug = () => ({i:PL.i, j:PL.j, jy:PL.jy, h:PL.h, yaw:PL.yaw, sy:PL.sitYaw, el:PL.el, d:PL.d, drag:PL.dragAt, cam:R?.camera ? [R.camera.position.x + OX, R.camera.position.z + OZ] : null, actors:JSON.parse(JSON.stringify(PL.actors)), items:PL.items.map(it => [it.id, it.e, +it.i?.toFixed(2), +it.j?.toFixed(2)]), idle:PL.idleK?.k || null, still:Math.round(clock() - PL.still), fx:PL.fx.length});
 export function playItems(list){ const old = PL.items, keep = new Set();   // 같은 아이템(id · 그림 · 모델)은 만들어 둔 것을 그대로 씀 → 목록을 새로 줄 때 깜빡이거나 꽃게가 제자리로 튀지 않음
   PL.items = (list || []).map(o => { const was = old.find(x => x.id === o.id && x.e === o.e && x.model === o.model && (x.glow !== false) === (o.glow !== false) && !!x.on === !!o.on && x.o && !x.pop && !x.emo && !keep.has(x)); if(was) keep.add(was); return {...o, ph:was ? was.ph : Math.random() * 6.28, o:was ? was.o : null, pop:0}; });
   old.forEach(x => { if(!keep.has(x)) dropItem(x); }); }

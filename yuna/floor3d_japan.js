@@ -9,7 +9,7 @@ import { kit, paintKit, PI, rnd, D, H, THREE } from "./floor3d_kit.js";
 const EXT = [-0.5, -0.5, 46.5, 22.5];   // 2026-12-01 감독님 "일본도 별 특징이 없노" → 오른쪽에 성 · 닌자 마당 · 족욕탕 · 대나무 숲
 const GATE = [16, 21.9], SPAWN = [16, 17.4, PI];
 const TUB = [22.4, 16.6], LINE = [22.4, 18.1], BOWL = [23.3, 17.7];
-const SUSHI = {i0:10.2, i1:16.8, j:5.6};
+const SUSHI = {i0:10.2, i1:16.8, j:5.6}, SKIND = ["salmon", "egg", "tuna", "shrimp", "wasabi", "salmon", "squid"], SSEAT = [10.9, 12.7, 14.5, 16.1];
 const TGT = [34.9, 18.2], NLINE = [38.7, 18.2], BATH = {i0:41.0, i1:45.4, j0:16.0, j1:19.4}, TALKJ = [30.6, 19.6];
 const SAKURA = [[1.6, 8.3, 1.1], [8.9, 8.2, 0.95], [18.3, 8.2, 1.0], [30.6, 8.4, 1.1], [11.5, 16.4, 1.15], [28.6, 17.2, 1.0], [2.0, 19.6, 0.95]];
 const LAMPS = [[5.6, 9.0], [14.2, 9.0], [22.6, 9.0], [29.2, 9.0], [8.2, 15.2], [19.0, 15.2], [26.0, 15.2]];
@@ -158,10 +158,12 @@ function buildDynamic(){
     M.add(new THREE.BoxGeometry(L + 0.6, 0.09, 0.71), D("#2F4A9E", "#1C2C5E"), 0, 0.3, 0); for(let k = 0; k < 14; k++) M.add(new THREE.BoxGeometry(0.42, 0.16, 0.72), D("#3A4A5E", "#FFE9A8"), -L / 2 + 0.6 + k * 0.76, 0.5, 0);
     W.train = dynMesh(M.geo()); W.train.position.set(T.X(-20), T.hz(101), T.Z(-1.15)); W.trainT = 0; }
   // 초밥 접시 (컨베이어를 따라 왼쪽→오른쪽으로 돌고 돎)
-  W.plates = []; const pc = [["#F28A6A", "#FFFFFF"], ["#F2C94C", "#FFFFFF"], ["#E05A4A", "#FFFFFF"], ["#F9B8A0", "#2A2A28"], ["#8CC478", "#2A2A28"], ["#F28A6A", "#FFFFFF"], ["#FFFFFF", "#E05A4A"]];
-  pc.forEach(([top, rice], k) => { const M = Merge(); M.add(new THREE.CylinderGeometry(0.17, 0.13, 0.03, 14), k % 2 ? D("#F6EFE0", "#7A766E") : D("#A9CBEA", "#4E6A88"), 0, 0.015, 0);
+  W.plates = []; W.pu = 0; W.pSpeed = 0.22; W.sg = null; const pc = [["#F28A6A", "#FFFFFF"], ["#F2C94C", "#FFFFFF"], ["#E05A4A", "#FFFFFF"], ["#F9B8A0", "#2A2A28"], ["#6FBF4A", "#2A2A28"], ["#F28A6A", "#FFFFFF"], ["#F4F1EA", "#E05A4A"]];
+  pc.forEach(([top, rice], k) => { const M = Merge(); M.add(new THREE.CylinderGeometry(0.17, 0.13, 0.03, 14), SKIND[k] === "wasabi" ? D("#3A3D42", "#1E2024") : k % 2 ? D("#F6EFE0", "#7A766E") : D("#A9CBEA", "#4E6A88"), 0, 0.015, 0);   // 검은 접시 = 와사비
     [-0.06, 0.06].forEach(x => { M.add(new THREE.SphereGeometry(0.05, 8, 6), D("#FFFFFF", "#9A948C"), x, 0.055, 0, 0, 0, 0, [0.9, 0.7, 1.4]); M.add(new THREE.SphereGeometry(0.05, 8, 6), top, x, 0.085, 0, 0, 0, 0, [0.95, 0.4, 1.5]); });
     const m = dynMesh(M.geo()); W.plates.push(m); });
+  // 먹고 쌓는 빈 접시 (초밥 놀이 때만 보임)
+  W.stack = Array.from({length:16}, (_, k) => { const M = Merge(); M.add(new THREE.CylinderGeometry(0.15, 0.115, 0.026, 12), k % 2 ? D("#F6EFE0", "#7A766E") : D("#A9CBEA", "#4E6A88"), 0, 0.013, 0); const m = dynMesh(M.geo()); m.visible = false; return m; });
   // 금붕어 (뛰어오르는 물고기 다섯)
   W.fish = T.Shots(5, k => { const M = Merge(), c = k % 2 ? "#F28A4A" : "#E05A4A"; M.add(new THREE.SphereGeometry(0.07, 10, 8), c, 0, 0, 0, 0, 0, 0, [0.8, 1.6, 0.6]); M.add(new THREE.ConeGeometry(0.06, 0.1, 6), c, 0, -0.14, 0); return M.geo(); },
     {aim:true, rest:(m, ok) => { if(ok){ m.rotation.set(PI / 2, rnd(m.id) * 6, 0); m.position.y = T.hz(5); } else m.visible = false; }});
@@ -173,7 +175,10 @@ function buildDynamic(){
 function animate(tm, dt){
   if(!W || !W.gm) return;
   if(W.train){ W.trainT += dt; const cyc = W.trainT % 16, u = cyc / 4.5; W.train.position.x = T.X(-22 + Math.min(1, u) * 92); W.train.visible = u < 1; }
-  const L = SUSHI.i1 - SUSHI.i0 - 0.6; W.plates.forEach((m, k) => { const u = ((tm * 0.00022 + k / W.plates.length) % 1); m.position.set(T.X(SUSHI.i0 + 0.3 + u * L), T.hz(18), T.Z(SUSHI.j)); const s = Math.min(1, u * 12, (1 - u) * 12); m.scale.setScalar(Math.max(0.01, s)); });
+  W.pu = (W.pu + dt * W.pSpeed) % 1;   // 접시 빠르기는 초밥 놀이가 바꿈
+  const L = SUSHI.i1 - SUSHI.i0 - 0.6; W.plates.forEach((m, k) => { const u = ((W.pu + k / W.plates.length) % 1), pi = SUSHI.i0 + 0.3 + u * L; m.position.set(T.X(pi), T.hz(18), T.Z(SUSHI.j));
+    if(W.sg && W.sg.gone.has(k) && u < (m.userData.u ?? 0)) W.sg.gone.delete(k);   // 집어 간 접시는 한 바퀴 돌아 다시 나옴
+    m.userData.u = u; m.userData.i = pi; const s = W.sg && W.sg.gone.has(k) ? 0 : Math.min(1, u * 12, (1 - u) * 12); m.scale.setScalar(Math.max(0.01, s)); });
   W.fish.tick(tm); W.stars.tick(tm); T.glowTick(tm);
 }
 
@@ -197,6 +202,15 @@ export const JAPAN = {
     {at:[9.4, 16.2], k:"photo", h:0.6, r:0.8},
     {at:NLINE, k:"shuri", h:-PI / 2, r:0.9}, {at:[39.6, 8.9], k:"castle", h:PI, r:0.9}, {at:[TALKJ[0], TALKJ[1] + 1.3], k:"talk", h:PI, r:0.85}],
   npc:{jchef:[4.4, 4.02, 0], jsushi:[13.5, 4.75, 0], jtako:[5.2, 15.55, 0], jhana:[24.2, 17.3, -1.3], jclerk:[20.2, 4.95, 0.3], jninja:[38.9, 16.4, -1.9], jsensei:[TALKJ[0], TALKJ[1] - 0.85, 0]},
+  /* 회전초밥 놀이 (2026-12-01 감독님 "초밥집 앉아서 초밥 먹기 재밌겠네 빨리 움직이니까"): 앉은 자리 앞에 온 접시를 집음 */
+  sushi:{
+    seats:SSEAT.map(i => ({i, j:SUSHI.j + 1.0, H:H(14)})),
+    start(i){ if(!W) return; W.sg = {i, gone:new Set()}; this.stack(0); },
+    stop(){ if(!W) return; W.sg = null; W.pSpeed = 0.22; this.stack(0); },
+    speed(v){ if(W) W.pSpeed = v; },
+    grab(reach = 0.3){ if(!W || !W.sg) return null; let best = null; W.plates.forEach((m, k) => { if(W.sg.gone.has(k)) return; const d = Math.abs((m.userData.i ?? -9) - W.sg.i); if(d <= reach && (!best || d < best.d)) best = {k, d}; }); if(!best) return null; W.sg.gone.add(best.k); return {k:best.k, kind:SKIND[best.k], d:best.d}; },
+    stack(n){ if(!W || !W.stack) return; const i = (W.sg ? W.sg.i : SSEAT[1]) - 0.42; W.stack.forEach((m, k) => { m.visible = k < n; if(k < n) m.position.set(T.X(i + (k >= 8 ? 0.34 : 0)), T.hz(18) + (k % 8) * 0.03, T.Z(SUSHI.j + 0.34)); }); },
+    plates(){ return W ? W.plates.map((m, k) => ({k, kind:SKIND[k], i:m.userData.i, gone:!!(W.sg && W.sg.gone.has(k))})) : []; }},
   /* 수리검: ok면 가운데 과녁에 꽂힘, 아니면 과녁 옆으로 빗나가 떨어짐 */
   shuri:{pot:TGT, line:NLINE, face:-PI / 2,
     throw(n, ok){ if(!W || !W.stars) return; const r = rnd(n + (K.clock() % 61)); W.stars.throw(n, [NLINE[0] - 0.3, NLINE[1], 30], ok ? [TGT[0] + 0.12, TGT[1] + (r - 0.5) * 0.2, 34 + (rnd(n + 3) - 0.5) * 5] : [TGT[0] - 0.5, TGT[1] + (r < 0.5 ? -0.75 : 0.75), 2], ok, 0.12, 380); },

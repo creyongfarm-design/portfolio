@@ -3047,13 +3047,15 @@ document.getElementById("alertList").addEventListener("click", e => {   // 감�
 state.inbox = [];
 let qPick = null, qAuto = null, qUndo = null;
 const qIn = document.getElementById("qIn"), qStop = /^(이미|벌써|했어|했음|했다|한거|완료|처리|확인|오늘|내일|아직|그거|이거|저거|다시|그냥|감독|대표)/;
+const qChat = s => /(다들|모두|전부|다\s*같이|전원|여러분|얘들아|애들아|팀원|직원)/.test(s) || /[?？]/.test(s);   // 사무실에 대고 하는 말·묻는 말
 function qGuess(v){
   const s = v.replace(/\s+/g, " ").trim(); if(s.length < 2) return null;
-  const grams = new Set();
-  s.split(" ").map(w => w.replace(/[^0-9A-Za-z가-힣]/g, "")).filter(w => w.length >= 2 && !qStop.test(w)).forEach(w => { grams.add(w.slice(0, 2)); for(let n = 0; n + 3 <= w.length; n++) grams.add(w.slice(n, n + 3)); });
-  const rows = ROSTER.map(r => { const d = state.pds[r.id] || {}, rv = statusOf(r.id) === "review", hay = `${d.task || ""} ${d.project || ""}`;
-    let sc = r.name.length >= 2 && s.includes(r.name) ? 5 : 0; if(rv) grams.forEach(g => { if(hay.includes(g)) sc++; });
-    return {id: r.id, sc: sc && rv ? sc + 1 : sc}; }).filter(x => x.sc).sort((a, b) => b.sc - a.sc);
+  const grams = new Set(), chat = qChat(s);
+  s.split(" ").map(w => w.replace(/[^0-9A-Za-z가-힣]/g, "")).filter(w => w.length >= 2 && !qStop.test(w) && !/^\d/.test(w)).forEach(w => { grams.add(w.slice(0, 2)); for(let n = 0; n + 3 <= w.length; n++) grams.add(w.slice(n, n + 3)); });
+  // 2026-12-01: "애들아 참 힘들다 그치? 12시 넘었는데"가 '12' 두 글자 겹쳤다고 기획 PD 확인 건을 닫아 버림 → 세 글자 겹침 2점·두 글자 1점, 합 2점부터. 잡담·질문은 이름을 불러야만
+  const rows = ROSTER.map(r => { const d = state.pds[r.id] || {}, rv = statusOf(r.id) === "review", hay = `${d.task || ""} ${d.project || ""}`, named = r.name.length >= 2 && s.includes(r.name);
+    let sc = named ? 5 : 0; if(rv && !chat) grams.forEach(g => { if(hay.includes(g)) sc += g.length >= 3 ? 2 : 1; });
+    return {id: r.id, sc: sc && rv ? sc + 1 : sc}; }).filter(x => x.sc >= 2).sort((a, b) => b.sc - a.sc);
   return rows.length && (rows.length < 2 || rows[0].sc > rows[1].sc) ? rows[0].id : null;   // 동점이면 안 고름 → 칩에서 직접
 }
 function renderQuick(){
@@ -3108,7 +3110,9 @@ const REPLY = {
   start: ["네 알겠습니다!", "넵 바로 할게요 💪", "알겠습니다 대표님 🙌", "네, 시작할게요!", "오케이, 가 보죠 🔥"],
   thanks:["감사합니다 대표님 😊", "대표님도 고생 많으셨어요", "헤헤 감사해요!", "오늘도 고생하셨어요 🙏"],
   cheer: ["화이팅! 💪", "아자아자!", "파이팅입니다 🔥", "가 보자고요!"],
-  rest:  ["와 감사합니다! 🙌", "넵 맛있게 먹고 올게요 🍚", "앗싸 😆", "네 대표님도 쉬세요!"],
+  leave: ["넵 정리하고 들어갈게요 🙌", "앗싸 칼퇴 😆", "네 대표님도 얼른 들어가세요!", "감사합니다, 내일 봬요 👋"],
+  meal:  ["와 감사합니다! 🙌", "넵 맛있게 먹고 올게요 🍚", "앗싸 😆", "네 대표님도 맛있게 드세요!"],
+  rest:  ["네 조금만 쉬다 할게요 😌", "감사합니다 대표님 🙏", "넵 숨 좀 돌릴게요"],
   hi:    ["안녕하세요 대표님! 😊", "오셨어요? 👋", "좋은 하루예요 대표님!"],
   any:   ["네 알겠습니다!", "넵!", "네 대표님", "알겠습니다 👍"],
   done:  ["네, 처리된 걸로 할게요 👍", "확인했어요, 감사합니다!", "넵 체크해 둘게요 ✅"],
@@ -3121,19 +3125,70 @@ const replyOf = (p, now) => { for(const tk of replyTalks){ if(now >= talkEnd(tk)
 function replyKind(s){
   if(/(수고|고생|고마|감사|잘\s*했|최고)/.test(s)) return "thanks";
   if(/(화이팅|파이팅|힘내|아자)/.test(s)) return "cheer";
-  if(/(쉬어|쉬자|퇴근|집에\s*가|밥|점심|저녁|간식|커피\s*(사|쏜))/.test(s)) return "rest";
+  if(/(퇴근|집에\s*가|들어가\s*(라|요|세요|자|$))/.test(s)) return "leave";
+  if(/(밥|점심|저녁|간식|커피\s*(사|쏜))/.test(s)) return "meal";
+  if(/(쉬어|쉬자|쉬었다)/.test(s)) return "rest";
   if(/^(안녕|하이|굿모닝|좋은\s*아침|출근)/.test(s)) return "hi";
   if(/(시작|해\s*보자|하자|가자|달려|부탁|줘|줄래|주세요|해라|하세요|진행|ㄱㄱ|고고)/.test(s)) return "start";
   return null;
 }
+/* 바로 대답해도 되는 말: 짧고, 묻는 말이 아닐 때만. 길거나 묻는 말은 클로드가 뜻을 읽고 대답 (2026-12-01 감독님 "한줄씩 쓰는건 왜케 못알아먹지") */
+const replyPlain = s => s.replace(/\s/g, "").length <= 12 && !/[?？]/.test(s) && !/(왜|뭐|뭘|누구|누가|어디|언제|어때|어떻|얼마|몇|맞아|맞지|그치|됐어|갔어|있어|없어)/.test(s);
 function replySay(p, tx, delay){
-  const t0 = performance.now() + delay, line = String(tx).replace(/\s+/g, " ").trim().slice(0, 24);
+  const t0 = performance.now() + delay, line = String(tx).replace(/\s+/g, " ").trim().slice(0, 30);
+  for(const o of [...replyTalks]) if(o.a === p) replyDrop(o);   // 같은 사람의 앞 대답은 지우고 새 대답을
   const tk = startTalk(p, p, Array(REPLY_HOLD).fill([0, line]), t0); replyTalks.add(tk); redraw();
+  replyNote(p.name || "PD", line);
   setTimeout(() => { try { if(F3.on && F3.floor === "main" && F3.mod?.playSay) F3.mod.playSay(p.id, line, TALK_MS * REPLY_HOLD); } catch(e){} }, delay);   // 기본 화면인 3D 업무층에도 같은 말풍선
+  return tk;
 }
+function replyDrop(tk){ if(!tk) return; replyTalks.delete(tk); const n = talks.indexOf(tk); if(n >= 0) talks.splice(n, 1); redraw(); }
 function replyCrew(n){
   const on = people.filter(onMainFloor), pool = on.length ? on : people;
   return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(n, pool.length));
+}
+/* 대답이 알아야 할 타워 사정. 사람·규칙이 바뀌면 여기 한 줄 (대답하는 클로드는 이 글과 화면 상태만 봄) */
+const TOWER_NOTES = [
+  "막내(숏폼 편집 막내)와 인턴(제작 인턴), MZ 직원 두 명은 2026-12-01에 대표님이 내보내서 이제 타워에 없다. 대표님은 이 둘을 '신입'이라고도 부른다",
+  "밤 22시부터 아침 7시까지는 일이 없는 PD는 퇴근하고, 작업 중이거나 대표님 확인을 기다리는 PD만 자리에 남는다",
+  "노라 이사님은 대표님 아내, 유나는 대표님 딸(10살)이다",
+  "PD들은 클로드가 맡아 움직이는 직원이고, 이 말풍선 대답만으로는 실제 일이 진행되거나 상태가 바뀌지 않는다",
+];
+const ST_KO = {working: "작업 중", review: "대표님 확인 기다림", scheduled: "예약 걸어 둠", done: "끝냄", idle: "대기"};
+const replyHist = [];   // 방금까지 오간 말 (30분, 14줄) → 한 줄씩 끊어 말해도 이어서 알아들음
+function replyNote(who, t){ replyHist.push({at: Date.now(), who, t}); while(replyHist.length > 14) replyHist.shift(); }
+function replyPast(){
+  const lim = Date.now() - 30 * 6e4, mem = replyHist.filter(x => x.at > lim);
+  if(mem.length) return mem;
+  return (state.inbox || []).filter(x => !x.pd && Date.parse(x.at) > lim).slice(-5).map(x => ({who: "대표님", t: x.text}));   // 새로 열었으면 저장된 한 줄들로
+}
+function replyPrompt(s){
+  const on = people.filter(onMainFloor), off = people.filter(p => !p.flr && !p.hide && offDuty(p));
+  const row = p => { const st = statusOf(p.id), tk = (state.pds[p.id]?.task || "").trim(); return `${p.id} · ${p.name} · ${p.role || ""} · ${ST_KO[st] || "대기"}${tk ? " · " + shortT(tk, 34) : ""}`; };
+  const past = replyPast(), news = (state.feed || []).slice(-5).map(x => `- ${fmt(x.at)} ${ROSTER.find(r => r.id === RID(x.pd))?.name || ""}: ${shortT(x.text, 60)}`);
+  const when = new Date().toLocaleString("ko-KR", {month: "long", day: "numeric", weekday: "long", hour: "2-digit", minute: "2-digit", hour12: false});
+  return `너는 '크레용타워' 사무실에서 일하는 PD들이야. 대표님(윤창용 감독님)이 사무실에 대고 한마디 했고, PD들이 머리 위 말풍선으로 대답해.
+
+지금: ${when}
+사무실에 있는 사람 (id · 이름 · 역할 · 상태 · 지금 일):
+${on.map(row).join("\n") || "(아무도 없음)"}
+퇴근한 사람: ${off.map(p => p.name).join(", ") || "없음"}
+알아 둘 사정:
+${TOWER_NOTES.map(x => "- " + x).join("\n")}
+최근 소식:
+${news.join("\n") || "- 없음"}
+방금까지 오간 말:
+${past.map(x => `${x.who}: ${x.t}`).join("\n") || "(없음)"}
+
+대표님이 방금 한 말: "${s}"
+
+대답하는 법:
+- 먼저 말뜻을 정확히 읽어. 묻는 말이면 위에 적힌 사실로 답하고, 적힌 데 없으면 모른다고 솔직히 말해.
+- 앞에 오간 말에 이어지는 말이면 ("왜 안 해?" 같은) 앞말과 이어서 답해.
+- 시키는 말이면 무슨 말인지 알아들은 게 드러나게 받아. 다만 말풍선일 뿐이니 실제로 일을 끝냈다고 꾸미지 마.
+- 농담·푸념·걱정이면 사람답게 받아쳐. 무조건 "네 알겠습니다"만 하지 마.
+- 그 말에 가장 맞는 사람 1~3명만, 사무실에 있는 사람 중에서 골라. 한 사람당 26자 안쪽 한 문장, 이모지는 많아야 하나. 대표님은 "대표님"이라고 불러.
+JSON만: {"replies":[{"pd":"edit","say":"…"}]}`;
 }
 async function pdReply(text, who, done){
   const s = text.replace(/\s+/g, " ").trim(); if(!s) return;
@@ -3141,36 +3196,34 @@ async function pdReply(text, who, done){
   if(who){   // 고른 PD가 대답 (4층 PD면 로비 경영지원이 전해 줌)
     const p = me || people.find(p => p.id === "admin"); if(!p) return;
     const k = replyKind(s), tx = me ? pickOne(REPLY[k || (done ? "done" : "memo")]) : `네, ${ROSTER.find(r => r.id === who)?.name || ""} PD에게 전할게요`;
-    return replySay(p, tx, 0);
+    replyNote("대표님", s); replySay(p, tx, 0); return;
   }
   const group = /(다들|모두|전부|다\s*같이|전원|여러분|얘들아|애들아|팀원|직원)/.test(s), k = replyKind(s);
-  if(group || k){
+  const canned = () => {
     const crew = replyCrew(group ? 4 : 1), pool = [...REPLY[k || "any"]].sort(() => Math.random() - 0.5);
     crew.forEach((p, n) => {
       const task = (state.pds[p.id]?.task || "").trim();
       const tx = k === "start" && n === crew.length - 1 && task ? `네, ${shortT(task, 10)} 이어서 할게요` : pool[n % pool.length];
       replySay(p, tx, n * 650);
     });
-    return;
-  }
+  };
+  if(k && replyPlain(s)){ replyNote("대표님", s); return canned(); }   // 짧고 뻔한 말은 클로드 안 부르고 바로
   const crew = replyCrew(1);
-  if(!SAMPLE || replyBusy){ if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0); return; }
+  if(!SAMPLE || replyBusy){ replyNote("대표님", s); if(k || group) canned(); else if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0); return; }
   replyBusy = true;
+  const prompt = replyPrompt(s); replyNote("대표님", s);
+  let wait = null;   // 대답을 고르는 동안 한 명이 "음…"
+  if(crew[0]){ wait = startTalk(crew[0], crew[0], [[0, "음… 💭"], [0, "음… 💭"]], performance.now()); replyTalks.add(wait); redraw(); try { if(F3.on && F3.floor === "main" && F3.mod?.playSay) F3.mod.playSay(crew[0].id, "음… 💭", 4000); } catch(e){} }
   try {
-    const list = people.filter(onMainFloor).map(p => `${p.id}(${p.name} · ${p.role}${state.pds[p.id]?.task ? " · 지금: " + shortT(state.pds[p.id].task, 30) : ""})`).join("\n");
-    const prompt = `너는 '크레용타워' 사무실 PD들이야. 대표님(윤창용 감독님)이 사무실에 한마디 했어: "${s}"
-지금 사무실에 있는 PD:
-${list}
-이 말에 가장 맞는 PD 1~3명이 짧게 대답해. 각자 자기 일에 맞게, 사람처럼 밝고 자연스럽게. 한 사람당 18자 안쪽, 이모지는 많아야 하나.
-대표님을 "대표님"이라고 불러. 실제로 일을 했다고 지어내지 마 (대답만).
-JSON만: {"replies":[{"pd":"edit","say":"네 대표님!"}]}`;
-    const r = await SAMPLE.json(prompt, {modelTier: "quick", cache: false});
+    const r = await SAMPLE.json(prompt, {modelTier: "default", cache: false});
     const rows = (Array.isArray(r?.replies) ? r.replies : []).slice(0, 3).map(x => ({p: people.find(p => p.id === RID(String(x?.pd || ""))), say: String(x?.say || "").trim()})).filter(x => x.p && x.say);
     if(!rows.length) rows.push({p: crew[0], say: "네 대표님!"});
+    replyDrop(wait); wait = null;
     rows.forEach((x, n) => x.p && replySay(x.p, x.say, n * 650));
   } catch(e){
+    replyDrop(wait); wait = null;
     if(["not_granted", "sampling_disabled", "not_declared"].includes(e?.code)) SAMPLE = null;
-    if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0);
+    if(k || group) canned(); else if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0);
   } finally { replyBusy = false; }
 }
 document.getElementById("quick").addEventListener("submit", e => { e.preventDefault(); qSend("done"); });
@@ -3756,10 +3809,10 @@ const WF_PEOPLE = [
   {id:"m1", zn:"meal", name:"프로덕션 조명팀", at:[1.5,2.35], pose:"sit", front:true, act:"eat", look:WL("#E5BC98","#1E1A17","short","#3A8A78","#2B2D30"), desc:"밥 두 공기째 🍚"},
   {id:"m2", zn:"meal", name:"예운옥 스태프", at:[3.5,2.35], pose:"sit", front:true, act:"eat", look:WL("#F3D3BC","#5A3A2C","long","#E8B5C8","#45404A"), desc:"오늘 {menu} 최고 😋"},
   {id:"m3", zn:"meal", name:"필름스쿨 수강생", at:[2.5,4.05], pose:"sit", act:"eat", look:WL("#EFCBB0","#2E241E","cap","#8B5A3C","#34322F"), desc:"수업 끝나고 {meal} 🍱"},
-  {id:"m4", zn:"meal", name:"디자인 인턴", at:[8.5,2.35], pose:"sit", front:true, act:"eat", look:WL("#F0CDB2","#7A4A30","bob","#7FA7D9","#2E2F33"), desc:"{work}"},
+  {id:"m4", zn:"meal", name:"디자인팀 직원", at:[8.5,2.35], pose:"sit", front:true, act:"eat", look:WL("#F0CDB2","#7A4A30","bob","#7FA7D9","#2E2F33"), desc:"{work}"},
   {id:"m5", zn:"meal", name:"촬영감독", at:[7.5,4.05], pose:"sit", act:"eat", look:WL("#D7A985","#241C18","short","#2A2A28","#3A3D42"), desc:"밥 먹으면서도 앵글 생각 🎥"},
   {id:"m6", zn:"meal", name:"사운드 기사", at:[3.5,6.75], pose:"sit", act:"eat", headphones:true, look:WL("#E9C2A0","#4A2E22","short","#E06A55","#2F3238"), desc:"헤드폰은 밥 먹을 때도 🎧"},
-  {id:"m7", zn:"meal", name:"크레용팜 막내", look:WL("#F1D2B8","#2B211C","bun","#E8A04A","#3B3F46"), desc:"{meal} 먹으러 가는 중", route:[
+  {id:"m7", zn:"meal", name:"크레용팜 직원", look:WL("#F1D2B8","#2B211C","bun","#E8A04A","#3B3F46"), desc:"{meal} 먹으러 가는 중", route:[
     {p:[5.5,1.85], face:-1, dwell:2600, desc:"배식 받는 중 🍚"},
     {p:[5.5,4.55], carry:true}, {p:[9.5,4.55], carry:true},
     {p:[9.5,5.05], pose:"sit", front:true, act:"eat", dwell:9000, desc:"오늘 {menu} 맛있다 😋"},
@@ -4964,7 +5017,7 @@ const ROOF_NPC = [
   {id:"r_g", name:"바베큐 담당", role:"프로덕션 조명팀", at:[20.9,14.3], act:"tongs", apron:"#C0504A", look:WL("#E5BC98","#1E1A17","short","#3A3633","#2B2D30"), desc:"삼겹살 굽는 중 🥓 연기 조심!"},
   {id:"r_b1", name:"예운옥 스태프", role:"바베큐 파티", at:[16.7,15.75], z:7, pose:"sit", front:true, act:"eat", look:WL("#F3D3BC","#5A3A2C","long","#E8B5C8","#45404A"), desc:"상추쌈 크게 싸는 중 🥬🥓"},
   {id:"r_b2", name:"촬영감독", role:"바베큐 파티", at:[18.8,15.75], z:7, pose:"sit", front:true, act:"cup", look:WL("#D7A985","#241C18","short","#7FA7D9","#3A3D42"), desc:"사이다로 건배 🥤"},
-  {id:"r_b3", name:"디자인 인턴", role:"바베큐 파티", at:[20.4,17.3], act:"cup", look:WL("#F0CDB2","#7A4A30","bob","#FFE066","#2E2F33"), desc:"고기 익기만 기다리는 중 🤤"},
+  {id:"r_b3", name:"디자인팀 직원", role:"바베큐 파티", at:[20.4,17.3], act:"cup", look:WL("#F0CDB2","#7A4A30","bob","#FFE066","#2E2F33"), desc:"고기 익기만 기다리는 중 🤤"},
   {id:"r_ck", name:"포차 사장님", role:"치킨·맥주 포차", at:[25.9,13.95], act:"tongs", apron:"#E8A04A", look:WL("#E2B793","#2A1E18","short","#FFFFFF","#3A3633"), desc:"치킨 튀기는 중 🍗 맥주 한잔? 🍺"},
   {id:"r_kid", name:"꼬마 손님", role:"연못", kid:true, at:[22.45,1.75], act:"feed", look:WL("#F6D7C2","#3A261C","short","#7FB7C9","#E8A04A"), desc:"잉어 밥 주는 중 🐟"},
   {id:"r_mom", name:"예운옥 손님", role:"연못", at:[22.2,2.3], look:WL("#EFCBB0","#2E241E","bun","#C8B4D0","#45404A"), desc:"아이랑 연못 구경 🌷"},
