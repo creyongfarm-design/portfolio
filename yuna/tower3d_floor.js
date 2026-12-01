@@ -1121,7 +1121,7 @@ function makePerson(look, b = {}, extra = {}){
 /* 자세 (tower3d.js pose 그대로, 앉은 엉덩이 높이만 2.5D 의자에 맞춤) */
 function pose(p, kind, t, opt = {}){
   const {hips, chest, head, legs, arms} = p;
-  hips.position.y = 0.9; hips.rotation.set(0, 0, 0); chest.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
+  hips.position.y = 0.9; hips.rotation.set(0, 0, 0); chest.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0); head.scale.y = 1;
   legs.forEach(l => { l.hip.rotation.set(0, 0, 0); l.knee.rotation.set(0, 0, 0); });
   arms.forEach((a, k) => { a.sh.rotation.set(0, 0, (k ? -1 : 1) * 0.07); a.el.rotation.set(0, 0, 0); });
   chest.scale.set(1, 1 + (reduce ? 0 : Math.sin(t * 1.6 + (opt.ph || 0)) * 0.012), 1);
@@ -1882,7 +1882,11 @@ function playGrid(){
     const y0 = Math.max(0, Math.floor((b[k + 1] + OZ - f0) / C)), y1 = Math.min(H - 1, Math.floor((b[k + 3] + OZ - f0) / C - 1e-6));
     const top = b[k + 5], low = top < 0.3;
     for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){ const n = y * W + x; if(low) hm[n] = Math.max(hm[n], top); else { g[n] = 1; tp[n] = Math.max(tp[n], top); } } }
-  return R.pg = {g, hm, tp, W, H, C, e0, f0};
+  /* 층 모듈이 막기 상자(놀이기구 · 연못 · 철망)를 들어온 직후에 더하면서 격자를 새로 만듦 → 그 전에 정한 보물 자리가 기구 안·울타리 너머가 됨 (2026-12-01 감독님 "아이템 안먹어지는 것도 아직 많고")
+     격자가 다시 만들어지면 게임에 알려서 자리를 다시 잡게 함 */
+  const again = !!R.pgN; R.pgN = (R.pgN || 0) + 1; R.pg = {g, hm, tp, W, H, C, e0, f0};
+  if(again && PL.on){ const f = R.fid; setTimeout(() => { try { if(R && R.fid === f && PL.on) PL.cb?.onGrid?.(f); } catch(e){ console.warn("onGrid", e); } }, 0); }
+  return R.pg;
 }
 function cellIdx(i, j){ const G = playGrid(), x = Math.floor((i - G.e0) / G.C), y = Math.floor((j - G.f0) / G.C); return x < 0 || y < 0 || x >= G.W || y >= G.H ? -1 : y * G.W + x; }
 function cellBlocked(i, j){ if(PL.water.some(w => inRect(w.walk || w.rect, i, j))) return false; const n = cellIdx(i, j); return n < 0 || R.pg.g[n] === 1; }
@@ -1920,7 +1924,10 @@ function spawnSpot(i, j){
   return best < 0 ? p : [G.e0 + (best % G.W + 0.5) * G.C, G.f0 + ((best / G.W | 0) + 0.5) * G.C];
 }
 export function playSpawnCheck(i, j){ if(!R) return null; playGrid(); const a = nearFree(i, j), b = spawnSpot(i, j), M = mainMap(), n = cellIdx(a[0], a[1]); return {ok:!!M && n >= 0 && !!M[n], moved:+Math.hypot(a[0] - i, a[1] - j).toFixed(2), fix:[+b[0].toFixed(2), +b[1].toFixed(2)]}; }
-const reachable = (i, j) => { const M = reachMap(), n = cellIdx(i, j); return !M || (n >= 0 && M[n] === 1); };
+/* 걸어서 닿는 칸 = 그 층에서 가장 큰 이어진 바닥 (2026-12-01 감독님 "아이템 안먹어지는 것도 아직 많고 밖에있는것도 있고").
+   예전엔 타워 엘리베이터 앞(13.9, 17.1)에서 번져 나간 칸으로 셌는데, 동네·마트·여행지에선 그 좌표가 울타리 밖이나 화단 안일 수 있어 보물이 못 가는 데 놓였음 */
+const reachable = (i, j) => { const M = mainMap(), n = cellIdx(i, j); return !M || (n >= 0 && M[n] === 1); };
+export function _reachDiff(){ if(!R) return null; const G = playGrid(), A = reachMap(), B = mainMap(); let a = 0, b = 0, ao = 0, bo = 0; for(let k = 0; k < G.W * G.H; k++){ const x = A ? A[k] === 1 : 0, y = B ? B[k] === 1 : 0; a += x; b += y; if(x && !y) ao++; if(y && !x) bo++; } return {old:a, main:b, oldOnly:ao, mainOnly:bo, ext:R.ext.map(v => +v.toFixed(1))}; }   // 시험용
 export function playReach(i, j){ return R ? reachable(i, j) : false; }   // 시험용: 그 칸에 걸어서 갈 수 있나
 export function playBlocked(i, j){ return R ? (playGrid(), cellBlocked(i, j)) : null; }   // 시험용: 그 점이 막혔나
 export function playGround(i, j){ return R ? (playGrid(), groundH(i, j)) : 0; }   // 그 칸 바닥 높이 (주민이 계산대 위로 올라가지 않게, 2026-11-26)
@@ -1976,7 +1983,40 @@ function catPose(c, x, g, z, now, t, dt){
   let look = 0; if(!mv && R.pl?.yu){ const p = R.pl.yu.root.position, a = Math.atan2(p.x - x, p.z - z); look = Math.max(-0.7, Math.min(0.7, wrapA(a - c.yaw))); }
   c.head.rotation.y += (look - c.head.rotation.y) * Math.min(1, dt * 4); c.head.rotation.x = s * 0.4 + Math.sin(c.ph * 2) * 0.05 * mv; c.head.rotation.z = (1 - mv) * Math.sin(t * 0.7) * 0.12;
 }
+/* 꽃게 (2026-12-01 감독님 "꽃게가 다리 움직이면서 도망가야지 금색은 좀 아니다"): 이모지 대신 입체 꽃게. 옆으로 걷고, 다리 여덟 개가 물결치고, 급하면 집게를 듦 */
+function crabRig(){
+  const RD = "#E5533A", DK = "#B5372A", LT = "#FFD9C2", K2 = "#1E1B18", m = (g, c, x, y, z, par) => { const o = new THREE.Mesh(g, catMat(c)); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  const root = new THREE.Group(), body = new THREE.Group(); body.position.y = 0.095; root.add(body);
+  m(sph(1, 16, 12), RD, 0, 0.006, 0, body).scale.set(0.165, 0.072, 0.118);   // 등딱지 (옆으로 넓음. x = 좌우, +z = 앞)
+  m(sph(1, 12, 8), LT, 0, -0.022, 0.006, body).scale.set(0.125, 0.045, 0.088);
+  [-1, 1].forEach(sd => { m(geo("crabSpk", () => new THREE.ConeGeometry(0.03, 0.09, 6)), RD, sd * 0.165, 0.004, 0, body).rotation.z = -sd * Math.PI / 2; });   // 양 끝 뾰족한 가시
+  [[-0.07, 0.01], [0.07, 0.01], [0, -0.035], [-0.035, 0.045], [0.035, 0.045], [-0.1, -0.02], [0.1, -0.02]].forEach(([x, z]) => m(sph(1, 6, 4), "#FFE9DC", x, 0.06 * Math.sqrt(Math.max(0.05, 1 - (x / 0.15) ** 2 - (z / 0.105) ** 2)), z, body).scale.set(0.012, 0.004, 0.012));
+  const eyes = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * 0.045, 0.04, 0.085); body.add(g); m(cyl(0.008, 0.008, 0.05, 6), RD, 0, 0.025, 0, g); m(sph(1, 8, 6), "#FFFFFF", 0, 0.058, 0, g).scale.setScalar(0.021); m(sph(1, 8, 6), K2, 0, 0.06, 0.013, g).scale.setScalar(0.012); return g; });
+  const claws = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * 0.115, 0, 0.07); g.rotation.y = sd * 0.55; body.add(g);
+    m(cap(0.02, 0.07), RD, 0, 0.02, 0.05, g).rotation.x = Math.PI / 2 - 0.5;
+    const hand = new THREE.Group(); hand.position.set(0, 0.05, 0.1); g.add(hand); m(sph(1, 10, 8), RD, 0, 0, 0.02, hand).scale.set(0.046, 0.04, 0.06);
+    const fg = (y, sc) => { const f = new THREE.Group(); f.position.set(0, y, 0.05); hand.add(f); const c = m(geo("crabF", () => new THREE.ConeGeometry(0.017, 0.075, 6)), DK, 0, 0, 0.032 * sc, f); c.rotation.x = Math.PI / 2; c.scale.setScalar(sc); return f; };
+    return {g, hand, f1:fg(0.01, 1), f2:fg(-0.012, 0.8), sd}; });
+  const legs = []; [-1, 1].forEach(sd => [0.045, 0.008, -0.03, -0.066].forEach((z, k) => { const hip = new THREE.Group(); hip.position.set(sd * 0.118, -0.008, z); hip.rotation.y = sd * (k * 0.24 - 0.3); body.add(hip);   // 다리 넷이 부채꼴로
+    m(cap(0.011, 0.075), RD, sd * 0.045, 0.0175, 0, hip).rotation.z = -sd * 1.2;
+    const knee = new THREE.Group(); knee.position.set(sd * 0.09, 0.035, 0); hip.add(knee); m(cap(0.009, 0.085), RD, sd * 0.02, -0.05, 0, knee).rotation.z = sd * 0.38;
+    m(geo("crabT", () => new THREE.ConeGeometry(0.009, 0.03, 5)), DK, sd * 0.043, -0.108, 0, knee).rotation.z = Math.PI + sd * 0.38; legs.push({hip, knee, sd, k}); }));
+  return {root, body, eyes, claws, legs, ph:Math.random() * 6, yaw:Math.random() * 6.28, mv:0, px:null, pz:null};
+}
+function crabPose(c, x, g, z, now, t, dt, big){
+  const P = c.px != null ? Math.hypot(x - c.px, z - c.pz) : 0, sp = dt > 0 ? P / dt : 0;
+  if(P > 0.0008 && P < 1){ const a = Math.atan2(-(z - c.pz), x - c.px), b = a + Math.PI, ty = Math.abs(wrapA(a - c.yaw)) < Math.abs(wrapA(b - c.yaw)) ? a : b; c.yaw += wrapA(ty - c.yaw) * Math.min(1, dt * 7); }   // 옆으로 걸음: 몸 좌우가 가는 쪽
+  c.px = x; c.pz = z; c.mv += (Math.min(1, sp / 1.1) - c.mv) * Math.min(1, dt * 9); const mv = c.mv; c.ph += dt * (2.2 + mv * 20);
+  c.root.position.set(x, g, z); c.root.rotation.y = c.yaw; c.root.scale.setScalar(big);
+  c.body.position.y = 0.095 + Math.abs(Math.sin(c.ph)) * 0.01 * mv; c.body.rotation.z = Math.sin(c.ph) * 0.07 * mv; c.body.rotation.x = -0.1 * mv;
+  const am = 0.05 + mv * 0.42; c.legs.forEach(l => { const q = c.ph + l.k * 1.55 + (l.sd > 0 ? 0 : Math.PI); l.hip.rotation.z = l.sd * Math.sin(q) * am; l.knee.rotation.z = l.sd * (Math.cos(q) * am * 1.1 - mv * 0.12); });
+  c.claws.forEach(k => { k.g.rotation.x = -0.15 - mv * 0.75 + Math.sin(t * 3 + k.sd) * 0.07; k.g.rotation.y = k.sd * (0.55 + mv * 0.35); const sn = 0.22 + 0.2 * Math.sin(t * (6 + mv * 10) + k.sd * 2); k.f1.rotation.x = -sn; k.f2.rotation.x = sn * 0.7; });
+  c.eyes.forEach((e, k) => { e.rotation.z = Math.sin(t * 2.3 + k * 2) * 0.18; e.rotation.x = Math.sin(t * 1.7 + k) * 0.12 - mv * 0.2; });
+}
 function itemObj(it){
+  if(it.model === "crab"){ const c = crabRig(); R.scene.add(c.root);
+    if(!SHG){ SHG = new THREE.CircleGeometry(0.15, 20); SHM = new THREE.MeshBasicMaterial({color:0x2A2030, transparent:true, opacity:0.22, depthWrite:false}); }
+    const sh = new THREE.Mesh(SHG, SHM); sh.rotation.x = -Math.PI / 2; sh.scale.set(2.6, 1.9, 1); sh.renderOrder = 4; R.scene.add(sh); return {s:c.root, sh, crab:c}; }
   if(it.model === "cat"){ const c = catRig(it.meat); R.scene.add(c.root);
     if(!SHG){ SHG = new THREE.CircleGeometry(0.15, 20); SHM = new THREE.MeshBasicMaterial({color:0x2A2030, transparent:true, opacity:0.22, depthWrite:false}); }
     const sh = new THREE.Mesh(SHG, SHM); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.3, 1.9, 1); sh.renderOrder = 4; R.scene.add(sh); return {s:c.root, sh, cat:c}; }
@@ -1993,6 +2033,9 @@ function itemsPost(now, t){
     const o = it.o; let x, y, z;
     if(o.cat){ const g = groundH(it.i, it.j), dt = Math.min(0.1, (now - (o.cat.tl || now)) / 1000); o.cat.tl = now; catPose(o.cat, X(it.i), g, Z(it.j), now, t, dt);
       o.sh.position.set(X(it.i), g + 0.015, Z(it.j)); o.sh.rotation.z = o.cat.yaw; o.sh.visible = true; o.s.visible = !it.pop; continue; }
+    if(o.crab){ const g = groundH(it.i, it.j), dt = Math.min(0.1, (now - (o.crab.tl || now)) / 1000), k = it.pop ? Math.min(1, (now - it.pop) / 320) : 0; o.crab.tl = now;   // 잡히면 폴짝 뛰며 작아짐
+      crabPose(o.crab, X(it.i), g + Math.sin(k * Math.PI) * 0.35, Z(it.j), now, t, dt, (it.s || 0.66) * 1.9 * (1 - k * 0.85)); if(k) o.crab.root.rotation.y += k * 9;
+      o.sh.position.set(X(it.i), g + 0.015, Z(it.j)); o.sh.rotation.z = o.crab.yaw; o.sh.visible = !k; continue; }
     if(it.on){ if(Array.isArray(it.on)){ x = X(it.on[0]); z = Z(it.on[1]); y = groundH(it.on[0], it.on[1]) + (it.on[2] ?? 1); o.s.visible = true; }
       else { const hp = headOf(it.on); o.s.visible = !!hp; if(!hp) continue;
         hp.head.getWorldPosition(tmp); x = tmp.x; z = tmp.z; y = tmp.y + 0.62 * hp.root.scale.y + (reduce || it.emo ? 0 : Math.sin(t * 4) * 0.05); }
@@ -2012,6 +2055,22 @@ function playMakeAvatars(){
     racketParts(p, yu ? "yu" : k); p.root.visible = false;
     if(yu){ const big = L.look?.hat === "bucket";   // 갓 (2026-12-01 감독님 "갓써보기했는데 안쓰는데?"): 조종하는 몸 머리에 얹어 두고 playHat("gat")일 때만 보임
       [[cyl(0.37, 0.37, 0.014, 24), 0.3], [big ? cyl(0.225, 0.25, 0.24, 16) : cyl(0.14, 0.165, 0.2, 16), big ? 0.41 : 0.4], [cyl(big ? 0.255 : 0.17, big ? 0.255 : 0.17, 0.03, 16), 0.315]].forEach(([g, y], n) => { const o = new THREE.Object3D(); o.position.set(0, y, -0.01); p.head.add(o); PARTS.push({o, g, c:n === 2 ? "#3A2A20" : "#1E1B18", cls:"p", vis:() => p.root.visible && PL.hat === "gat"}); }); }
+    if(yu){ const el = p.arms[1].el; p.food = [];   // 시식 음식 (2026-12-01 감독님 "시식하는거 좀 리얼하게 먹자"): 오른손에 든 한 입. act.food 종류만 보이고 act.fk(0~1)만큼 남음
+      /* 먹는 자세(어깨 -0.6 · -1.0, 팔꿈치 -1.6)일 때 팔뚝 기준으로 위 · 앞이 어느 쪽인지 (재서 넣은 값). 컵은 똑바로 서고, 수박은 넓은 면이 앞을 봄 */
+      const UP = new THREE.Vector3(-0.69, -0.58, 0.43).normalize(), FW = new THREE.Vector3(0.48, -0.82, -0.33).normalize(), HAND = new THREE.Vector3(0, -0.27, 0.01);
+      const F = (kind, g, col, pos, q = null) => { const o = new THREE.Object3D(); o.position.copy(pos); if(q) o.quaternion.copy(q); el.add(o); o.userData.s0 = o.scale.clone(); o.userData.pick = col === "#D9B98A"; p.food.push(o);
+        PARTS.push({o, g, c:col, cls:"p", vis:() => p.root.visible && PL.act?.food === kind && (o.userData.pick ? !!PL.act.hold : (PL.act.fk ?? 0) > 0.03)}); return o; };
+      const tipP = new THREE.Vector3(0, -0.41, 0.01), qUp = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), UP);
+      ["pan", "grill", "saus"].forEach(k => F(k, cyl(0.005, 0.005, 0.15, 5), "#D9B98A", new THREE.Vector3(0, -0.33, 0.01)));
+      F("pan", sph(1, 12, 8), "#F7EBD2", tipP).scale.set(0.075, 0.062, 0.068); F("pan", sph(1, 8, 6), "#E6CFA2", tipP.clone().addScaledVector(UP, 0.05)).scale.set(0.034, 0.02, 0.03);
+      F("grill", rbox(0.11, 0.035, 0.085, 0.012), "#8A4B2C", tipP, qUp); F("grill", rbox(0.08, 0.016, 0.06, 0.006), "#5A2D1A", tipP.clone().addScaledVector(UP, 0.02), qUp);
+      F("saus", cap(0.03, 0.07), "#C9573F", tipP, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().crossVectors(UP, FW).normalize()));
+      { const c0 = HAND.clone().addScaledVector(UP, 0.03).addScaledVector(FW, 0.03); F("cup", cyl(0.05, 0.038, 0.11, 12), "#FFFFFF", c0, qUp); F("cup", cyl(0.047, 0.047, 0.014, 12), "#FFB7D0", c0.clone().addScaledVector(UP, 0.052), qUp); F("cup", cyl(0.051, 0.045, 0.03, 12), "#FF8FB8", c0.clone().addScaledVector(UP, -0.012), qUp); }
+      { const X = UP.clone().negate(), Y = FW.clone(), Z = new THREE.Vector3().crossVectors(X, Y).normalize(), qm = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, new THREE.Vector3().crossVectors(Z, X).normalize(), Z)), c0 = HAND.clone().addScaledVector(UP, 0.13).addScaledVector(FW, 0.02);
+        F("melon", geo("melonIn", () => new THREE.CylinderGeometry(0.13, 0.13, 0.045, 16, 1, false, 0, Math.PI)), "#F0485C", c0, qm);
+        F("melon", geo("melonRind", () => new THREE.CylinderGeometry(0.148, 0.148, 0.038, 16, 1, false, 0, Math.PI)), "#3E9B57", c0.clone().addScaledVector(UP, 0.004), qm);
+        [[0.04, 0.04], [0.07, -0.03], [0.035, -0.06], [0.08, 0.05]].forEach(([dx, dz]) => F("melon", sph(1, 6, 4), "#2A1A14", c0.clone().addScaledVector(X, dx).addScaledVector(Z, dz).addScaledVector(Y, 0.024), qm).scale.set(0.009, 0.004, 0.006)); }
+      p.food.forEach(o => o.userData.s0.copy(o.scale)); }
     return p; };
   const yus = {}; Object.keys(YU_FITS).forEach(k => yus[k] = mk("yu", YU_FITS[k]));
   const A = R.pl = {yus, yu:yus[PL.fit] || yus.base, bub:{}}; ACT_KEYS.forEach(k => A[k] = mk(k));
@@ -2453,9 +2512,19 @@ function actPose(p, t, now){
   else if(k === "claw"){ pose(p, "stand", t, {}); arms2(-1.05, 0.12, -0.45); p.arms[1].sh.rotation.z = -0.12 + (reduce ? 0 : Math.sin(t * 4) * 0.08); p.head.rotation.x = -0.18; }
   else if(k === "read"){ pose(p, "stand", t, {phone:true}); p.head.rotation.x = 0.3; if(!reduce && Math.sin(el * 1.4) > 0.92) p.arms[1].el.rotation.z += 0.4; }   // 책 넘기기
   else if(k === "drink"){ pose(p, "stand", t, {sip:true, u:Math.min(1, el * 2)}); }
+  else if(k === "eat"){ const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, f = A.food, a1 = p.arms[1], a0 = p.arms[0];   // 시식: 집기 → 입 앞으로 → 한 입 → 오물오물
+    let u = 0, fk = 0, nod = 0, chew = 0; pose(p, "stand", t, {});
+    const lift = (a, sg, v, more = 0) => { a.sh.rotation.set(-(0.6 + more * 0.3) * v, 0, sg * (0.07 + 0.93 * v)); a.el.rotation.set(-(1.6 + more * 0.38) * v, 0, 0); };   // 손을 입 앞으로 (sg: 오른손 -1, 왼손 +1)
+    if(f === "cup"){ const q = Math.min(1, el / 3.1); u = sm(q / 0.2) * (1 - sm((q - 0.84) / 0.16)); const tip = sm((q - 0.22) / 0.12) * (1 - sm((q - 0.7) / 0.1)); nod = -0.36 * tip; fk = 1; chew = q > 0.82 ? 0.5 : 0; A.hold = true; lift(a1, -1, u, tip); }
+    else if(f === "melon"){ const cyc = 1.25, n = Math.floor(el / cyc), q = (el % cyc) / cyc, bite = Math.sin(Math.min(1, q / 0.24) * Math.PI); u = sm(el * 2.2); nod = 0.26 * bite; chew = q > 0.26 ? 1 : 0; fk = Math.max(0.34, 1 - n * 0.2 - (q > 0.14 ? 0.2 : 0)); A.hold = true; lift(a1, -1, u); lift(a0, 1, u); }
+    else { const cyc = 2.1, q = (el % cyc) / cyc, reach = Math.sin(Math.min(1, q / 0.24) * Math.PI); u = sm((q - 0.2) / 0.18) * (1 - sm((q - 0.6) / 0.3) * 0.8); fk = q > 0.12 && q < 0.47 ? 1 : 0; A.hold = q > 0.12 && q < 0.72; nod = 0.24 * Math.sin(Math.max(0, Math.min(1, (q - 0.38) / 0.16)) * Math.PI); chew = q > 0.47 ? 1 : 0;
+      if(q < 0.22){ a1.sh.rotation.set(-1.05 * reach, 0, -0.08); a1.el.rotation.set(-0.3 * reach, 0, 0); p.chest.rotation.x = 0.2 * reach; } else lift(a1, -1, u); }
+    const cw = reduce ? 0 : chew; p.head.rotation.x += nod + cw * Math.sin(el * 17) * 0.05; p.head.rotation.z = cw * Math.sin(el * 8.5) * 0.045; p.head.scale.y = 1 - cw * Math.max(0, Math.sin(el * 17)) * 0.025;
+    A.fk = fk; p.food?.forEach(o => o.scale.copy(o.userData.s0).multiplyScalar(o.userData.pick ? 1 : Math.max(0.001, fk))); }
   else if(k === "vod"){ pose(p, "stand", t, {talk:true, wave:Math.sin(el * 1.3) > 0.4}); }
   /* 유나네 집 놀이 (2026-11-24 감독님 "집에 자전거라든지 … 이용거리들 많이 재밌게") */
-  else if(k === "bike" || k === "horse"){ const bk = k === "bike", pd = el * (bk ? 7 : 3.2); pose(p, "sit", t, {seatY:(A.seat || 0.5) / p.root.scale.y});
+  else if(k === "bike" || k === "horse"){ const bk = k === "bike"; if(A.drive){ const dtp = Math.min(0.1, (now - (A.pl || now)) / 1000); A.pl = now; A.pd = (A.pd || 0) + dtp * Math.abs(PL.dv || 0) * 4.2; }   // 직접 모는 자전거: 달리는 만큼만 페달
+    const pd = A.drive ? A.pd : el * (bk ? 7 : 3.2); pose(p, "sit", t, {seatY:(A.seat || 0.5) / p.root.scale.y});
     p.legs.forEach((l, n) => { const q = Math.sin(pd + n * Math.PI); l.hip.rotation.x = -1.05 + q * (bk ? 0.38 : 0.08); l.knee.rotation.x = 1.2 - q * (bk ? 0.5 : 0.05); });
     arms2(-1.15, 0.16, -0.25); p.chest.rotation.x = bk ? 0.22 : 0.1 + Math.sin(pd) * 0.14; if(!bk) up += Math.sin(pd) * 0.05; }
   else if(k === "splash"){ pose(p, "stand", t, {}); p.arms.forEach((a, n) => { const q = Math.sin(el * 9 + n * Math.PI); a.sh.rotation.set(-0.9 + q * 0.6, 0, (n ? -1 : 1) * 0.45); a.el.rotation.set(-0.3, 0, 0); }); up += Math.abs(Math.sin(el * 4.5)) * 0.08; }
@@ -2553,7 +2622,7 @@ export function playStop(){
 }
 export function playInput(x, y){ PL.in[0] = x; PL.in[1] = y; }
 export function playSet(o){
-  if("water" in o) PL.water = o.water || [];
+  if("water" in o){ PL.water = o.water || []; if(R?.pg){ R.pg.main = undefined; R.pg.reach = undefined; } }   // 물 영역이 바뀌면 닿는 칸도 다시 셈
   if("mark" in o) PL.mark = o.mark || null;
   if("hide" in o) PL.hide = new Set(o.hide || []);
   if("freeze" in o) PL.freeze = !!o.freeze;
@@ -2600,7 +2669,10 @@ export function playHideSpot(minD = 7){
 export const playOn = () => PL.on;
 export const playPos = () => PL.on && R && R.pl ? [PL.i, PL.j] : null;   // 1층 차가 유나 앞에서 멈추게 (2026-11-23)
 export const playDebug = () => ({i:PL.i, j:PL.j, jy:PL.jy, h:PL.h, yaw:PL.yaw, sy:PL.sitYaw, el:PL.el, drag:PL.dragAt, cam:R?.camera ? [R.camera.position.x + OX, R.camera.position.z + OZ] : null, actors:JSON.parse(JSON.stringify(PL.actors)), items:PL.items.map(it => [it.id, it.e, +it.i?.toFixed(2), +it.j?.toFixed(2)]), idle:PL.idleK?.k || null, still:Math.round(clock() - PL.still), fx:PL.fx.length});
-export function playItems(list){ PL.items.forEach(dropItem); PL.items = (list || []).map(o => ({...o, ph:Math.random() * 6.28, o:null, pop:0})); }
+export function playItems(list){ const old = PL.items, keep = new Set();   // 같은 아이템(id · 그림 · 모델)은 만들어 둔 것을 그대로 씀 → 목록을 새로 줄 때 깜빡이거나 꽃게가 제자리로 튀지 않음
+  PL.items = (list || []).map(o => { const was = old.find(x => x.id === o.id && x.e === o.e && x.model === o.model && (x.glow !== false) === (o.glow !== false) && !!x.on === !!o.on && x.o && !x.pop && !x.emo && !keep.has(x)); if(was) keep.add(was); return {...o, ph:was ? was.ph : Math.random() * 6.28, o:was ? was.o : null, pop:0}; });
+  old.forEach(x => { if(!keep.has(x)) dropItem(x); }); }
+export const playItemList = () => PL.items.filter(x => !x.emo && !x.on).map(x => ({id:x.id, e:x.e, i:x.i, j:x.j, y:x.y, high:!!x.high, pick:x.pick !== false, pop:!!x.pop}));   // 시험용: 지금 놓인 아이템
 export function playItem(id, patch){ const it = PL.items.find(x => x.id === id); if(!it) return; if(patch === null){ dropItem(it); PL.items = PL.items.filter(x => x !== it); return; } if(patch.at) [it.i, it.j] = patch.at; if(patch.y != null) it.y = patch.y; }
 export function playEmote(on, e, ms = 1400){ if(!PL.on) return; PL.items.push({id:"emo" + (++PL.emoN), e, on, pick:false, emo:clock(), life:ms, s:0.44, glow:false, ph:0, o:null, pop:0}); }
 /* 물총 (2026-11-28): from·to = "yu" | "@k" | [i, j, y]. 물방울이 줄줄이 날아가 맞은 자리에서 튐 */
@@ -2645,18 +2717,23 @@ export function playFreeAt(i, j, r = 0.2){ return !!R && (playGrid(), freeAt(i, 
 export function playClear(i0, j0, i1, j1, r = 0.2){ if(!R) return false; playGrid(); const n = Math.max(1, Math.ceil(Math.hypot(i1 - i0, j1 - j0) / 0.12)); for(let k = 1; k <= n; k++){ const u = k / n; if(!freeAt(i0 + (i1 - i0) * u, j0 + (j1 - j0) * u, r)) return false; } return true; }
 export function playPeople(){ if(!R) return []; return Object.values(R.people).filter(P => P.p.root.visible && !PL.hide.has(P.id) && !/yuna$/.test(P.id)).map(P => ({id:P.id, name:P.info.name, i:P.p.root.position.x + OX, j:P.p.root.position.z + OZ})); }
 /* 숨긴 보물 자리: seed가 같으면 늘 같은 곳. 걸어서 닿는 칸 중 가구 사이(둘레가 막힌 곳) 위주 */
-export function playSpots(n, seed, avoid = [], gap = 2.4){
+/* 보물 · 별 · 꽃게 자리. 예전엔 벽에 가장 많이 둘러싸인 자리를 골라서 지도 맨 끝 · 가구 틈새에 박혔음 (2026-12-01 감독님 "밖에있는것도 있고")
+   → 지도 끝에서 1.3 안쪽, 둘레 0.4가 비어 있고, 사방이 막힌 틈새가 아닌 곳. 뭔가 옆에 있는 자리를 조금 더 좋아함 (찾는 재미). rect = 그 안에서만 */
+export function playSpots(n, seed, avoid = [], gap = 2.4, rect = null){
   if(!R) return []; const G = playGrid(); let s = (seed >>> 0) || 1;
   const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const cand = [];
-  for(let k = 0; k < 1600; k++){ const i = G.e0 + rnd() * G.W * G.C, j = G.f0 + rnd() * G.H * G.C, r = rnd() * 3;
-    if(!freeAt(i, j, 0.26) || !reachable(i, j) || PL.water.some(w => inRect(w.walk || w.rect, i, j)) || avoid.some(a => Math.hypot(a[0] - i, a[1] - j) < (a[2] || 1.6))) continue;
-    let sc = 0; for(let q = 0; q < 12; q++){ const a = q * Math.PI / 6; if(cellBlocked(i + Math.cos(a) * 0.55, j + Math.sin(a) * 0.55)) sc++; }
-    cand.push([i, j, sc + r]); }
+  const cand = [], mg = 1.3, x0 = G.e0 + mg, x1 = G.e0 + G.W * G.C - mg, y0 = G.f0 + mg, y1 = G.f0 + G.H * G.C - mg;
+  for(let k = 0; k < 2600; k++){ const i = G.e0 + rnd() * G.W * G.C, j = G.f0 + rnd() * G.H * G.C, r = rnd() * 2;
+    if(i < x0 || i > x1 || j < y0 || j > y1 || (rect && !inRect(rect, i, j))) continue;
+    if(!freeAt(i, j, 0.4) || !reachable(i, j) || PL.water.some(w => inRect(w.walk || w.rect, i, j)) || avoid.some(a => Math.hypot(a[0] - i, a[1] - j) < (a[2] || 1.6))) continue;
+    let sc = 0; for(let q = 0; q < 12; q++){ const a = q * Math.PI / 6; if(cellBlocked(i + Math.cos(a) * 0.85, j + Math.sin(a) * 0.85)) sc++; }
+    if(sc > 6) continue;
+    cand.push([i, j, (sc >= 1 && sc <= 4 ? 2.2 : sc ? 1 : 0) + r]); }
   cand.sort((a, b) => b[2] - a[2]); const out = [];
   for(const c of cand){ if(out.length >= n) break; if(out.every(o => Math.hypot(o[0] - c[0], o[1] - c[1]) >= gap)) out.push([c[0], c[1]]); }
   return out;
 }
+export function playSnap(i, j){ if(!R) return [i, j]; playGrid(); if(freeAt(i, j, 0.3) && reachable(i, j)) return [i, j]; return spawnSpot(i, j); }   // 못 가는 자리면 가장 가까운 갈 수 있는 칸으로
 
 export function webglOK(){ try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch(e){ return false; } }
 
