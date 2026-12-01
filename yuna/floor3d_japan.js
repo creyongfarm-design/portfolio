@@ -6,10 +6,11 @@
    움직이는 것: 신칸센 · 초밥 접시 · 금붕어 (JAPAN.kingyo.throw) */
 import { kit, paintKit, PI, rnd, D, H, THREE } from "./floor3d_kit.js";
 
-const EXT = [-0.5, -0.5, 32.5, 22.5];
+const EXT = [-0.5, -0.5, 46.5, 22.5];   // 2026-12-01 감독님 "일본도 별 특징이 없노" → 오른쪽에 성 · 닌자 마당 · 족욕탕 · 대나무 숲
 const GATE = [16, 21.9], SPAWN = [16, 17.4, PI];
 const TUB = [22.4, 16.6], LINE = [22.4, 18.1], BOWL = [23.3, 17.7];
 const SUSHI = {i0:10.2, i1:16.8, j:5.6};
+const TGT = [34.9, 18.2], NLINE = [38.7, 18.2], BATH = {i0:41.0, i1:45.4, j0:16.0, j1:19.4}, TALKJ = [30.6, 19.6];
 const SAKURA = [[1.6, 8.3, 1.1], [8.9, 8.2, 0.95], [18.3, 8.2, 1.0], [30.6, 8.4, 1.1], [11.5, 16.4, 1.15], [28.6, 17.2, 1.0], [2.0, 19.6, 0.95]];
 const LAMPS = [[5.6, 9.0], [14.2, 9.0], [22.6, 9.0], [29.2, 9.0], [8.2, 15.2], [19.0, 15.2], [26.0, 15.2]];
 
@@ -21,12 +22,14 @@ const WOODD = D("#5E4634", "#2E221A"), WOOD = D("#A9825A", "#55402C"), CREAM = D
 function paint(c, dark){
   const p = paintKit(c, dark, K), v = p.v;
   p.rect(EXT[0], EXT[1], EXT[2], EXT[3], v("#E4DFD6", "#44413C"));
-  for(let i = 0; i < 33; i += 0.8) p.line(i, 4.6, i, 10.4, v("rgba(120,110,95,.12)", "rgba(0,0,0,.2)"), 0.015); for(let j = 4.6; j < 10.4; j += 0.8) p.line(EXT[0], j, EXT[2], j, v("rgba(120,110,95,.12)", "rgba(0,0,0,.2)"), 0.015);
+  for(let i = 0; i < 47; i += 0.8) p.line(i, 4.6, i, 10.4, v("rgba(120,110,95,.12)", "rgba(0,0,0,.2)"), 0.015); for(let j = 4.6; j < 10.4; j += 0.8) p.line(EXT[0], j, EXT[2], j, v("rgba(120,110,95,.12)", "rgba(0,0,0,.2)"), 0.015);
   p.rect(EXT[0], 10.4, EXT[2], 14.2, v("#7E8288", "#34373C")); p.rect(EXT[0], 10.4, EXT[2], 10.52, v("#FFFFFF", "#9A9A9A")); p.rect(EXT[0], 14.08, EXT[2], 14.2, v("#FFFFFF", "#9A9A9A"));
-  for(let i = 0; i < 33; i += 2.4) p.rect(i, 12.24, i + 1.2, 12.36, v("#FFFFFF", "#9A9A9A"));
+  for(let i = 0; i < 47; i += 2.4) p.rect(i, 12.24, i + 1.2, 12.36, v("#FFFFFF", "#9A9A9A"));
   for(let k = 0; k < 7; k++) p.rect(14.2 + k * 0.56, 10.7, 14.5 + k * 0.56, 13.9, v("#FFFFFF", "#A8A8A8"));
   p.text("止まれ", 9.2, 12.9, 13, v("rgba(255,255,255,.75)", "rgba(220,220,220,.4)")); p.ell(24.6, 12.3, 0.42, 0.42, v("#6A6E74", "#2A2C30")); p.ell(24.6, 12.3, 0.3, 0.3, v("#787C82", "#32353A"));
   p.rr(EXT[0], 14.2, EXT[2], 22.6, 0, v("#EDE6D8", "#4A463F")); p.rr(18.6, 15.2, 26.2, 19.4, 0.5, v("#F6DCC8", "#4E4038")); p.rr(0.4, 17.6, 9.6, 22.2, 0.6, v("#DCEBCB", "#33412E")); p.rr(26.6, 15.6, 32.2, 22.2, 0.6, v("#DCEBCB", "#33412E"));
+  p.rr(33.2, 6.5, 46.0, 7.5, 0.3, v("#9CCBE6", "#2E4C66")); p.rr(33.4, 14.8, 40.0, 21.8, 0.4, v("#E6D6B4", "#4A4234")); c.strokeStyle = v("#FFFFFF", "rgba(230,230,230,.5)"); c.lineWidth = 0.07; c.beginPath(); c.moveTo(NLINE[0] + 0.4, NLINE[1] - 0.8); c.lineTo(NLINE[0] + 0.4, NLINE[1] + 0.8); c.stroke();
+  p.rr(40.4, 15.2, 46.0, 20.4, 0.5, v("#D8D2C6", "#48443E")); for(let k = 0; k < 14; k++) p.ell(45.4 + (rnd(k) - 0.5) * 1.2, 8 + k * 0.5, 0.2, 0.1, v("rgba(90,140,80,.3)", "rgba(80,120,80,.25)"));
   p.rr(14.6, 20.4, 17.4, 22.4, 0.2, v("#FFE08A", "#7A6A30")); p.text("공항버스 ✈️", 16, 21.4, 5.2, v("#3A3632", "#F2E6C8"));
   SAKURA.forEach(([i, j, s], q) => { p.ell(i, j + 0.2, 1.2 * s, 0.85 * s, v("rgba(110,90,80,.12)", "rgba(0,0,0,.25)")); for(let k = 0; k < 26; k++){ const a = rnd(q * 40 + k) * 6.28, r = 0.3 + rnd(q * 40 + k + 7) * 1.7 * s; p.ell(i + Math.cos(a) * r, j + Math.sin(a) * r * 0.8, 0.055, 0.035, v("rgba(244,150,185,.75)", "rgba(244,150,185,.35)")); } });
   if(dark){ LAMPS.forEach(([i, j]) => p.glow(i, j, 2.2, "rgba(255,210,150,.2)")); p.glow(4.4, 5.4, 3, "rgba(255,120,90,.2)"); p.glow(22, 5.4, 3.4, "rgba(220,240,255,.2)"); p.glow(5.2, 16.6, 2.4, "rgba(255,150,100,.22)"); }
@@ -85,7 +88,7 @@ function buildShops(){
 function buildStreet(){
   const {B, C, ball, disc, post, text, rod, quad, gl, lamp, stool, wallArt} = T;
   // 고가 철길 (신칸센은 움직이는 메시) · 후지산 · 도쿄 타워
-  B(EXT[0] - 6, -1.6, 45, 0.9, 5, D("#B9BEC4", "#44484C"), 96, {r:0.02}); for(let i = -4; i < 38; i += 5) B(i, -1.4, 0.5, 0.5, 96, D("#C9CDD2", "#4A4E52"), 0, {r:0.05}); B(EXT[0] - 6, -0.76, 45, 0.06, 10, D("#DDE2E6", "#565A5E"), 101, {r:0});
+  B(EXT[0] - 6, -1.6, 60, 0.9, 5, D("#B9BEC4", "#44484C"), 96, {r:0.02}); for(let i = -4; i < 53; i += 5) B(i, -1.4, 0.5, 0.5, 96, D("#C9CDD2", "#4A4E52"), 0, {r:0.05}); B(EXT[0] - 6, -0.76, 60, 0.06, 10, D("#DDE2E6", "#565A5E"), 101, {r:0});
   { const g = T.myGeo(new THREE.ConeGeometry(10, 9, 28, 1, true)); K.sm(g, D("#8FA6C8", "#2A364A"), T.X(13), 3.2, T.Z(-17), null, "m"); const g2 = T.myGeo(new THREE.ConeGeometry(3.6, 3.25, 28, 1, true)); K.sm(g2, D("#FFFFFF", "#8A90A0"), T.X(13), 6.12, T.Z(-17), null, "m"); }
   { const i = 29.5, j = -6, hgt = 330, c = D("#E8503A", "#7A2A1E"); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => rod([i + a * 1.5, j + b * 1.5, 0], [i + a * 0.12, j + b * 0.12, hgt], 0.09, c, "m", 6)); [[110, 1.15], [190, 0.72]].forEach(([z, w]) => B(i - w, j - w, w * 2, w * 2, 9, D("#FFFFFF", "#8A8A8A"), z, {r:0.03})); post(i, j, 0.05, 50, c, hgt, "m", 6); gl(i, j, 195, 60, "#FFB070", (tm, dk) => dk ? 0.6 : 0); }
   // 전봇대와 전깃줄
@@ -112,6 +115,42 @@ function buildStreet(){
   // 앞 · 옆 낮은 담
   [[EXT[0], 14.4], [17.6, EXT[2]]].forEach(([a, b]) => B(a, 22.2, b - a, 0.14, 12, D("#D8D2C6", "#48443E"), 0, {r:0.03})); [EXT[0], EXT[2] - 0.14].forEach(i => B(i, 4.4, 0.14, 17.9, 14, D("#D8D2C6", "#48443E"), 0, {r:0.03}));
 }
+/* 일본다운 것들 (2026-12-01): 성 (천수각) · 해자와 빨간 다리 · 닌자 수리검 마당 · 족욕탕 · 대나무 숲 · 잉어 깃발 · 일본어 한마디 */
+function buildIcons(){
+  const {B, C, ball, disc, post, text, rod, quad, gl, wallArt, block} = T, ROOFC = D("#4E6E68", "#22322E"), WH = D("#FBF8F0", "#6A665E"), STN = D("#B9B1A3", "#403C37");
+  // 성: 돌 받침 두 단 + 흰 벽 세 층 (층마다 처마가 벌어진 지붕) + 금빛 물고기 장식
+  const ci = 39.6, cj = 3.3; B(ci - 4.6, cj - 2.8, 9.2, 5.6, 24, STN, 0, {r:0.06}); B(ci - 4.1, cj - 2.4, 8.2, 4.8, 16, D("#C9C0B0", "#4A463F"), 24, {r:0.05});
+  wallArt(ci - 4.6, ci + 4.6, cj + 2.82, 0, 24, (c, w, h, dark) => { c.clearRect(0, 0, w, h); let k = 5; for(let y = 2; y < h - 1; y += 9){ let x = -rnd(k++) * 9; while(x < w){ const sw = 12 + rnd(k++) * 10, t = rnd(k++); c.fillStyle = dark ? `rgba(${70 + t * 22 | 0},${66 + t * 20 | 0},${60 + t * 20 | 0},.9)` : `rgba(${170 + t * 40 | 0},${162 + t * 40 | 0},${148 + t * 38 | 0},.95)`; c.beginPath(); c.roundRect(x + 0.8, y + 0.6, sw - 1.6, 7.6, 2.5); c.fill(); x += sw; } } });
+  const tier = (w, d, z0, wall, rh, ev) => { B(ci - w / 2, cj - d / 2, w, d, wall, WH, z0, {r:0.02}); const a = w / 2 + ev, b = d / 2 + ev, a2 = w / 2 * 0.74, b2 = d / 2 * 0.74, zb = z0 + wall, zt = zb + rh;
+    quad([ci - a, cj + b, zb - 3], [ci + a, cj + b, zb - 3], [ci + a2, cj + b2, zt], [ci - a2, cj + b2, zt], ROOFC); quad([ci - a, cj - b, zb - 3], [ci - a2, cj - b2, zt], [ci + a2, cj - b2, zt], [ci + a, cj - b, zb - 3], ROOFC);
+    quad([ci - a, cj - b, zb - 3], [ci - a, cj + b, zb - 3], [ci - a2, cj + b2, zt], [ci - a2, cj - b2, zt], ROOFC); quad([ci + a, cj + b, zb - 3], [ci + a, cj - b, zb - 3], [ci + a2, cj - b2, zt], [ci + a2, cj + b2, zt], ROOFC);
+    for(let k = 0; k < Math.round(w / 0.9); k++) B(ci - w / 2 + 0.3 + k * 0.9, cj + d / 2, 0.3, 0.02, wall * 0.42, D("#3A3D42", "#FFE2A8"), z0 + wall * 0.3, {r:0}); return zt; };
+  let z = tier(7.0, 3.8, 40, 26, 15, 0.7); z = tier(5.0, 2.8, z, 22, 13, 0.6); z = tier(3.2, 2.0, z, 18, 16, 0.55);
+  B(ci - 1.3, cj - 0.08, 2.6, 0.16, 3, ROOFC, z, {r:0.04}); [-1.2, 1.2].forEach(d => { const o = ball(ci + d, cj, z + 6, 0.12, D("#E8C36A", "#B8964A"), "s", 8); o.scale.set(0.7, 1.4, 0.7); });
+  B(ci - 1.1, cj + 2.83, 2.2, 0.06, 11, D("#2A2A28", "#18181A"), 26, {r:0.02}); text("크레용성 城", ci, cj + 2.9, 31.5, "i", 4.4, D("#F2D58A", "#C9A85A")); gl(ci, cj + 2.2, 80, 110, "#FFE9C0", (tm, dk) => dk ? 0.3 : 0);
+  // 해자 위 빨간 다리
+  B(ci - 0.75, 6.3, 1.5, 1.4, 3, D("#D9463A", "#6E2620"), 2, {r:0.05}); [-0.72, 0.66].forEach(d => { B(ci + d, 6.3, 0.06, 1.4, 9, D("#D9463A", "#6E2620"), 5, {r:0.01}); [6.3, 7.64].forEach(j => { post(ci + d + 0.03, j, 0.05, 14, D("#D9463A", "#6E2620"), 2, "m", 6); ball(ci + d + 0.03, j, 17.5, 0.07, D("#E8C36A", "#B8964A"), "s", 6); }); });
+  block(33.2, 6.5, ci - 0.8, 7.5, 0.5); block(ci + 0.8, 6.5, 46.0, 7.5, 0.5);
+  // 잉어 깃발 (고이노보리)
+  post(33.4, 9.5, 0.04, 120, D("#C9CDD2", "#5A5E62"), 0, "s", 6); ball(33.4, 9.5, 122, 0.07, D("#E8C36A", "#B8964A"), "s", 6); [["#2A2A28", 108, 1.0], ["#D9463A", 96, 0.85], ["#4E8FD0", 85, 0.7]].forEach(([c, zz, sc]) => { const o = K.sm(K.cyl(0.14 * sc, 0.05 * sc, 0.9 * sc, 10), C(c), T.X(33.4 + 0.5 * sc), T.hz(zz), T.Z(9.5), null, "m"); o.rotation.z = PI / 2 - 0.12; ball(33.4 + 0.12, 9.5 + 0.12 * sc, zz + 1, 0.035 * sc, D("#FFFFFF", "#C8C8C8"), "m", 5); });
+  // 닌자 수리검 마당: 과녁 셋 (가운데가 진짜) · 볏짚 허수아비 · 깃발
+  [16.5, 18.2, 19.9].forEach((j, k) => { post(TGT[0] - 0.2, j, 0.05, 30, WOODD, 0, "m", 6); const o = K.sm(K.cyl(0.42, 0.42, 0.1, 18), D("#E9D8B0", "#6A5E44"), T.X(TGT[0]), T.hz(34), T.Z(j), null, "m"); o.rotation.z = PI / 2; [[0.3, "#D9463A"], [0.16, "#FFFFFF"], [0.06, "#D9463A"]].forEach(([r, c], q) => { const d = K.sm(K.cyl(r, r, 0.012, 16), C(c), T.X(TGT[0] + 0.06 + q * 0.008), T.hz(34), T.Z(j), null, "m"); d.rotation.z = PI / 2; }); });
+  { const i = 36.2, j = 21.0; post(i, j, 0.05, 30, WOODD, 0, "m", 6); const b = ball(i, j, 24, 0.24, D("#DDB95E", "#6E5A2E"), "m", 10); b.scale.y = 1.4; ball(i, j, 38, 0.16, D("#DDB95E", "#6E5A2E"), "m", 8); rod([i - 0.4, j, 28], [i + 0.4, j, 28], 0.04, D("#CFA94C", "#5E4C26"), "m", 6); }
+  post(39.4, 15.3, 0.035, 76, WOODD, 0, "m", 6); B(39.42, 15.29, 0.03, 0.7, 30, D("#2A2A28", "#18181A"), 44, {r:0}); text("忍", 39.46, 15.64, 60, "j", 9, D("#D9463A", "#B5483A")); text("닌자 수련장", 36.6, 14.86, 3, "f", 5.2, D("#8B5A3C", "#C9A26B"));
+  [[33.5, 14.8, 39.9], [33.5, 21.9, 39.9]].forEach(([a, j, b]) => { for(let i = a; i <= b; i += 0.8) post(i, j, 0.04, 20 + (Math.round(i * 5) % 3) * 2, D("#7FB86E", "#2E4A2E"), 0, "m", 6); rod([a, j, 14], [b, j, 14], 0.02, WOODD, "m", 4); });
+  // 족욕탕 (나무 탕 · 김 · 대나무 물받이 · 온천 원숭이)
+  { const {i0, i1, j0, j1} = BATH, wd = D("#A9825A", "#55402C"); B(i0, j0, i1 - i0, 0.4, 9, wd, 0, {r:0.04}); B(i0, j1 - 0.4, i1 - i0, 0.4, 9, wd, 0, {r:0.04}); B(i0, j0, 0.4, j1 - j0, 9, wd, 0, {r:0.04}); B(i1 - 0.4, j0, 0.4, j1 - j0, 9, wd, 0, {r:0.04}); B(i0 + 0.4, j0 + 0.4, i1 - i0 - 0.8, j1 - j0 - 0.8, 6, D("#8FD0E0", "#2E5A66"), 0, {r:0.02, cls:"glass"});
+    [[42.2, 17.2], [43.6, 18.2], [44.4, 16.9]].forEach(([i, j], k) => gl(i, j, 16 + k * 4, 20, "#FFFFFF", tm => 0.16 + Math.sin(tm * 0.0015 + k * 2) * 0.08));
+    rod([i1 + 0.5, j0 + 0.6, 22], [i1 - 0.5, j0 + 0.8, 12], 0.05, D("#7FB86E", "#2E4A2E"), "m", 6); post(i1 + 0.5, j0 + 0.6, 0.04, 22, D("#7FB86E", "#2E4A2E"), 0, "m", 6);
+    const m = D("#B5764A", "#5A3A24"); ball(i0 + 1.0, j0 + 0.9, 9, 0.2, m, "m", 10); ball(i0 + 1.0, j0 + 0.95, 17, 0.15, m, "m", 10); ball(i0 + 1.0, j0 + 1.07, 16.4, 0.09, D("#E8B0A0", "#7A5A50"), "m", 8); B(i0 + 0.88, j0 + 0.83, 0.24, 0.2, 1.4, D("#FFFFFF", "#9A948C"), 21, {r:0.03});
+    [i0 - 0.1, i1 + 0.1].forEach(i => post(i, j1 + 0.25, 0.04, 52, WOODD, 0, "m", 6)); B(i0 - 0.1, j1 + 0.22, i1 - i0 + 0.2, 0.06, 4, WOODD, 50, {r:0.01}); for(let k = 0; k < 4; k++) B(i0 + 0.3 + k * 1.02, j1 + 0.235, 0.9, 0.03, 8.5, k % 2 ? D("#FFFFFF", "#8A847C") : D("#2F4A6E", "#1C2C44"), 41.5, {r:0}); text("足湯 족욕", (i0 + i1) / 2, j1 + 0.27, 46, "i", 3.6, D("#FFFFFF", "#F2F2F2")); }
+  // 대나무 숲 · 돌등
+  for(let k = 0; k < 14; k++){ const a = 45.2 + rnd(k + 2) * 1.0, b = 7.9 + k * 0.5 + rnd(k) * 0.3, hgt = 86 + rnd(k + 7) * 36; post(a, b, 0.04, hgt, D("#7FB86E", "#2E4A2E"), 0, "m", 6); [0.6, 0.8, 0.96].forEach((t, q) => { const o = ball(a + (q - 1) * 0.12, b, hgt * t, 0.22, q % 2 ? D("#8CC478", "#34502E") : D("#4F8E62", "#264A34"), "m", 8); o.scale.set(1, 0.35, 0.6); }); }
+  { const i = 44.3, j = 9.4; post(i, j, 0.08, 16, STN, 0, "m", 8); B(i - 0.16, j - 0.16, 0.32, 0.32, 9, STN, 16, {r:0.03}); B(i - 0.1, j - 0.1, 0.2, 0.2, 7, D("#FFF4C2", "#FFE08A"), 17, {r:0.02, cls:"glow"}); B(i - 0.24, j - 0.24, 0.48, 0.48, 3, STN, 25, {r:0.05}); ball(i, j, 30, 0.07, STN, "m", 6); gl(i, j, 21, 22, "#FFD9A0", (tm, dk) => dk ? 0.6 : 0); }
+  // 일본어 한마디 코너
+  B(TALKJ[0] - 0.7, TALKJ[1] - 0.25, 1.4, 0.5, 17, D("#D9463A", "#6E2620"), 0, {r:0.04}); [TALKJ[0] - 0.75, TALKJ[0] + 0.75].forEach(i => post(i, TALKJ[1] - 0.3, 0.03, 56, WOODD, 0, "m", 6)); B(TALKJ[0] - 0.85, TALKJ[1] - 0.33, 1.7, 0.06, 17, D("#FFFFFF", "#8A847C"), 40, {r:0.02});
+  text("にほんご", TALKJ[0], TALKJ[1] - 0.26, 51.5, "i", 3.2, D("#D9463A", "#B5483A")); text("일본어 한마디 🗣️", TALKJ[0], TALKJ[1] - 0.26, 44.5, "i", 2.2, D("#2F4A6E", "#8FA6E8")); text("こんにちは", TALKJ[0], TALKJ[1] + 0.27, 9, "i", 2.8, D("#FFFFFF", "#F2E6E0"));
+}
 function buildDynamic(){
   const {Merge, dynMesh} = T;
   // 신칸센
@@ -126,21 +165,26 @@ function buildDynamic(){
   // 금붕어 (뛰어오르는 물고기 다섯)
   W.fish = T.Shots(5, k => { const M = Merge(), c = k % 2 ? "#F28A4A" : "#E05A4A"; M.add(new THREE.SphereGeometry(0.07, 10, 8), c, 0, 0, 0, 0, 0, 0, [0.8, 1.6, 0.6]); M.add(new THREE.ConeGeometry(0.06, 0.1, 6), c, 0, -0.14, 0); return M.geo(); },
     {aim:true, rest:(m, ok) => { if(ok){ m.rotation.set(PI / 2, rnd(m.id) * 6, 0); m.position.y = T.hz(5); } else m.visible = false; }});
+  // 수리검 다섯
+  W.stars = T.Shots(5, () => { const M = Merge(); [0, PI / 4].forEach(a => M.add(new THREE.BoxGeometry(0.3, 0.02, 0.07), D("#3A3D42", "#8A8F96"), 0, 0, 0, 0, a, 0)); [PI / 2, PI * 0.75].forEach(a => M.add(new THREE.BoxGeometry(0.3, 0.02, 0.07), D("#3A3D42", "#8A8F96"), 0, 0, 0, 0, a, 0)); return M.geo(); },
+    {rest:(m, ok) => { if(ok) m.rotation.set(0, 0, PI / 2); else m.rotation.set(0, 0, 0); }});
   T.glowInit();
 }
 function animate(tm, dt){
   if(!W || !W.gm) return;
-  if(W.train){ W.trainT += dt; const cyc = W.trainT % 16, u = cyc / 4.5; W.train.position.x = T.X(-22 + Math.min(1, u) * 76); W.train.visible = u < 1; }
+  if(W.train){ W.trainT += dt; const cyc = W.trainT % 16, u = cyc / 4.5; W.train.position.x = T.X(-22 + Math.min(1, u) * 92); W.train.visible = u < 1; }
   const L = SUSHI.i1 - SUSHI.i0 - 0.6; W.plates.forEach((m, k) => { const u = ((tm * 0.00022 + k / W.plates.length) % 1); m.position.set(T.X(SUSHI.i0 + 0.3 + u * L), T.hz(18), T.Z(SUSHI.j)); const s = Math.min(1, u * 12, (1 - u) * 12); m.scale.setScalar(Math.max(0.01, s)); });
-  W.fish.tick(tm); T.glowTick(tm);
+  W.fish.tick(tm); W.stars.tick(tm); T.glowTick(tm);
 }
 
 export const JAPAN = {
   name:"일본 도쿄",
   gate:GATE, spawnGate:SPAWN,
   seats:[...[2.5, 4.4, 6.3].map(i => ({a:[i, 5.6], h:PI, H:H(14), k:"jp_ramen"})), ...[10.9, 12.7, 14.5, 16.1].map(i => ({a:[i, SUSHI.j + 1.0], h:PI, H:H(14), k:"jp_sushi"})),
+    {a:[BATH.i0 + 1.6, BATH.j1 - 0.2], b:[BATH.i1 - 0.6, BATH.j1 - 0.2], h:PI, H:H(9), k:"jp_ashi"}, {a:[BATH.i1 - 0.2, BATH.j0 + 0.8], b:[BATH.i1 - 0.2, BATH.j1 - 0.8], h:-PI / 2, H:H(9), k:"jp_ashi"},
     {a:[10.1, 17.6], b:[11.1, 17.6], h:0, H:H(13), k:"jp_bench"}, {a:[12.1, 17.6], b:[13.1, 17.6], h:0, H:H(13), k:"jp_bench"}],
   sitLines:{jp_ramen:["후루룩~ 면이 쫄깃해 🍜", "이타다키마스! (잘 먹겠습니다) 🙏", "국물까지 다 마실 거야 😋"], jp_sushi:["연어 접시 또 온다! 🍣", "달걀 초밥이 제일 좋아 🥚", "접시 몇 개 쌓았지? 하나 둘 셋…"],
+    jp_ashi:["아~ 발이 뜨끈뜨끈 ♨️", "발가락이 꼬물꼬물 🦶", "원숭이도 온천을 한대 🐒", "기모치이이~ (기분 좋다) 😌"],
     jp_bench:["벚꽃잎이 머리에 앉았어 🌸", "후지산이 저기 보인다 🗻", "신칸센 진짜 빠르다! 🚄"]},
   use:[
     {at:[4.4, 6.5], k:"ramen", h:PI, r:0.7},
@@ -150,8 +194,13 @@ export const JAPAN = {
     {at:[30.2, 5.9], k:"gacha", h:PI, r:0.8},
     {at:[5.2, 17.8], k:"tako", h:PI, r:0.75},
     {at:LINE, k:"kingyo", h:PI, r:0.85},
-    {at:[9.4, 16.2], k:"photo", h:0.6, r:0.8}],
-  npc:{jchef:[4.4, 4.02, 0], jsushi:[13.5, 4.75, 0], jtako:[5.2, 15.55, 0], jhana:[24.2, 17.3, -1.3], jclerk:[20.2, 4.95, 0.3]},
+    {at:[9.4, 16.2], k:"photo", h:0.6, r:0.8},
+    {at:NLINE, k:"shuri", h:-PI / 2, r:0.9}, {at:[39.6, 8.9], k:"castle", h:PI, r:0.9}, {at:[TALKJ[0], TALKJ[1] + 1.3], k:"talk", h:PI, r:0.85}],
+  npc:{jchef:[4.4, 4.02, 0], jsushi:[13.5, 4.75, 0], jtako:[5.2, 15.55, 0], jhana:[24.2, 17.3, -1.3], jclerk:[20.2, 4.95, 0.3], jninja:[38.9, 16.4, -1.9], jsensei:[TALKJ[0], TALKJ[1] - 0.85, 0]},
+  /* 수리검: ok면 가운데 과녁에 꽂힘, 아니면 과녁 옆으로 빗나가 떨어짐 */
+  shuri:{pot:TGT, line:NLINE, face:-PI / 2,
+    throw(n, ok){ if(!W || !W.stars) return; const r = rnd(n + (K.clock() % 61)); W.stars.throw(n, [NLINE[0] - 0.3, NLINE[1], 30], ok ? [TGT[0] + 0.12, TGT[1] + (r - 0.5) * 0.2, 34 + (rnd(n + 3) - 0.5) * 5] : [TGT[0] - 0.5, TGT[1] + (r < 0.5 ? -0.75 : 0.75), 2], ok, 0.12, 380); },
+    reset(){ if(W && W.stars) W.stars.reset(); }},
   /* 금붕어 건지기: ok면 금붕어가 그릇으로 뛰어듦, 아니면 다시 물속으로 */
   kingyo:{pot:TUB, line:LINE, face:PI,
     throw(n, ok){ if(!W || !W.fish) return; const a = [TUB[0] - 0.5 + rnd(n + (K.clock() % 97)) * 1.0, TUB[1], 10]; W.fish.throw(n, a, ok ? [BOWL[0], BOWL[1], 6] : [a[0] + 0.3, TUB[1] + 0.2, 8], ok, ok ? 0.75 : 0.5, ok ? 700 : 520); },
@@ -163,13 +212,14 @@ const def = {
   zones:{
     jp_shops:{name:"가게 골목", color:"#D9463A", rect:[EXT[0], EXT[1], EXT[2], 10.4], label:[16, 10.4, "bottom"]},
     jp_road:{name:"큰길", color:"#8A8F96", rect:[EXT[0], 10.4, EXT[2], 14.2], label:[4, 14.2, "bottom"]},
-    jp_fest:{name:"벚꽃 마당", color:"#F4A7C0", rect:[EXT[0], 14.2, EXT[2], EXT[3]], label:[24, EXT[3], "bottom"]}},
+    jp_fest:{name:"벚꽃 마당", color:"#F4A7C0", rect:[EXT[0], 14.2, 33, EXT[3]], label:[20, EXT[3], "bottom"]},
+    jp_castle:{name:"성 · 닌자 마당", color:"#4E6E68", rect:[33, EXT[1], EXT[2], EXT[3]], label:[39.6, EXT[3], "bottom"]}},
   outline:[[EXT[0], EXT[1]], [EXT[2], EXT[1]], [EXT[2], EXT[3]], [EXT[0], EXT[3]]],
   walk:[[EXT[0], 4.5], [EXT[2], 4.5], [EXT[2], 22.15], [EXT[0], 22.15]],
   ext:EXT,
   top:5.0,
   allPts:V => [V(EXT[0], 0, EXT[1]), V(EXT[2], 0, EXT[1]), V(EXT[2], 0, EXT[3]), V(EXT[0], 0, EXT[3]), V(EXT[0], 4.0, EXT[1]), V(EXT[2], 4.0, EXT[1]), V(13, 5.0, -3)],
-  lamps:[[4.4, 6, 2.6], [13.5, 7, 2.6], [22, 6, 2.8], [30, 6.5, 2.4], [5.2, 17, 2.4], [22.4, 17.5, 2.6], [16, 20, 2.6]],
+  lamps:[[4.4, 6, 2.6], [13.5, 7, 2.6], [22, 6, 2.8], [30, 6.5, 2.4], [5.2, 17, 2.4], [22.4, 17.5, 2.6], [16, 20, 2.6], [39.6, 8.5, 3.2], [37, 18, 2.8], [43.2, 17.6, 2.4]],
   glow:{color:0xFFC98A, at:[16, 9, 2.0]},
   eggs:[],
   people:[],
@@ -188,7 +238,9 @@ const def = {
       egg("jp_stop", [9.2, 12.9, 4], ["🛑", "👀"], ["'토마레'는 멈추라는 뜻이래 🛑", "일본은 차가 왼쪽으로 다녀! 👀"]),
       egg("jp_lantern", [0.9, 4.75, 46], ["🏮", "🍜"], ["빨간 등이 켜지면 가게 문 연 거래 🏮"]),
       egg("jp_gacha", [30.0, 4.7, 30], ["🎰", "😆"], ["가챠 기계가 여덟 대나! 뭐가 나올까 😆"])];
-    buildShops(); buildStreet(); SAKURA.forEach(([i, j, s]) => sakura(i, j, s)); buildDynamic();
+    def.eggs.push(egg("jp_castle", [39.6, 3.3, 150], ["🏯", "✨"], ["일본 성이다! 층층이 지붕이 멋져 🏯", "꼭대기 금빛 물고기는 불을 막아 준대 ✨"]), egg("jp_koi", [33.9, 9.5, 100], ["🎏", "🌬️"], ["잉어 깃발! 어린이날에 다는 거래 🎏", "아빠 잉어 엄마 잉어 아기 잉어 🌬️"]),
+      egg("jp_monkey", [BATH.i0 + 1.0, BATH.j0 + 0.95, 20], ["🐒", "♨️"], ["원숭이가 수건 쓰고 온천 중 🐒", "얼굴이 빨개졌어 ♨️"]), egg("jp_bamboo", [45.6, 11, 90], ["🎋", "🍃"], ["대나무 숲이 사락사락 🎋", "바람 소리가 시원해 🍃"]), egg("jp_bridge", [39.6, 7.0, 16], ["🌉", "🐟"], ["빨간 다리 아래 잉어가 지나가 🐟"]));
+    buildShops(); buildStreet(); buildIcons(); [[34.4, 9.0, 1.0], [45.0, 13.4, 0.95], [40.6, 21.2, 0.9]].forEach(([i, j, s]) => sakura(i, j, s)); SAKURA.forEach(([i, j, s]) => sakura(i, j, s)); buildDynamic();
     const RR = KIT.R; if(document.fonts && !document.fonts.check(`40px ${K.FONT}`)) document.fonts.load(`40px ${K.FONT}`).then(() => { if(RR && RR.atlas) RR.atlas.paint(!!RR.dark); }).catch(() => {});
   },
   init(KIT){ LG.forEach(g => g.dispose()); LG.length = 0; },
