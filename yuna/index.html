@@ -103,6 +103,9 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,4vw,34px);l
 
 /* 챙길 일 (교육·크레딧·마감) */
 .today{--paper:#FFFFFF;--card:#FAF7F2;--line:#E3D8C7;--ink:#2A2A28;--ink-2:#6E675C;--ink-3:#9C9384;--amber:#E8A04A;--amber-soft:#FBE9D2;--amber-ink:#A9601A;--ok:#3A8A78;color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.18);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;display:grid;gap:10px;transition:box-shadow .4s}
+/* 어두운 화면에서는 할 일 판도 어둡게 (2026-12-01 감독님 "살짝 밝아서 눈아파 다른건 어둡자나"). 다른 판보다 한 톤만 밝게 */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .today{--paper:#201D19;--card:#2A2722;--line:#3F392F;--ink:#F2EDE4;--ink-2:#B3AA9C;--ink-3:#857D71;--amber:#F0AE5E;--amber-soft:#3E2F1D;--amber-ink:#F5C083;--ok:#62BCA8;box-shadow:0 6px 24px rgba(0,0,0,.3)} :root:not([data-theme="light"]) .today .jvb{background:#F2EDE4;color:#2A2A28}}
+:root[data-theme="dark"] .today{--paper:#201D19;--card:#2A2722;--line:#3F392F;--ink:#F2EDE4;--ink-2:#B3AA9C;--ink-3:#857D71;--amber:#F0AE5E;--amber-soft:#3E2F1D;--amber-ink:#F5C083;--ok:#62BCA8;box-shadow:0 6px 24px rgba(0,0,0,.3)} :root[data-theme="dark"] .today .jvb{background:#F2EDE4;color:#2A2A28}
 .today.flash{box-shadow:0 0 0 3px var(--amber)}
 .today .th{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .today .td{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1;display:flex;align-items:center;gap:8px}
@@ -149,7 +152,7 @@ ul.tl .acts button,ul.tl .acts a{border:1px solid var(--line);background:var(--p
 ul.tl .acts button:hover,ul.tl .acts a:hover{border-color:var(--amber);color:var(--amber-ink)} ul.tl .acts .del{color:var(--warn)} ul.tl .acts .del:hover{border-color:var(--warn);color:var(--warn)}
 ul.tl li.nowln{display:flex;align-items:center;gap:8px;padding:0;margin:-1px 0;border:0;font-size:10.5px;font-weight:800;color:var(--amber-ink);line-height:1} ul.tl li.nowln::after{content:"";flex:1;height:1.5px;border-radius:1px;background:var(--amber);opacity:.75}
 ul.tl li.edit{display:block;padding:8px 0}
-ul.tl form.tdEd{display:grid;gap:6px} ul.tl form.tdEd div{display:flex;gap:6px} ul.tl form.tdEd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 10px;border:1.5px solid var(--amber);border-radius:8px;background:#fff;color:var(--ink)} ul.tl form.tdEd input.dd{font-size:14px;border-color:var(--line)} ul.tl form.tdEd button{border:0;border-radius:8px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--amber);color:#fff}
+ul.tl form.tdEd{display:grid;gap:6px} ul.tl form.tdEd div{display:flex;gap:6px} ul.tl form.tdEd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 10px;border:1.5px solid var(--amber);border-radius:8px;background:var(--paper);color:var(--ink)} ul.tl form.tdEd input.dd{font-size:14px;border-color:var(--line)} ul.tl form.tdEd button{border:0;border-radius:8px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--amber);color:#fff}
 .today .tnote button{border:0;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:#3A8A78;color:#fff}
 .today .empty{color:var(--ink-3);font-size:14px;padding:6px 0}
 .coach{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:7px}
@@ -163,6 +166,77 @@ ul.tl form.tdEd{display:grid;gap:6px} ul.tl form.tdEd div{display:flex;gap:6px} 
 .tadd{display:flex;gap:8px} .tadd input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:15px}
 .tadd button{border:0;background:var(--amber);color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer}
 .tadd[hidden]{display:none}
+/* 자비스 (v132~133): 할 일 판 오른쪽 위 '자비스' 버튼 → 화면 가득 자비스 */
+.today{position:relative} .today .th{padding-right:96px;min-height:34px}
+.jvb{position:absolute;top:13px;right:16px;display:inline-flex;align-items:center;gap:8px;min-height:34px;border:0;border-radius:999px;padding:0 14px 0 12px;background:#2A2A28;color:#FAF7F2;font:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jvb:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.jveq{display:inline-flex;align-items:center;gap:2.5px;height:14px}
+.today .jveq i{width:2.5px;height:5px;border-radius:2px;background:#E8A04A}
+.today .jveq i:nth-child(2){height:12px}.today .jveq i:nth-child(3){height:8px}.today .jveq i:nth-child(4){height:10px}
+/* 자비스 화면 (v133, 감독님 "어벤저스 보면 기가 막히잖아"): 화면 가득 어두운 HUD · 가운데 도는 원 · 자막 · 말 걸기 */
+.jx{position:fixed;inset:0;z-index:90;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;background:radial-gradient(120% 85% at 50% 40%,#1D1B17 0%,#0F0F0E 60%,#080808 100%);color:#FAF7F2;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:hidden;--a:232,160,74}
+.jx[hidden]{display:none}
+.jx::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(var(--a),.05) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--a),.05) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(circle at 50% 44%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 50% 44%,#000 0,transparent 70%)}
+.jx > *{position:relative}
+.jxt{display:flex;align-items:center;gap:14px;min-height:40px}
+.jxt b{font-family:"Inter Tight",var(--f-body);font-size:13px;font-weight:800;letter-spacing:.34em;color:rgb(var(--a))}
+.jxst{display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:rgba(250,247,242,.6)}
+.jxst::before{content:"";width:6px;height:6px;border-radius:50%;background:rgb(var(--a));box-shadow:0 0 10px rgb(var(--a))}
+.jxx{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(250,247,242,.2);background:transparent;color:#FAF7F2;font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.jxx:focus-visible,.jxm:focus-visible,.jxk button:focus-visible,.jxgo:focus-visible{outline:2px solid rgb(var(--a));outline-offset:2px}
+.jxh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;padding:12px 0 4px}
+.jxr{min-width:0;border-left:1.5px solid rgba(var(--a),.45);padding:1px 0 2px 10px;display:grid;gap:1px}
+.jxr small{font-family:var(--f-mono);font-size:10px;letter-spacing:.18em;color:rgba(var(--a),.85)}
+.jxr b{font-family:"Inter Tight",var(--f-body);font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.jxr span{font-size:12px;color:rgba(250,247,242,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jxs{min-height:0;min-width:0}
+.jxs canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;width:min(100%,460px);height:min(100%,460px)}
+.jxc{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center;padding:2px 0 14px;min-height:124px}
+.jxq{font-size:13.5px;line-height:1.4;color:rgba(250,247,242,.45);max-width:560px;min-height:1.4em;overflow-wrap:anywhere}
+.jxq.live{color:rgba(250,247,242,.9)}
+.jxa{margin:0;font-size:clamp(18px,2.5vw,23px);font-weight:600;line-height:1.5;letter-spacing:-.02em;max-width:640px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.jxact{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.jxact:empty{display:none}
+.jxact span{font-size:12.5px;font-weight:700;color:rgb(var(--a));border:1px solid rgba(var(--a),.45);border-radius:999px;padding:4px 11px}
+.jxact button{font:inherit;font-size:12.5px;font-weight:700;color:#FAF7F2;background:rgba(250,247,242,.12);border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+.jxk{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:center;padding:2px 0 10px}
+.jxk::-webkit-scrollbar{display:none}
+.jxk button{flex:none;font:inherit;font-size:13px;font-weight:600;color:rgba(250,247,242,.8);background:transparent;border:1px solid rgba(250,247,242,.2);border-radius:999px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.jxf{display:flex;align-items:center;gap:8px;width:100%;max-width:620px;margin:0 auto}
+.jxm{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:rgb(var(--a));color:#1B1A17;cursor:pointer;display:grid;place-items:center}
+.jxm[hidden]{display:none}
+.jxm.on{background:#FAF7F2;animation:jxp 1.2s ease-out infinite}
+@keyframes jxp{0%{box-shadow:0 0 0 0 rgba(var(--a),.55)}100%{box-shadow:0 0 0 18px rgba(var(--a),0)}}
+.jxf input{flex:1;min-width:0;height:52px;border-radius:999px;border:1px solid rgba(250,247,242,.2);background:rgba(250,247,242,.06);color:#FAF7F2;font:inherit;font-size:16px;padding:0 18px}
+.jxf input::placeholder{color:rgba(250,247,242,.4)}
+.jxf input:focus{outline:2px solid rgba(var(--a),.8);outline-offset:-1px}
+.jxgo{flex:none;height:52px;border-radius:999px;border:1px solid rgba(250,247,242,.2);background:transparent;color:#FAF7F2;font:inherit;font-size:14px;font-weight:700;padding:0 16px;cursor:pointer}
+@media (max-width:640px){.jxh{grid-template-columns:repeat(2,minmax(0,1fr))}.jxk{justify-content:flex-start}.jxr b{font-size:16px}}
+@media (max-height:620px){.jxh{display:none}.jxc{min-height:96px}}
+/* 홀로그램 (v134, jarvis3d.js): 타워 다섯 층이 3D로 뜸. 층 이름표는 왼쪽에 줄 서고 선으로 이어짐. 3D가 뜨면 가운데 원은 작아져 자막 위로 */
+.jx > .jx3,.jx > .jxln,.jx > .jxl{position:absolute;inset:0;width:100%;height:100%}
+.jxln{pointer-events:none;overflow:visible}
+.jxln path{fill:none;stroke:rgba(var(--a),.45);stroke-width:1}
+.jxln path.on{stroke:rgba(255,231,190,.9)}
+.jxl{pointer-events:none;overflow:hidden}
+.jxlb{position:absolute;left:0;top:0;pointer-events:auto;display:grid;grid-template-columns:auto auto;justify-content:start;align-items:baseline;gap:0 7px;text-align:left;border:0;border-left:1.5px solid rgba(var(--a),.55);background:rgba(15,15,14,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#FAF7F2;font:inherit;padding:3px 9px 4px 8px;cursor:pointer;white-space:nowrap}
+.jxlb i{font-style:normal;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:rgb(var(--a))}
+.jxlb b{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.jxlb span{grid-column:1 / -1;font-size:11px;line-height:1.3;color:rgba(250,247,242,.5)}
+.jxlb.hot span{color:rgb(var(--a))} .jxlb.rv span{color:#FF8A70}
+.jxlb.on{border-left-color:#FFE7BE;background:rgba(232,160,74,.18)}
+.jxlb:focus-visible{outline:2px solid rgb(var(--a));outline-offset:2px}
+.jxlb[hidden],.jxpd[hidden]{display:none}
+.jxpd{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:1px;max-width:170px;padding:4px 9px;border:1px solid rgba(var(--a),.55);background:rgba(15,15,14,.74);color:#FAF7F2;border-radius:8px;text-align:center;pointer-events:none}
+.jxpd b{font-size:12px;font-weight:800;color:rgb(var(--a))}
+.jxpd span{font-size:11.5px;line-height:1.3;color:rgba(250,247,242,.85);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.jxpd span:empty{display:none}
+.jxpd.rv{border-color:#FF6248} .jxpd.rv b{color:#FF8A70}
+.jx.h3 .jxs{pointer-events:none}
+.jx.h3 .jxs canvas{top:auto;bottom:0;transform:translateX(-50%);width:74px;height:74px}
+.jx.h3::before{opacity:.5}
+.jx.h3 .jxc{background:radial-gradient(58% 78% at 50% 62%,rgba(8,8,8,.82) 0,rgba(8,8,8,.5) 55%,transparent 100%)}
+@media (prefers-reduced-motion:reduce){.jxm.on{animation:none}}
 .tai{display:grid;gap:8px;background:var(--paper);border:1.5px dashed var(--amber);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
 .tai[hidden]{display:none}
 .tai .say{color:var(--ink)} .tai .wait{color:var(--ink-3)}
@@ -473,8 +547,20 @@ footer{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 16p
     <div><strong>감독님 확인이 필요해요</strong><ul id="alertList"></ul></div>
   </div>
 
+  <div class="jx" id="jx" hidden role="dialog" aria-modal="true" aria-label="자비스">
+    <div class="jx3" id="jx3"></div><svg class="jxln" id="jxLn" aria-hidden="true"></svg><div class="jxl" id="jxL"></div>
+    <div class="jxt"><b>J.A.R.V.I.S</b><span class="jxst" id="jxSt">ONLINE</span><button type="button" class="jxx" id="jxX" aria-label="닫기">✕</button></div>
+    <div class="jxh" id="jxHud"></div>
+    <div class="jxs"><canvas id="jxOrb" aria-hidden="true"></canvas></div>
+    <div class="jxc"><div class="jxq" id="jxQ"></div><p class="jxa" id="jxA" aria-live="polite"></p><div class="jxact" id="jxAct"></div></div>
+    <div>
+      <div class="jxk" id="jxK"></div>
+      <form class="jxf" id="jxF"><button type="button" class="jxm" id="jxM" hidden aria-label="말하기"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input id="jxIn" placeholder="자비스에게 말하기" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="자비스에게 말하기"><button class="jxgo">보내기</button></form>
+    </div>
+  </div>
+
   <section class="today" id="today" aria-label="오늘 할 일">
-    <div class="th"><div class="td" id="tdDate"></div><div class="tp" id="tdProg"></div><div class="tnote" id="tdNote"></div></div>
+    <div class="th"><div class="td" id="tdDate"></div><div class="tp" id="tdProg"></div><div class="tnote" id="tdNote"></div><button type="button" class="jvb" id="jvBtn" aria-pressed="false"><span class="jveq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="jvBtnT">자비스</span></button></div>
     <div class="tbar" id="tdBar" hidden><i></i></div>
     <div class="week" id="tdWeek"></div>
     <ul class="tl" id="tdList"></ul>
@@ -2229,7 +2315,9 @@ function drawOverlay(t){
     ctx.font = "600 12px " + FONT; ctx.textAlign = "center";
     const tags = [...people.filter(onMainFloor), ...(nOn("main") ? [nora] : []), recep, director, ...(yOn("main") ? [yuna] : [])].map(p => {
       const [x,y] = toScreen(p.sx, p.sy), w = ctx.measureText(p.name).width + 26, g = {p, x, ay: y, w, h: 21, y: y - 27, bh: 0, bw: 0};
-      if(isRecentDone(p.id)){
+      const rp = replyOf(p, t);
+      if(rp){ ctx.font = "600 11.5px " + FONT; g.say = rp; g.chat = true; g.bw = ctx.measureText(rp).width + 22; g.bh = 30; ctx.font = "600 12px " + FONT; }
+      else if(isRecentDone(p.id)){
         let tx = (state.pds[p.id].task || "완료!").trim(); if(tx.length > 17) tx = tx.slice(0, 16) + "…";
         ctx.font = "600 11.5px " + FONT; g.say = tx; g.bw = ctx.measureText(tx).width + 34; g.bh = 30; ctx.font = "600 12px " + FONT;
       } else { const tx = sayOf(p, t); if(tx){ ctx.font = "600 11.5px " + FONT; g.say = tx; g.chat = true; g.bw = ctx.measureText(tx).width + 22; g.bh = 30; ctx.font = "600 12px " + FONT; } }
@@ -2818,7 +2906,21 @@ function weekDays(){
 }
 const CHECK = '<svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M3 7.8l2.9 2.9L12 4.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* 고정 약속처럼 할 일에도 적은 캘린더 일정은 한 번만 (2026-11-06 감독님: 고정 약속도 할 일에 시간순으로) */
-function calOf(d){ const its = state.plans[d]?.items || [], nz = s => String(s).replace(/[^0-9A-Za-z가-힣]/g, ""); return (state.cal[d] || []).filter(c => !its.some(x => x.time && x.time === c.time && nz(x.t).startsWith(nz(c.t)))); }
+/* 같은 일 알아보기 (v136, 2026-11-30 감독님: "듀프리 기획안 전달은 왜 두개냐.. 제발 이런거 중복좀 하지마")
+   캘린더 '[마감] DEWFREE 기획안 전달 · 유쾌한생각'과 할 일 'DEWFREE 기획안 전달 (유쾌한생각 …)'처럼 꼬리표·덧말이 달라도 제목 알맹이가 겹치면 같은 일 */
+const nzT = s => String(s || "").replace(/[^0-9A-Za-z가-힣]/g, "").toLowerCase();
+const splitCore = t => splitT({t: String(t || "").replace(/^\s*(마감|D-\d+|오늘|내일)\s*[:·]?\s*/i, "")});
+const coreT = t => nzT(splitCore(t).t);
+function sameTask(a, b){
+  const A = splitCore(a), B = splitCore(b); if(A.pj && B.pj && nzT(A.pj) !== nzT(B.pj)) return false;   // [Renoise] 유튜브 공개 ≠ [다른 협찬] 유튜브 공개
+  const x = nzT(A.t), y = nzT(B.t); if(!x || !y) return false;
+  if(Math.min(x.length, y.length) < 4) return x === y;
+  if(x.includes(y) || y.includes(x)) return true;
+  const wa = A.t.split(/\s+/).map(nzT).filter(w => w.length >= 2), wb = B.t.split(/\s+/).map(nzT).filter(w => w.length >= 2);   // 단어가 하나 빠지거나 더 붙어도 ("DEWFREE 기획안 전달" = "DEWFREE 제습함 기획안 전달")
+  const hit = wa.filter(w => wb.some(v => v === w || (w.length >= 3 && v.includes(w)) || (v.length >= 3 && w.includes(v)))).length;
+  return hit >= 2 && hit >= Math.min(wa.length, wb.length) * 0.75;
+}
+function calOf(d){ const its = state.plans[d]?.items || []; return (state.cal[d] || []).filter(c => !its.some(x => sameTask(x.t, c.t))); }
 /* 할 일 한 줄 = 짧은 제목 + 흐린 덧말 (2026-11-29 감독님: "할일이 구구절절해 무슨 사연처럼").
    d 칸이 있으면 t=제목·d=덧말 그대로. 없으면 옛 긴 글을 첫 괄호·줄표·쌍점에서 나눠 보여 줌. 맨 앞 [이름]은 작은 꼬리표로 */
 function splitT(x){
@@ -2958,6 +3060,7 @@ function qError(m){ const e = document.getElementById("qErr"); e.textContent = m
 async function qSaveInbox(items){ state.inbox = items; renderQuick(); await PDB.doc("notes/inbox").set({items, updatedAt: new Date().toISOString()}); }
 async function qSend(act){
   const text = qIn.value.trim(); if(!text) return;
+  pdReply(text, qPick || qAuto, act === "done");
   if(!PDB) return qError("미리보기에서는 저장되지 않아요");
   const id = qPick || qAuto, now = new Date().toISOString(), r = ROSTER.find(x => x.id === id), old = id ? state.pds[id] : null, oldInbox = state.inbox, oldFeed = state.feed, done = !!id && act === "done";
   const it = {id: now, at: now, text, pd: id || "", name: r?.name || "", was: old?.task || "", chat: old?.chat || "", act: done ? "done" : "memo", read: false};
@@ -2985,6 +3088,78 @@ async function qRevert(){
     if(u.oldFeed){ state.feed = state.feed.filter(x => x.at !== it.at); renderPanel(); await PDB.doc("feed/recent").update({items: state.feed}); }
     qIn.value = it.text; renderQuick();
   } catch(err){ qError("되돌리기가 안 됐어요. 다시 눌러 주세요"); }
+}
+/* PD 대답 (2026-11-30 감독님: "아래 내가 한마디 하면 거기서 바로 대답하게. 다들 시작해 하면 네 알겠습니다 라든지 뭔가 소통되는 느낌")
+   한 줄 칸에 적으면 지도 위 PD 머리에 말풍선으로 대답. 대답만 함 (일 지시는 아님).
+   흔한 말(다들·시작·수고·화이팅·밥…)과 PD를 고른 말은 클로드 안 부르고 바로 대답 → 사용량 0. 그 밖의 말만 sample(quick) 한 번 */
+const REPLY = {
+  start: ["네 알겠습니다!", "넵 바로 할게요 💪", "알겠습니다 대표님 🙌", "네, 시작할게요!", "오케이, 가 보죠 🔥"],
+  thanks:["감사합니다 대표님 😊", "대표님도 고생 많으셨어요", "헤헤 감사해요!", "오늘도 고생하셨어요 🙏"],
+  cheer: ["화이팅! 💪", "아자아자!", "파이팅입니다 🔥", "가 보자고요!"],
+  rest:  ["와 감사합니다! 🙌", "넵 맛있게 먹고 올게요 🍚", "앗싸 😆", "네 대표님도 쉬세요!"],
+  hi:    ["안녕하세요 대표님! 😊", "오셨어요? 👋", "좋은 하루예요 대표님!"],
+  any:   ["네 알겠습니다!", "넵!", "네 대표님", "알겠습니다 👍"],
+  done:  ["네, 처리된 걸로 할게요 👍", "확인했어요, 감사합니다!", "넵 체크해 둘게요 ✅"],
+  memo:  ["네, 메모 확인할게요 📝", "넵 참고할게요!", "알겠습니다, 챙길게요"],
+};
+const REPLY_HOLD = 2;   // 같은 말풍선을 TALK_MS × 2 (약 6초) 동안
+let replyBusy = false;
+const replyTalks = new Set();
+const replyOf = (p, now) => { for(const tk of replyTalks){ if(now >= talkEnd(tk)){ replyTalks.delete(tk); continue; } if(tk.a === p && now >= tk.t0) return tk.lines[0][1]; } return null; };
+function replyKind(s){
+  if(/(수고|고생|고마|감사|잘\s*했|최고)/.test(s)) return "thanks";
+  if(/(화이팅|파이팅|힘내|아자)/.test(s)) return "cheer";
+  if(/(쉬어|쉬자|퇴근|집에\s*가|밥|점심|저녁|간식|커피\s*(사|쏜))/.test(s)) return "rest";
+  if(/^(안녕|하이|굿모닝|좋은\s*아침|출근)/.test(s)) return "hi";
+  if(/(시작|해\s*보자|하자|가자|달려|부탁|줘|줄래|주세요|해라|하세요|진행|ㄱㄱ|고고)/.test(s)) return "start";
+  return null;
+}
+function replySay(p, tx, delay){
+  const t0 = performance.now() + delay, line = String(tx).replace(/\s+/g, " ").trim().slice(0, 24);
+  const tk = startTalk(p, p, Array(REPLY_HOLD).fill([0, line]), t0); replyTalks.add(tk); redraw();
+  setTimeout(() => { try { if(F3.on && F3.floor === "main" && F3.mod?.playSay) F3.mod.playSay(p.id, line, TALK_MS * REPLY_HOLD); } catch(e){} }, delay);   // 기본 화면인 3D 업무층에도 같은 말풍선
+}
+function replyCrew(n){
+  const on = people.filter(onMainFloor), pool = on.length ? on : people;
+  return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(n, pool.length));
+}
+async function pdReply(text, who, done){
+  const s = text.replace(/\s+/g, " ").trim(); if(!s) return;
+  const me = who ? people.find(p => p.id === who) : null;
+  if(who){   // 고른 PD가 대답 (4층 PD면 로비 경영지원이 전해 줌)
+    const p = me || people.find(p => p.id === "admin"); if(!p) return;
+    const k = replyKind(s), tx = me ? pickOne(REPLY[k || (done ? "done" : "memo")]) : `네, ${ROSTER.find(r => r.id === who)?.name || ""} PD에게 전할게요`;
+    return replySay(p, tx, 0);
+  }
+  const group = /(다들|모두|전부|다\s*같이|전원|여러분|얘들아|애들아|팀원|직원)/.test(s), k = replyKind(s);
+  if(group || k){
+    const crew = replyCrew(group ? 4 : 1), pool = [...REPLY[k || "any"]].sort(() => Math.random() - 0.5);
+    crew.forEach((p, n) => {
+      const task = (state.pds[p.id]?.task || "").trim();
+      const tx = k === "start" && n === crew.length - 1 && task ? `네, ${shortT(task, 10)} 이어서 할게요` : pool[n % pool.length];
+      replySay(p, tx, n * 650);
+    });
+    return;
+  }
+  const crew = replyCrew(1);
+  if(!SAMPLE || replyBusy){ if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0); return; }
+  replyBusy = true;
+  try {
+    const list = people.filter(onMainFloor).map(p => `${p.id}(${p.name} · ${p.role}${state.pds[p.id]?.task ? " · 지금: " + shortT(state.pds[p.id].task, 30) : ""})`).join("\n");
+    const prompt = `너는 '크레용타워' 사무실 PD들이야. 대표님(윤창용 감독님)이 사무실에 한마디 했어: "${s}"
+지금 사무실에 있는 PD:
+${list}
+이 말에 가장 맞는 PD 1~3명이 짧게 대답해. 각자 자기 일에 맞게, 사람처럼 밝고 자연스럽게. 한 사람당 18자 안쪽, 이모지는 많아야 하나.
+대표님을 "대표님"이라고 불러. 실제로 일을 했다고 지어내지 마 (대답만).
+JSON만: {"replies":[{"pd":"edit","say":"네 대표님!"}]}`;
+    const r = await SAMPLE.json(prompt, {modelTier: "quick", cache: false});
+    const rows = (Array.isArray(r?.replies) ? r.replies : []).slice(0, 3).map(x => ({p: people.find(p => p.id === RID(String(x?.pd || ""))), say: String(x?.say || "").trim()})).filter(x => x.p && x.say);
+    if(!rows.length) rows.push({p: crew[0], say: "네 대표님!"});
+    rows.forEach((x, n) => x.p && replySay(x.p, x.say, n * 650));
+  } catch(e){
+    if(["not_granted", "sampling_disabled", "not_declared"].includes(e?.code)) SAMPLE = null;
+    if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0);
+  } finally { replyBusy = false; }
 }
 document.getElementById("quick").addEventListener("submit", e => { e.preventDefault(); qSend("done"); });
 document.getElementById("qMemo").addEventListener("click", () => qSend("memo"));
@@ -3065,11 +3240,46 @@ function addPlain(v){
   const m = v.match(/^(\d{1,2}:\d{2})\s*(.+)$/), it = m ? {time: m[1].padStart(5, "0"), t: m[2]} : {t: v, time: freeSlot(selDay)};
   savePlan(selDay, insertByTime(state.plans[selDay]?.items || [], {...it, who: "me", done: false}));
 }
+/* 할 일 칸 똑똑하게 (v136, 2026-11-30 감독님: "중복하지마라고 썼더니 일정에 넣어버리네", "할일 넣는 이 게시판을 좀 더 스마트하게")
+   클로드 안 부르고 페이지가 바로 함 (사용량 0):
+   1) 불만·질문처럼 보이면 할 일에 안 넣고 메모(notes/inbox)로 남겨 클로드가 읽게. '그래도 할 일로 추가' 가능
+   2) 그날 할 일·캘린더에 같은 일이 있으면 안 넣고 "이미 있어요". '그래도 추가' 가능
+   3) "내일 오후 3시 견적서 보내기"처럼 쓰면 날짜·시간을 알아듣고 글에서 뺌 */
+const TD_FEEDBACK = /(하지\s*마|제발|짜증|왜\s*이래|왜\s*\S{0,8}\s*(두|세|2|3)\s*개|중복|시[바발]|씨발|ㅅㅂ|ㅡㅡ|ㅠ|\.\.|[?？]\s*$|뭐야|이상해|어떡해|어쩌라고)/;
+function parseWhen(v){
+  let s = " " + String(v).replace(/\s+/g, " ").trim() + " ", day = selDay, time = "";
+  const dm = s.match(/\s(오늘|내일|모레)(은|에)?\s/); if(dm){ day = kday({오늘: 0, 내일: 1, 모레: 2}[dm[1]]); s = s.replace(dm[0], " "); }
+  const hm = s.match(/\s(\d{1,2}):(\d{2})(에|부터)?\s/);
+  const tm = hm ? null : s.match(/\s(오전|오후|아침|낮|저녁|밤)?\s*(\d{1,2})\s*시\s*(반|(\d{1,2})\s*분)?(에|부터|까지)?\s/);
+  if(hm && +hm[1] < 24 && +hm[2] < 60){ time = hm[1].padStart(2, "0") + ":" + hm[2]; s = s.replace(hm[0], " "); }
+  else if(tm){ let h = +tm[2]; const m = tm[3] === "반" ? 30 : +(tm[4] || 0), ap = tm[1];
+    if(/오후|저녁|밤/.test(ap || "") && h < 12) h += 12; else if(!ap && h >= 1 && h <= 8) h += 12;   // 그냥 "3시"는 오후 3시
+    if(h < 24 && m < 60){ time = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0"); s = s.replace(tm[0], " "); } }
+  return {day, time, t: s.replace(/\s+/g, " ").trim()};
+}
+function tdNotice(html, ms){ aiShow(html); if(ms) setTimeout(() => { if(aiBox().innerHTML === html) aiShow(""); }, ms); }
+function addSmart(v, force){
+  const w = parseWhen(v); if(!w.t) return addPlain(v);
+  aiBox().dataset.v = v;
+  if(!force){
+    const dup = [...(state.plans[w.day]?.items || []).map(x => ({time: x.time, t: x.t, done: x.done})), ...(state.cal[w.day] || []).map(c => ({time: ctOf(w.day, c), t: c.t}))].find(x => sameTask(x.t, w.t));
+    if(dup) return aiShow(`<div class="say">이미 있어요 · ${esc(dayHead(w.day))} ${esc(dup.time || "")} <b>${esc(splitT({t: dup.t}).t)}</b>${dup.done ? " (끝낸 일)" : ""}</div><div class="row"><button type="button" data-ai="force">그래도 추가</button><button type="button" data-ai="close">닫기</button></div>`);
+  }
+  const it = {t: w.t, time: w.time || freeSlot(w.day), who: "me", done: false};
+  savePlan(w.day, insertByTime(state.plans[w.day]?.items || [], it));
+  if(w.day !== selDay || w.time) tdNotice(`<div class="say">${esc(dayHead(w.day))} ${esc(it.time)}에 넣었어요 ✓ <b>${esc(it.t)}</b></div>`, 4000);
+}
+async function tdFeedback(v){
+  aiBox().dataset.v = v;
+  const now = new Date().toISOString(), it = {id: now, at: now, text: v, pd: "", name: "", was: "", chat: "", act: "memo", read: false, from: "todo"};
+  let ok = false; if(PDB){ try { await qSaveInbox([...state.inbox, it].slice(-30)); ok = true; } catch(e){} }
+  aiShow(`<div class="say">할 일이 아니라 클로드한테 하는 말 같아서 할 일엔 안 넣었어요.${ok ? " 메모로 남겨 뒀으니 클로드가 읽어요 📝" : ""}</div><div class="row"><button type="button" data-ai="force">그래도 할 일로 추가</button><button type="button" data-ai="close">닫기</button></div>`);
+}
 /* 할 일 칸에 말로 일정 고치기 (2026-11-09 감독님: "스케쥴 관련 자유롭게 쓸 수 있게. seo랑 관공서 전화는 한두 주 뒤로 빼려고")
    지시하는 말이면 클로드가 할 일 판을 읽고 바꿀 목록을 보여 줌 → '적용'을 눌러야 바뀜. 감독님 Claude 사용량을 씀 (누를 때만) */
 let SAMPLE = null, aiCtl = null;
 (async () => { try { SAMPLE = await window.claude?.use?.("sample"); } catch { SAMPLE = null; } })();
-const AI_CMD = /(미뤄|미루|미룰|옮겨|옮기|뒤로|앞으로|당겨|빼\s*줘|빼려|빼고|빼자|바꿔|지워|삭제|다음\s*주|다다음|주\s*뒤|일\s*뒤|내일로|모레로|로\s*(해|넣어|잡아)|해\s*줘|하려고|려고\s*해|정리해)/;
+const AI_CMD = /(미뤄|미루|미룰|옮겨|옮기|뒤로|앞으로|당겨|빼\s*줘|빼려|빼고|빼자|바꿔|지워|삭제|다음\s*주|다다음|주\s*뒤|일\s*뒤|내일로|모레로|로\s*(해|넣어|잡아)|해\s*줘|하려고|려고\s*해|정리해|끝냈|다\s*했|완료했|체크해)/;
 const aiBox = () => document.getElementById("tdAi");
 function aiShow(html){ const b = aiBox(); b.innerHTML = html; b.hidden = !html; }
 async function aiAsk(v){
@@ -3086,14 +3296,16 @@ ${lines.join("\n") || "(없음)"}
 ${cal.slice(0, 60).join("\n") || "(없음)"}
 
 감독님 말대로 할 일 판을 바꿀 작업만 JSON 하나로 답해:
-{"ops":[{"op":"move","from":"YYYY-MM-DD","i":번호,"to":"YYYY-MM-DD","time":"HH:MM(바꿀 때만)"},{"op":"add","to":"YYYY-MM-DD","t":"내용","time":"HH:MM(있으면)"},{"op":"del","from":"YYYY-MM-DD","i":번호},{"op":"edit","from":"YYYY-MM-DD","i":번호,"t":"새 내용(바꿀 때만)","time":"HH:MM(바꿀 때만)"}],"say":"무엇을 어떻게 바꾸는지 한두 줄, 짧은 존댓말"}
+{"ops":[{"op":"move","from":"YYYY-MM-DD","i":번호,"to":"YYYY-MM-DD","time":"HH:MM(바꿀 때만)"},{"op":"add","to":"YYYY-MM-DD","t":"내용","time":"HH:MM(있으면)"},{"op":"del","from":"YYYY-MM-DD","i":번호},{"op":"edit","from":"YYYY-MM-DD","i":번호,"t":"새 내용(바꿀 때만)","time":"HH:MM(바꿀 때만)"},{"op":"done","from":"YYYY-MM-DD","i":번호}],"say":"무엇을 어떻게 바꾸는지 한두 줄, 짧은 존댓말"}
 규칙:
-- 위 목록에 있는 일만 move/del/edit. from과 i는 목록 그대로.
+- 위 목록에 있는 일만 move/del/edit/done. from과 i는 목록 그대로.
+- 끝냈다·했다·보냈다처럼 이미 한 일이라고 하면 done (지우지 말고 체크).
 - '한두 주 뒤'처럼 범위로 말하면 그 범위 안 평일 하루를 골라. 일을 여러 개 옮기면 한 날에 몰지 말고 나눠. 시간은 그대로 두되, 그 날 다른 일·캘린더와 겹치면 비는 시간으로.
 - 주말과 고정 약속(화 20시 풋살 학원, 금 20시 교회 리더모임, 일요일은 17시 전)은 피해.
 - 같은 일이 여러 날에 있으면 모두 대상.
 - add·edit의 "t"는 16자 안쪽으로 짧게, 무엇을 하는지만.
-- 무슨 일을 말하는지 확실하지 않으면 ops를 비우고 say에 짧게 되물어.`;
+- 무슨 일을 말하는지 확실하지 않으면 ops를 비우고 say에 짧게 되물어.
+- 이미 목록에 있는 일과 같은 일이면 add 하지 마 (중복 금지). 할 일이 아니라 불만·질문이면 ops를 비워.`;
   aiCtl?.abort(); aiCtl = new AbortController();
   aiShow(`<div class="wait">클로드가 할 일 판을 읽는 중… 🤔</div><div class="row"><button type="button" data-ai="stop">그만</button><button type="button" data-ai="plain">그냥 할 일로 추가</button></div>`);
   aiBox().dataset.v = v;
@@ -3114,7 +3326,7 @@ function aiPreview(r, v){
     if(o.op === "add") return isDay(o.to) && String(o.t || "").trim();
     const x = state.plans[o.from]?.items?.[o.i]; if(!isDay(o.from) || !Number.isInteger(o.i) || !x || x.done) return false;
     if(o.op === "move") return isDay(o.to) && o.to !== o.from || (o.to === o.from && o.time);
-    return o.op === "del" || o.op === "edit";
+    return o.op === "del" || o.op === "edit" || o.op === "done";
   });
   aiOps = ops; const say = esc(String(r?.say || "").slice(0, 200));
   if(!ops.length){ aiShow(`<div class="say">${say || "바꿀 일을 못 찾았어요."}</div><div class="row"><button type="button" data-ai="plain">그냥 할 일로 추가</button><button type="button" data-ai="close">닫기</button></div>`); return; }
@@ -3122,6 +3334,7 @@ function aiPreview(r, v){
   const li = ops.map(o => o.op === "move" ? `<li><b>${nm(o)}</b> · ${tm(o.from, state.plans[o.from].items[o.i].time)} → <b>${tm(o.to, o.time || state.plans[o.from].items[o.i].time)}</b></li>`
     : o.op === "add" ? `<li>추가 · <b>${esc(o.t)}</b> · ${tm(o.to, o.time)}</li>`
     : o.op === "del" ? `<li>지우기 · <b>${nm(o)}</b> (${dayHead(o.from)})</li>`
+    : o.op === "done" ? `<li>체크 ✓ · <b>${nm(o)}</b> (${dayHead(o.from)})</li>`
     : `<li>고치기 · <b>${nm(o)}</b> → ${esc(o.t || state.plans[o.from].items[o.i].t)}${o.time ? " · " + o.time : ""}</li>`).join("");
   aiShow(`<div class="say">${say}</div><ul>${li}</ul><div class="row"><button type="button" class="go" data-ai="apply">적용</button><button type="button" data-ai="close">취소</button></div>`);
 }
@@ -3129,6 +3342,7 @@ async function aiApply(){
   const ops = aiOps; aiOps = []; if(!ops.length) return;
   const days = {}, get = d => days[d] ??= [...(state.plans[d]?.items || [])];
   ops.filter(o => o.op === "edit").forEach(o => { const L = get(o.from), x = L[o.i]; if(x) L[o.i] = {...x, ...(o.t ? {t: String(o.t).slice(0, 80)} : {}), ...(o.time ? {time: o.time} : {})}; });
+  ops.filter(o => o.op === "done").forEach(o => { const L = get(o.from), x = L[o.i]; if(x) L[o.i] = {...x, done: true, doneAt: new Date().toISOString()}; });   // "끝냈어" → 체크 (v132)
   const seen = new Set(), rm = ops.filter(o => (o.op === "move" || o.op === "del") && !seen.has(o.from + "#" + o.i) && seen.add(o.from + "#" + o.i));
   const moves = rm.filter(o => o.op === "move").map(o => ({o, x: get(o.from)[o.i]}));
   [...rm].sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : b.i - a.i).forEach(o => get(o.from).splice(o.i, 1));
@@ -3142,7 +3356,8 @@ async function aiApply(){
 document.getElementById("tdAi").addEventListener("click", e => {
   const b = e.target.closest("[data-ai]"); if(!b) return; const k = b.dataset.ai, v = aiBox().dataset.v || "";
   if(k === "stop"){ aiCtl?.abort(); aiShow(""); }
-  else if(k === "plain"){ aiCtl?.abort(); addPlain(v); aiShow(""); }
+  else if(k === "plain"){ aiCtl?.abort(); aiShow(""); addSmart(v); }
+  else if(k === "force"){ aiShow(""); addSmart(v, true); }
   else if(k === "retry") aiAsk(v);
   else if(k === "apply") aiApply();
   else aiShow("");
@@ -3150,8 +3365,341 @@ document.getElementById("tdAi").addEventListener("click", e => {
 document.getElementById("tdAdd").addEventListener("submit", e => {
   e.preventDefault(); const inp = document.getElementById("tdIn"), v = inp.value.trim(); if(!v) return;
   inp.value = "";
-  if(SAMPLE && PDB && AI_CMD.test(v) && !/^\d{1,2}:\d{2}\s/.test(v)) aiAsk(v); else addPlain(v);
+  if(TD_FEEDBACK.test(v)) return tdFeedback(v);
+  if(SAMPLE && PDB && AI_CMD.test(v) && !/^\d{1,2}:\d{2}\s/.test(v)) aiAsk(v); else addSmart(v);
 });
+/* 자비스 (v132, 2026-11-29 감독님: "스탠퍼드꺼 안쓰더라도 비슷하게 니가 만들면 되잖아. 한국형. 그리고 내 전용으로")
+   할 일 판 '브리핑' 버튼 → 오늘 할 일·캘린더·가까운 마감·확인거리·오늘 예약을 한국어로 읽어 줌. 저녁엔 내일 것도 한 줄.
+   목소리는 기기에 든 한국어 목소리(speechSynthesis)라 설치·사용량 없음. 소리가 안 되는 기기는 글로만 보여 줌.
+   줄마다 {show: 화면 글, say: 읽는 글}. 내용 고치려면 jvScript만 보면 됨 */
+const JV_H = ["열두","한","두","세","네","다섯","여섯","일곱","여덟","아홉","열","열한"];
+function jvTime(hm){ const [h, m] = String(hm || "").split(":").map(Number); if(!Number.isFinite(h)) return "";
+  const ap = h < 1 ? "밤" : h < 5 ? "새벽" : h < 12 ? "오전" : h === 12 ? "낮" : h < 18 ? "오후" : h < 22 ? "저녁" : "밤";
+  return `${ap} ${JV_H[h % 12]} 시${m === 30 ? " 반" : m ? ` ${m}분` : ""}`; }
+const jvClean = s => String(s || "").replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ").replace(/[·|\/]/g, ", ").replace(/["“”'()\[\]]/g, " ").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+const jvName = x => { const s = splitT(x); return jvClean((s.pj ? s.pj + " " : "") + s.t); };
+function jvDay(d){   // 그날 캘린더 + 할 일, 시간순
+  const cd = state.plans[d]?.cal || [];
+  return byTime([...calOf(d).map(c => ({name: jvName({t: c.t}), time: ctOf(d, c) || "", done: cd.includes(c.id), me: true})),
+    ...(state.plans[d]?.items || []).map(x => ({name: jvName(x), time: x.time || "", done: !!x.done, me: x.who !== "claude"}))]).filter(r => r.name);
+}
+function jvScript(){
+  const today = kday(0), [, mo, dd] = today.split("-").map(Number), wd = WD[new Date(today + "T00:00:00Z").getUTCDay()];
+  const hm = new Date().toLocaleTimeString("en-GB", {timeZone:"Asia/Seoul", hour:"2-digit", minute:"2-digit"}), h = Number(hm.slice(0, 2));
+  const L = [], add = (show, say) => L.push({show, say: say || jvClean(show)}), row = r => add(`<b>${esc(r.time)}</b>${esc(r.name)}`, `${r.time ? jvTime(r.time) + ", " : ""}${r.name}.`);
+  const nz = s => String(s).replace(/[^0-9A-Za-z가-힣]/g, "");
+  add(`${mo}월 ${dd}일 ${wd}요일`, `${h < 5 ? "늦은 시간이네요, 감독님." : h < 11 ? "좋은 아침이에요, 감독님." : h < 14 ? "감독님, 점심 브리핑이에요." : h < 18 ? "감독님, 오후 브리핑이에요." : "감독님, 저녁 브리핑이에요."} ${mo}월 ${dd}일 ${wd}요일입니다.`);
+  const rows = jvDay(today), left = rows.filter(r => !r.done), mine = left.filter(r => r.me), cl = left.filter(r => !r.me);
+  const next = mine.filter(r => !r.time || r.time >= hm), late = mine.filter(r => r.time && r.time < hm);
+  if(!rows.length) add("오늘 잡힌 일은 없어요");
+  else if(!mine.length) add(rows.some(r => r.me) ? "감독님 일은 다 끝났어요" : "오늘 감독님 일은 없어요");
+  else {
+    if(next.length){ add(`남은 일 ${next.length}개`, `남은 일은 ${next.length}개예요.`); next.slice(0, 6).forEach(row); if(next.length > 6) add(`그 밖에 ${next.length - 6}개 더`, `그 밖에 ${next.length - 6}개 더 있어요.`); }
+    if(late.length) add(`시간 지났는데 체크 안 한 일 · ${esc(late.slice(0, 3).map(r => r.name).join(", "))}${late.length > 3 ? " 외" : ""}`, `시간이 지났는데 체크 안 한 일${next.length ? "도" : "이"} 있어요. ${late.slice(0, 3).map(r => r.name).join(", ")}.`);
+  }
+  if(cl.length) add(`클로드 몫 ${cl.length}개 · ${esc(cl.slice(0, 2).map(r => r.name).join(", "))}${cl.length > 2 ? " 외" : ""}`, `클로드가 맡은 일은 ${cl.length}개예요. ${cl.slice(0, 2).map(r => r.name).join(", ")}${cl.length > 2 ? " 등이에요" : ""}.`);
+  // 오늘 뒤 시간에 잡힌 게시 예약 (유튜브·인스타·네이버)
+  const posts = byTime(schedRows().filter(r => r.d === today && ["youtube","instagram","naver"].includes(r.ch) && r.time && r.time >= hm));
+  if(posts.length) add(`오늘 예약 ${posts.length}개 · ${esc(posts.slice(0, 3).map(r => `${r.time} ${SCH_NM[r.ch]}`).join(", "))}`, `오늘 게시 예약은 ${posts.length}개예요. ${posts.slice(0, 3).map(r => `${jvTime(r.time)} ${SCH_NM[r.ch]}`).join(", ")}.`);
+  // 사흘 안 마감·일정 (오늘 할 일에 이미 읽은 건 빼고)
+  const seen = new Set(), dl = [], said = rows.map(r => nz(r.name).slice(0, 6));
+  const due = (at, title) => { const k = ddOf(at), nm = jvClean(title); if(k < 0 || k > 3 || !nm) return; const key = k + "|" + nm; if(seen.has(key) || (k === 0 && said.includes(nz(nm).slice(0, 6)))) return; seen.add(key); dl.push({k, nm}); };
+  state.reminders.forEach(r => { if(r.at && r.kind === "마감") due(r.at, r.title); });
+  state.projects.forEach(p => (p.events || []).forEach(e => { if(e.at && !/✓/.test(e.label || "")) due(e.at, e.label || p.title); }));
+  dl.sort((a, b) => a.k - b.k).slice(0, 4).forEach(x => add(`<b>${dLabel(x.k)}</b>${esc(x.nm)}`, `${["오늘", "내일", "모레", "사흘 뒤"][x.k]}, ${x.nm}.`));
+  const rv = ROSTER.filter(r => statusOf(r.id) === "review").map(r => r.name), rvN = Math.max(rv.length, Object.values(state.pds || {}).filter(x => x && x.status === "review").length);
+  if(rvN) add(`감독님 확인 기다리는 일 ${rvN}개${rv.length ? " · " + esc(rv.slice(0, 4).join(", ")) : ""}`, `감독님 확인을 기다리는 일이 ${rvN}개 있어요.${rv.length ? " " + rv.slice(0, 4).join(", ") + " 쪽이에요." : ""}`);
+  let past = 0; for(let k = 1; k <= 7; k++) past += (state.plans[kday(-k)]?.items || []).filter(x => !x.done && x.who !== "claude").length;
+  if(past) add(`지난 날 못 한 일 ${past}개`, `지난 날 못 한 일이 ${past}개 남아 있어요.`);
+  if(h >= 18){ const tm = jvDay(kday(1)).filter(r => r.me && !r.done);
+    if(tm.length) add(`내일 ${tm.length}개 · 처음은 ${esc(`${tm[0].time} ${tm[0].name}`.trim())}`, `내일은 일이 ${tm.length}개 있어요. 처음은 ${tm[0].time ? jvTime(tm[0].time) + ", " : ""}${tm[0].name}.`);
+    else add("내일은 아직 비어 있어요"); }
+  add("여기까지예요", "여기까지예요.");
+  return L;
+}
+const jvSynth = () => { try { return window.speechSynthesis || null; } catch(e){ return null; } };
+const jvVoices = () => { try { return (jvSynth()?.getVoices() || []).filter(v => /^ko([-_]|$)/i.test(v.lang)); } catch(e){ return []; } };
+const JV_VKEY = "crayon-jv-voice";
+function jvPick(){ const vs = jvVoices(); let want = ""; try { want = localStorage.getItem(JV_VKEY) || ""; } catch(e){}
+  return vs.find(v => v.voiceURI === want) || vs.find(v => /premium|enhanced|natural|고급|프리미엄/i.test(v.name)) || vs.find(v => v.default) || vs[0] || null; }
+
+/* 자비스 화면 (v133, 2026-11-29 감독님: "아니 어벤저스 보면 기가 막히잖아") — 목록 낭독기 말고 진짜 자비스.
+   '자비스' 버튼 → 화면 가득 HUD. 열자마자 한두 마디로 상황을 말해 주고, 말(마이크·글)을 걸면 클로드(sample, quick)가 타워 자료를 보고 대답.
+   시키면 할 일 판을 바로 고침(추가·옮김·고침·지움·체크) + '되돌리기'. 목소리: 클로드 목소리(tts) → 안 되는 기기는 기기 목소리 → 그것도 안 되면 자막만.
+   듣기: dictation(크롬·맥 앱). 아이폰은 글 칸 + 키보드 마이크. 마이크는 한 번 누를 때마다 한 마디 (자동으로 다시 켜는 건 플랫폼이 막음) */
+let JX_TTS = null, JX_TTS_KO = true, JX_DICT = null;
+const JX = {open: false, state: "idle", lvl: 0, kick: 0, rot: 0, last: 0, turns: [], undo: null, sayTok: 0, busy: false, ctl: null, fin: "", part: "", sil: 0, dictLang: "ko", noMic: false, ttsOff: false, quiet: false, cap: "", capAt: 0, capN: -1, hudT: 0, ac: null, u: null, bye: false};
+const jx$ = id => document.getElementById(id);
+const JX_ST = {idle: "ONLINE", listening: "듣는 중", thinking: "생각 중", speaking: "말하는 중"};
+const jxNowHM = () => new Date().toLocaleTimeString("en-GB", {timeZone:"Asia/Seoul", hour:"2-digit", minute:"2-digit"});
+function jxMicPaint(){ const m = jx$("jxM"); m.hidden = !JX_DICT || JX.noMic; m.classList.toggle("on", JX.state === "listening"); m.setAttribute("aria-pressed", JX.state === "listening"); jx$("jxIn").placeholder = m.hidden ? "자비스에게 말하기 · 키보드 마이크도 돼요" : "자비스에게 말하기"; }
+function jxState(s){ JX.state = s; jx$("jxSt").textContent = JX_ST[s] || "ONLINE"; jxMicPaint(); JX_H?.setMood(s); }
+/* 홀로그램 (v134): jarvis3d.js를 처음 열 때 불러와 타워 다섯 층을 3D로 띄움. 못 불러오면 가운데 원만 큰 채로 */
+let JX_H = null, JX_HTRY = false;
+const JX_FL = ["lobby", "main", "wf", "s4", "roof"];
+function jxHoloData(){
+  const zr = o => Object.values(o || {}).filter(z => z && z.rect && z.name !== "멍 모드").map(z => ({name: z.name, rect: z.rect}));
+  const floors = [{id: "lobby", n: 1, name: "로비·카페", zones: zr(LOBBY_Z)},
+    {id: "main", n: 2, name: "업무층", zones: zr({a: ZONES.farm, b: ZONES.prod, c: CEO_Z, d: {name: "색보정실", rect: [17, 9, 24, 20]}})},
+    {id: "wf", n: 3, name: "복지층", zones: zr(WF_Z)}, {id: "s4", n: 4, name: "스튜디오층", zones: zr(S4_Z)}, {id: "roof", n: 5, name: "옥상", zones: zr(ROOF_Z)}];
+  const people = ROSTER.map(r => { const at = r.seat || (r.desk ? [r.desk[0] + r.desk[2] / 2, r.desk[1] + r.desk[3] / 2] : [18, 10]);
+    return {id: r.id, name: r.name, floor: /^4F/.test(r.room || "") ? "s4" : "main", i: at[0], j: at[1], status: statusOf(r.id), task: shortT(state.pds[r.id]?.task || "", 30)}; });
+  return {floors, people};
+}
+async function jxHolo(){
+  if(JX_H){ JX_H.resume(); JX_H.replay(); JX_H.focus(null); try { JX_H.setData(jxHoloData()); } catch(e){} return; }
+  if(JX_HTRY) return; JX_HTRY = true;
+  try { const m = await import("./jarvis3d.js"); JX_H = m.createHolo(jx$("jx3"), jx$("jxL"), jx$("jxLn"), {reduce, onPick: id => jxFloor(JX_H.focused === id ? null : id, true)});
+    JX_H.setData(jxHoloData()); JX_H.setMood(JX.state); jx$("jx").classList.add("h3"); if(!JX.open) JX_H.pause();
+  } catch(e){ JX_H = null; console.warn("자비스 홀로그램을 못 불러왔어요", e); }
+}
+function jxFloor(id, speak){   // 층 하나를 앞으로 (null = 전체). speak면 그 층 상황을 한마디
+  if(!JX_H) return false; const got = JX_H.focus(id || null);
+  if(speak){ const f = got && JX_H.floorInfo(got), who = got ? ROSTER.filter(r => (/^4F/.test(r.room || "") ? "s4" : "main") === got && ["working", "review"].includes(statusOf(r.id))).map(r => r.name) : [];
+    jxSay(!f ? "타워 전체예요." : `${f.n}층, ${f.name}. ${who.length ? "지금 " + who.slice(0, 3).join(", ") + " 쪽이 움직이고 있어요." : "지금은 조용해요."}`); }
+  return true;
+}
+function jxFloorOf(v){ const m = v.match(/([1-5])\s*층/); return m ? JX_FL[m[1] - 1] : /로비|카페|주차/.test(v) ? "lobby" : /업무층|사무실/.test(v) ? "main" : /복지층/.test(v) ? "wf" : /스튜디오층/.test(v) ? "s4" : /옥상/.test(v) ? "roof" : /전체|전부/.test(v) ? "all" : ""; }
+function jxHeard(t, live){ const q = jx$("jxQ"); q.textContent = t ? `“${t}”` : ""; q.classList.toggle("live", !!live); }
+function jxCaption(t){ JX.cap = String(t || ""); JX.capAt = performance.now(); JX.capN = -1; if(reduce){ jx$("jxA").textContent = JX.cap; JX.capN = JX.cap.length; } }
+function jxActs(a){ jx$("jxAct").innerHTML = a.length ? a.map(t => `<span>${esc(t)}</span>`).join("") + '<button type="button" data-jx="undo">되돌리기</button>' : ""; }
+function jxBeep(kind){   // 켤 때·마이크 누를 때 아주 작은 신호음
+  try { const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; const ac = JX.ac || (JX.ac = new AC()); if(ac.state === "suspended") ac.resume();
+    const t0 = ac.currentTime, tone = (f, at, len) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + at); g.gain.linearRampToValueAtTime(0.05, t0 + at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len); o.connect(g); g.connect(ac.destination); o.start(t0 + at); o.stop(t0 + at + len + 0.03); };
+    if(kind === "on"){ tone(660, 0, 0.16); tone(990, 0.11, 0.24); } else tone(880, 0, 0.1);
+  } catch(e){}
+}
+/* 말하기 */
+function jxHush(keepTts){ JX.sayTok++; if(!keepTts) try { JX_TTS?.stop?.().catch(() => {}); } catch(e){} try { jvSynth()?.cancel(); } catch(e){} if(JX.state === "speaking") jxState("idle"); }
+function jxSynthSay(text, tok){   // 기기 목소리. 긴 글은 크롬이 읽다 말아서 문장 단위로. 4초 안에 소리가 안 나면 자막만
+  return new Promise(res => {
+    const s = jvSynth(), wait = Math.min(6000, 900 + text.length * 60);
+    if(!s || typeof SpeechSynthesisUtterance === "undefined" || JX.quiet){ setTimeout(res, wait); return; }
+    const parts = (text.match(/[^.!?]+[.!?]*\s*/g) || [text]).map(x => x.trim()).filter(Boolean); let k = 0, started = false;
+    const next = () => { if(tok !== JX.sayTok || k >= parts.length){ res(); return; }
+      const u = new SpeechSynthesisUtterance(parts[k++]), v = jvPick(); u.lang = "ko-KR"; if(v) u.voice = v; u.rate = 1.05;
+      u.onstart = () => { started = true; }; u.onend = next; u.onerror = () => { if(!started) JX.quiet = true; res(); };
+      JX.u = u; try { s.speak(u); } catch(e){ JX.quiet = true; res(); } };
+    next();
+    setTimeout(() => { if(!started && tok === JX.sayTok){ JX.quiet = true; try { s.cancel(); } catch(e){} res(); } }, 4000);
+  });
+}
+async function jxSay(text){
+  jxHush(true); const tok = JX.sayTok; text = String(text || "").trim(); if(!text) return;
+  jxCaption(text); jxState("speaking");
+  if(JX_TTS && JX_TTS_KO && !JX.ttsOff){
+    try { await JX_TTS.speak(text.slice(0, 1900), {language: "ko", rate: 1.05}); }
+    catch(e){ const c = e?.code;
+      if(c === "not_granted"){ JX.ttsOff = true; JX.quiet = true; }   // 감독님이 읽어 주기를 꺼 둠 → 다른 목소리로도 읽지 않음
+      else if(c === "unavailable"){ JX.ttsOff = true; if(tok === JX.sayTok) await jxSynthSay(text, tok); }
+      else if(c !== "stopped" && tok === JX.sayTok) await new Promise(r => setTimeout(r, Math.min(5000, 800 + text.length * 50))); }
+  } else await jxSynthSay(text, tok);
+  if(tok === JX.sayTok && JX.state === "speaking") jxState("idle");
+}
+/* 할 일 판 고치기 (aiPreview·aiApply와 같은 규칙, 여기선 바로 적용하고 되돌리기를 남김) */
+function jxOpsOk(raw){
+  return (Array.isArray(raw) ? raw : []).filter(o => { if(!o || typeof o !== "object") return false;
+    if(o.time !== undefined && !isTime(o.time)) delete o.time;
+    if(o.op === "add") return isDay(o.to) && !!String(o.t || "").trim();
+    const x = state.plans[o.from]?.items?.[o.i]; if(!isDay(o.from) || !Number.isInteger(o.i) || !x || x.done) return false;
+    if(o.op === "move") return isDay(o.to) && (o.to !== o.from || !!o.time);
+    return o.op === "del" || o.op === "edit" || o.op === "done"; });
+}
+function jxOpsDays(ops){   // 고치기·체크 → 빼기 → 옮겨 넣기 → 새로 넣기
+  const days = {}, get = d => days[d] ??= [...(state.plans[d]?.items || [])];
+  ops.filter(o => o.op === "edit").forEach(o => { const L = get(o.from), x = L[o.i]; if(x) L[o.i] = {...x, ...(o.t ? {t: String(o.t).slice(0, 80)} : {}), ...(o.time ? {time: o.time} : {})}; });
+  ops.filter(o => o.op === "done").forEach(o => { const L = get(o.from), x = L[o.i]; if(x) L[o.i] = {...x, done: true, doneAt: new Date().toISOString()}; });
+  const seen = new Set(), rm = ops.filter(o => (o.op === "move" || o.op === "del") && !seen.has(o.from + "#" + o.i) && seen.add(o.from + "#" + o.i));
+  const moves = rm.filter(o => o.op === "move").map(o => ({o, x: get(o.from)[o.i]}));
+  [...rm].sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : b.i - a.i).forEach(o => get(o.from).splice(o.i, 1));
+  moves.forEach(({o, x}) => { const it = {...x, ...(o.time ? {time: o.time} : {})}; it.from = x.from || o.from; if(it.from === o.to) delete it.from; days[o.to] = insertByTime(get(o.to), it); });
+  ops.filter(o => o.op === "add").forEach(o => { days[o.to] = insertByTime(get(o.to), {t: String(o.t).slice(0, 80), time: o.time || freeSlot(o.to), who: "me", done: false}); });
+  return days;
+}
+async function jxApply(raw){
+  const ops = jxOpsOk(raw); if(!ops.length) return [];
+  const nm = o => o.op === "add" ? String(o.t) : splitT(state.plans[o.from].items[o.i]).t;
+  const acts = ops.map(o => ({add: "추가", move: "옮김", del: "지움", edit: "고침", done: "체크"}[o.op] + " · " + shortT(nm(o), 18)));
+  const days = jxOpsDays(ops), snap = {}; Object.keys(days).forEach(d => { snap[d] = JSON.parse(JSON.stringify(state.plans[d]?.items || [])); });
+  for(const [d, items] of Object.entries(days)) await savePlan(d, items);
+  JX.undo = snap; jxHud(); return acts;
+}
+async function jxUndo(){ const s = JX.undo; JX.undo = null; if(!s) return false; for(const [d, items] of Object.entries(s)) await savePlan(d, items); jxActs([]); jxHud(); return true; }
+/* 클로드에게 넘기는 글: 말투 규칙 + 지금 타워 자료 + 답 형식. 부를 때마다 새로 만듦 */
+function jxRules(){
+  const today = kday(0), todo = [], doneT = [], cal = [];
+  for(let k = -7; k <= 21; k++){ const d = kday(k); (state.plans[d]?.items || []).forEach((x, i) => { if(!x.done) todo.push(`${d} ${dayHead(d)} #${i} ${x.time || "--:--"} ${x.t}${x.d ? " (" + x.d + ")" : ""}${x.who === "claude" ? " [클로드 몫]" : ""}`); else if(d === today) doneT.push(`${x.time || ""} ${x.t}`.trim()); }); }
+  for(let k = 0; k <= 14; k++){ const d = kday(k), cd = state.plans[d]?.cal || []; (state.cal[d] || []).forEach(c => cal.push(`${d} ${dayHead(d)} ${ctOf(d, c) || "종일"} ${c.t}${cd.includes(c.id) ? " (끝냄)" : ""}`)); }
+  const rem = state.reminders.filter(r => r.at && ddOf(r.at) >= 0 && ddOf(r.at) <= 21).map(r => `${kdOf(r.at)} ${r.kind || ""} ${r.title}${r.note ? " (" + r.note + ")" : ""}`);
+  const stn = {review: "감독님 확인 기다림", working: "작업 중", scheduled: "예약 걸어 둠"};
+  const pds = ROSTER.map(r => { const p = state.pds[r.id], s = statusOf(r.id); return p && stn[s] ? `${r.name} PD · ${stn[s]} · ${p.task || ""}${p.project ? " (" + p.project + ")" : ""}` : ""; }).filter(Boolean);
+  const posts = schedRows().filter(r => r.d >= today && r.d <= kday(7)).map(r => `${r.d} ${r.time || ""} ${SCH_NM[r.ch] || r.ch} ${r.t}${r.st ? " [" + r.st + "]" : ""}`);
+  const prj = (state.projects || []).slice(0, 14).map(p => `${p.title || ""} · ${p.stage || ""}`);
+  const sec = (h, a, n) => `[${h}]\n${a.slice(0, n).join("\n") || "(없음)"}`;
+  return `너는 '자비스'. 윤창용 감독님(웹드라마 감독. 크레용팜·크레용프로덕션·필름스쿨·예운옥 운영) 한 사람만을 위한 비서야. 영화 속 자비스처럼 차분하고 눈치 빠르고, 가끔 가볍게 위트 있게. 호칭은 "감독님", 말끝은 "~요".
+네 답은 화면 자막으로 뜨고 소리로 읽혀. 그래서:
+- 한두 문장, 길어도 세 문장. 결론부터. 목록·기호·이모지·괄호·마크다운을 쓰지 마.
+- 시간은 "저녁 일곱 시", 날짜는 "내일", "모레", "수요일"처럼 말로.
+- 숫자를 줄줄이 읽지 마. 꼭 필요한 것 하나만.
+- 아래 자료에 없는 건 지어내지 말고 모른다고 해.
+- 감독님 경력이 몇 년인지는 말하지 마. 돈·대출·예운옥을 어떻게 하라는 조언은 하지 마. 명언·훈계·"A가 아니라 B예요" 같은 말투도 쓰지 마.
+네가 직접 할 수 있는 일은 할 일 판 고치기뿐이야 (추가·옮기기·고치기·지우기·체크). 메일·편집·업로드·예약 같은 일은 여기서 못 하니, 그건 클로드 채팅에서 시켜 달라고 짧게 말해.
+지금은 ${today} ${dayHead(today)} ${jxNowHM()}, 한국 시간.
+
+${sec("할 일 판 · 아직 안 끝낸 일: 날짜 요일 #번호 시간 내용", todo, 90)}
+
+${sec("오늘 끝낸 일", doneT, 20)}
+
+${sec("구글 캘린더 2주", cal, 50)}
+
+${sec("마감·챙길 일", rem, 20)}
+
+${sec("PD들 상태", pds, 14)}
+
+${sec("게시 예약 7일", posts, 30)}
+
+${sec("진행 중인 영상·일", prj, 14)}
+
+[힉스필드 크레딧] ${state.credits?.balance ?? "모름"}
+
+답은 JSON 하나로만:
+{"say":"감독님께 할 말","ops":[],"view":""}
+view는 화면에 뜬 타워 홀로그램에서 앞으로 꺼낼 층. 어느 층 사람들 이야기를 할 때만 "lobby"(1층 로비·카페) "main"(2층 업무층: 기획·편집·트렌드·협업·제작·컬러·디자인·영업·경영지원 PD) "wf"(3층 복지층) "s4"(4층 스튜디오층: 대관·홍보·조교·탈잉 PD) "roof"(옥상) 중 하나, 타워 전체로 돌아갈 땐 "all", 그 밖엔 "".
+ops는 할 일 판을 바꿀 때만 채우고 아니면 빈 배열. 쓸 수 있는 작업:
+{"op":"add","to":"YYYY-MM-DD","t":"내용","time":"HH:MM(있으면)"}
+{"op":"move","from":"YYYY-MM-DD","i":번호,"to":"YYYY-MM-DD","time":"HH:MM(바꿀 때만)"}
+{"op":"edit","from":"YYYY-MM-DD","i":번호,"t":"새 내용(바꿀 때만)","time":"HH:MM(바꿀 때만)"}
+{"op":"del","from":"YYYY-MM-DD","i":번호}
+{"op":"done","from":"YYYY-MM-DD","i":번호}
+규칙:
+- move/edit/del/done은 위 '아직 안 끝낸 일'에 있는 것만. from과 i는 목록 그대로.
+- 끝냈다·했다·보냈다고 하면 done (지우지 말고 체크).
+- add·edit의 "t"는 16자 안쪽으로 짧게, 무엇을 하는지만.
+- 날짜를 범위로 말하면 그 안 평일 하루를 골라. 주말과 고정 약속(화 20시 풋살 학원, 금 20시 교회 리더모임, 일요일 17시 전)은 피해. 그 날 다른 일·캘린더와 겹치면 비는 시간으로.
+- 바꿨으면 say에 무엇을 했는지 짧게 과거형으로 ("견적서 보내기 체크했어요").
+- 어느 일을 말하는지 확실하지 않으면 ops를 비우고 say로 짧게 되물어.`;
+}
+async function jxAsk(v){
+  v = String(v || "").replace(/\s+/g, " ").trim(); if(!v || JX.busy || !JX.open) return;
+  jxHush(); jxHeard(v); jxActs([]);
+  if(/^(방금\s*(거|것)?\s*)?(취소|되돌려|되돌리)/.test(v) && JX.undo){ await jxUndo(); return jxSay("되돌렸어요."); }
+  if(/^(오늘\s*)?(전체\s*)?브리핑(\s*해\s*줘)?$/.test(v)) return jxSay(jvScript().map(l => l.say).join(" "));
+  if(/^(닫아|그만|됐어|수고했어|잘\s*자|들어가)/.test(v)){ JX.bye = true; await jxSay("네, 필요하면 부르세요."); if(JX.bye) jxClose(); return; }
+  const fl = JX_H && v.length <= 14 && /(보여|띄워|가\s*자|가\s*줘|열어|올라|내려|층$|전체$)/.test(v) ? jxFloorOf(v) : "";   // "업무층 보여줘", "3층", "전체 보여줘"는 클로드 안 거치고 바로
+  if(fl){ jxFloor(fl === "all" ? null : fl, true); return; }
+  if(!SAMPLE) return jxSay("이 화면에서는 클로드 연결이 안 돼서 대화는 어려워요. 브리핑은 들려드릴 수 있어요.");
+  JX.busy = true; jxState("thinking"); jxCaption(""); JX.ctl = new AbortController();
+  try {
+    const r = await SAMPLE.json([{role: "user", content: jxRules()}, ...JX.turns.slice(-8), {role: "user", content: v}], {signal: JX.ctl.signal, modelTier: "quick", cache: false});
+    if(!JX.open) return;
+    const say = String(r?.say || "").replace(/\s+/g, " ").trim().slice(0, 400) || "네, 감독님.";
+    const acts = await jxApply(r?.ops);
+    if(JX_H && r?.view) JX_H.focus(JX_FL.includes(r.view) ? r.view : null);
+    JX.turns.push({role: "user", content: v}, {role: "assistant", content: JSON.stringify({say, ops: []})}); JX.turns = JX.turns.slice(-8);
+    JX.busy = false; jxActs(acts); await jxSay(say);
+  } catch(e){
+    JX.busy = false; if(!JX.open) return; const c = e?.code;
+    if(c === "cancelled"){ jxState("idle"); return; }
+    if(c === "not_granted" || c === "sampling_disabled" || c === "not_declared"){ SAMPLE = null; await jxSay("클로드 연결이 꺼져 있어서 대답은 못 해요. 브리핑은 들려드릴 수 있어요."); }
+    else await jxSay(c === "rate_limited" ? "잠깐 숨 좀 돌릴게요. 조금 뒤에 다시 말씀해 주세요." : "방금 건 제가 놓쳤어요. 한 번만 더 말씀해 주세요.");
+  } finally { JX.busy = false; }
+}
+/* 듣기 (dictation): 누르면 듣고, 말이 1.5초 끊기면 알아서 보냄 */
+function jxWireDict(){
+  const quiet = () => { clearTimeout(JX.sil); JX.sil = setTimeout(() => { if(JX_DICT.active() && (JX.fin + JX.part).trim()) JX_DICT.stop().catch(() => {}); }, 1500); };
+  JX_DICT.onPartial(({text}) => { if(!JX.open) return; JX.part = text || ""; JX.kick = 0.45; jxHeard((JX.fin + JX.part).trim(), true); quiet(); });
+  JX_DICT.onFinal(({text}) => { if(!JX.open) return; JX.fin += text || ""; JX.part = ""; JX.kick = 0.45; jxHeard(JX.fin.trim(), true); quiet(); });
+  JX_DICT.onState(({state: st, reason}) => {
+    if(st === "listening" && JX.open) jxState("listening");
+    if(st !== "idle") return;
+    clearTimeout(JX.sil); if(JX.state === "listening") jxState("idle");
+    if(reason === "not_granted" || (reason === "unavailable" && !JX.dictLang)){ JX.noMic = true; jxMicPaint(); }
+    const v = JX.fin.trim(); JX.fin = ""; JX.part = ""; if(v && JX.open) jxAsk(v);
+  });
+}
+function jxMic(){   // 반드시 누른 그 자리에서 바로 start (앞에 await 금지)
+  if(!JX_DICT || JX.noMic || JX.busy) return;
+  if(JX_DICT.active()){ JX_DICT.stop().catch(() => {}); return; }
+  JX.bye = false; jxHush(); JX.fin = ""; JX.part = "";
+  JX_DICT.start(JX.dictLang ? {language: JX.dictLang} : undefined).catch(e => { const c = e?.code;
+    if(c === "unavailable" && JX.dictLang){ JX.dictLang = ""; jxCaption("마이크를 한 번만 더 눌러 주세요."); }
+    else if(c === "not_granted" || c === "unavailable"){ JX.noMic = true; jxMicPaint(); jxCaption("이 기기에선 마이크를 못 써요. 아래 칸에 적어 주세요."); }
+    else if(c === "rate_limited" || c === "upstream_error") jxCaption("마이크가 잠깐 안 돼요. 아래 칸에 적어 주세요."); });
+  jxBeep("mic");
+}
+/* 네 귀퉁이 숫자판 · 첫 인사 */
+function jxHud(){
+  const today = kday(0), hm = jxNowHM(), rows = jvDay(today).filter(r => !r.done), mine = rows.filter(r => r.me), cl = rows.length - mine.length;
+  const nx = mine.find(r => !r.time || r.time >= hm) || mine[0];
+  const [, mo, dd] = today.split("-").map(Number), wd = ["SUN","MON","TUE","WED","THU","FRI","SAT"][new Date(today + "T00:00:00Z").getUTCDay()];
+  let due = null; state.reminders.forEach(r => { if(!r.at || r.kind !== "마감") return; const k = ddOf(r.at); if(k >= 0 && k <= 14 && (!due || k < due.k)) due = {k, t: jvClean(r.title)}; });
+  const rv = Object.values(state.pds || {}).filter(x => x && x.status === "review").length;
+  const cell = (k, v, s) => `<div class="jxr"><small>${k}</small><b>${esc(v)}</b><span>${esc(s || " ")}</span></div>`;
+  jx$("jxHud").innerHTML = cell("NOW", hm, `${mo}.${dd} ${wd}`) + cell("TODAY", mine.length ? `남은 일 ${mine.length}` : "다 끝남", [cl ? `클로드 ${cl}` : "", rv ? `확인 ${rv}` : ""].filter(Boolean).join(" · ")) + cell("NEXT", nx ? nx.name : "없음", nx ? nx.time : "") + cell("DUE", due ? due.t : "없음", due ? dLabel(due.k) : "");
+  if(JX_H) try { JX_H.setData(jxHoloData()); } catch(e){}
+}
+function jxGreet(){
+  const today = kday(0), hm = jxNowHM(), h = Number(hm.slice(0, 2)), P = [];
+  const mine = jvDay(today).filter(r => r.me && !r.done), next = mine.filter(r => !r.time || r.time >= hm), at = r => (r.time ? jvTime(r.time) + " " : "") + r.name;
+  P.push(h < 5 ? "아직 안 주무셨네요, 감독님." : h < 11 ? "좋은 아침이에요, 감독님." : h < 14 ? "감독님, 점심은 드셨어요?" : h < 18 ? "감독님, 오후예요." : "좋은 저녁이에요, 감독님.");
+  if(next.length === 1) P.push(`오늘 남은 일은 하나, ${at(next[0])}.`);
+  else if(next.length) P.push(`오늘 남은 일은 ${next.length}개고, ${at(next[0])}부터예요.`);
+  else P.push(mine.length ? `시간 지난 일이 ${mine.length}개 남아 있어요.` : "오늘 감독님 일은 다 끝났어요.");
+  let due = null; state.reminders.forEach(r => { if(!r.at || r.kind !== "마감") return; const k = ddOf(r.at); if(k >= 0 && k <= 3 && (!due || k < due.k)) due = {k, t: jvClean(r.title)}; });
+  if(due) P.push(`${["오늘", "내일", "모레", "사흘 뒤"][due.k]} ${due.t}, 잊지 마세요.`);
+  const rv = Object.values(state.pds || {}).filter(x => x && x.status === "review").length;
+  if(rv) P.push(`확인 기다리는 일도 ${rv}개 있어요.`);
+  P.push("말씀만 하세요.");
+  return P.join(" ");
+}
+/* 가운데 원: 상태에 따라 숨 쉬고(대기) · 떨리고(듣기) · 빨리 돌고(생각) · 말소리처럼 뜀(말하기) */
+function jxDraw(now){
+  if(!JX.open) return; requestAnimationFrame(jxDraw);
+  const cv = jx$("jxOrb"), dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; if(!w || !h) return;
+  if(cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext("2d"), dt = Math.min(0.05, (now - (JX.last || now)) / 1000); JX.last = now;
+  const t = reduce ? 0 : now / 1000, st = JX.state, cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 * 0.94, A = "232,160,74";
+  const tgt = st === "speaking" ? 0.3 + 0.7 * Math.abs(Math.sin(t * 9.1) * Math.sin(t * 3.7 + 1) + 0.3 * Math.sin(t * 23)) : st === "listening" ? 0.22 + 0.12 * Math.sin(t * 5) + JX.kick : st === "thinking" ? 0.14 : 0.07 + 0.04 * Math.sin(t * 1.6);
+  JX.kick *= 0.9; JX.lvl += (Math.min(1, tgt) - JX.lvl) * 0.2; const L = JX.lvl; JX_H?.setLevel(L);
+  JX.rot += dt * (reduce ? 0 : st === "thinking" ? 2.8 : st === "speaking" ? 0.6 : 0.3);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = "round";
+  const cr = R * 0.5 * (1 + L * 0.22), gr = g.createRadialGradient(cx, cy, 0, cx, cy, cr);   // 가운데 불빛
+  gr.addColorStop(0, `rgba(255,238,210,${st === "thinking" ? 0.55 : 0.9})`); gr.addColorStop(0.16, `rgba(${A},${0.5 + L * 0.35})`); gr.addColorStop(0.55, `rgba(${A},${0.1 + L * 0.12})`); gr.addColorStop(1, `rgba(${A},0)`);
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill();
+  const N = 72, r0 = R * 0.55; g.lineWidth = Math.max(1.5, R * 0.013);   // 말소리 막대
+  for(let k = 0; k < N; k++){ const a = k / N * Math.PI * 2 + JX.rot * 0.25, n = 0.5 + 0.5 * Math.sin(k * 1.7 + t * (st === "speaking" ? 11 : 4)) * Math.sin(k * 0.61 - t * 2.3), len = R * (0.025 + L * 0.2 * n);
+    g.strokeStyle = `rgba(${A},${Math.min(1, 0.3 + 0.7 * n * L + 0.12)})`; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len)); g.stroke(); }
+  g.lineWidth = 1;   // 눈금
+  for(let k = 0; k < 60; k++){ const a = k / 60 * Math.PI * 2 - JX.rot * 0.3, r1 = R * 0.775, r2 = R * (k % 5 ? 0.79 : 0.81); g.strokeStyle = `rgba(${A},${k % 5 ? 0.25 : 0.65})`; g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke(); }
+  [[0.86, 3, 1, 0.85, 0.018], [0.925, 5, -0.6, 0.38, 0.01], [0.985, 1, 0.22, 0.2, 0.006]].forEach(([rr, segs, dir, al, lw]) => {   // 도는 고리 셋
+    g.lineWidth = Math.max(1.2, R * lw); g.strokeStyle = `rgba(${A},${al})`;
+    for(let s = 0; s < segs; s++){ const a0 = JX.rot * dir + s / segs * Math.PI * 2, span = Math.PI * 2 / segs * (segs === 1 ? 0.9 : 0.62); g.beginPath(); g.arc(cx, cy, R * rr, a0, a0 + span); g.stroke(); } });
+  const n = Math.min(JX.cap.length, Math.floor((now - JX.capAt) / 42));   // 자막은 타자 치듯
+  if(n !== JX.capN && JX.capN < JX.cap.length){ JX.capN = n; jx$("jxA").textContent = JX.cap.slice(0, n); }
+}
+function jxOpen(){
+  if(JX.open) return; JX.open = true; JX.bye = false; JX.last = 0; jx$("jx").hidden = false; document.documentElement.style.overflow = "hidden";
+  jx$("jxK").innerHTML = ["오늘 브리핑", "PD들 뭐 하고 있어?", "업무층 보여줘", "전체 보여줘", "이번 주 마감 뭐 있어?", "내일 뭐 있어?"].map(t => `<button type="button">${t}</button>`).join("");
+  jxHeard(""); jxActs([]); jxHud(); jxState("idle"); clearInterval(JX.hudT); JX.hudT = setInterval(jxHud, 20000); jxHolo();
+  jxBeep("on"); requestAnimationFrame(jxDraw); jxSay(jxGreet());
+}
+function jxClose(){
+  if(!JX.open) return; JX.open = false; JX.bye = false; jxHush(); try { JX.ctl?.abort(); } catch(e){} try { if(JX_DICT?.active()) JX_DICT.stop().catch(() => {}); } catch(e){}
+  clearInterval(JX.hudT); clearTimeout(JX.sil); JX.busy = false; jx$("jx").hidden = true; document.documentElement.style.overflow = ""; JX_H?.pause();
+}
+(async () => { try { JX_TTS = (await window.claude?.use?.("tts")) || null; if(JX_TTS){ const ls = await JX_TTS.languages?.().catch(() => undefined); JX_TTS_KO = !Array.isArray(ls) || ls.some(l => /^ko/i.test(l)); } } catch(e){ JX_TTS = null; } })();
+(async () => { try { JX_DICT = (await window.claude?.use?.("dictation")) || null; if(JX_DICT) jxWireDict(); } catch(e){ JX_DICT = null; } jxMicPaint(); })();
+jx$("jvBtn").addEventListener("click", jxOpen);
+jx$("jxX").addEventListener("click", jxClose);
+jx$("jxM").addEventListener("click", jxMic);
+jx$("jxF").addEventListener("submit", e => { e.preventDefault(); const inp = jx$("jxIn"), v = inp.value.trim(); if(!v) return; inp.value = ""; JX.bye = false; jxAsk(v); });
+jx$("jxK").addEventListener("click", e => { const b = e.target.closest("button"); if(b){ JX.bye = false; jxAsk(b.textContent); } });
+jx$("jxAct").addEventListener("click", async e => { if(e.target.closest('[data-jx="undo"]') && await jxUndo()) jxSay("되돌렸어요."); });
+addEventListener("keydown", e => { if(!JX.open) return;
+  if(e.key === "Escape"){ e.preventDefault(); jxClose(); }
+  else if(e.code === "Space" && !/^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(document.activeElement?.tagName || "")){ e.preventDefault(); jxMic(); } });
+addEventListener("pagehide", () => { try { jvSynth()?.cancel(); } catch(e){} });
+try { jvSynth()?.getVoices(); } catch(e){}   // 목소리 목록을 미리 불러 둠 (크롬은 처음엔 비어 있음)
 setInterval(() => { const t = kday(0); if(renderToday.last && renderToday.last !== t && selDay === renderToday.last) selDay = t; renderToday.last = t; renderToday(); }, 60000);
 
 function renderFeed(){
@@ -6928,7 +7476,7 @@ var F3 = {mod:null, on:false, want:true, busy:false, timer:0, dark:null, zone:nu
 var F3_FLOORS = {main:null, wf:"./floor3d_wf.js", lobby:"./floor3d_lobby.js", s4:"./floor3d_studio.js", roof:"./floor3d_roof.js",
   home1:"./floor3d_home.js", home2:"./floor3d_home.js?f=2", home3:"./floor3d_home.js?f=3", home4:"./floor3d_home.js?f=4",
   park:"./floor3d_park.js", town:"./floor3d_town.js", fun:"./floor3d_fun.js", school:"./floor3d_school.js",
-  market:"./floor3d_market.js", river:"./floor3d_river.js", court:"./floor3d_court.js", gym:"./floor3d_gym.js"};   /* 2026-11-24 감독님 "큰 마을이면 좋겠네" */   /* 동네 공원 · 학교 앞 골목 (2026-11-24): 3D만, 유나 모드로 감 */   /* 옆 건물 유나네 집: 3D만 (2.5D 지도 없음), 유나 모드로만 감 */
+  market:"./floor3d_market.js", river:"./floor3d_river.js", court:"./floor3d_court.js", gym:"./floor3d_gym.js", joseon:"./floor3d_joseon.js"};   /* 2026-11-24 감독님 "큰 마을이면 좋겠네" */   /* 동네 공원 · 학교 앞 골목 (2026-11-24): 3D만, 유나 모드로 감 */   /* 옆 건물 유나네 집: 3D만 (2.5D 지도 없음), 유나 모드로만 감 */
 try { F3.want = localStorage.getItem("crayon-floor-view") !== "2d"; } catch(_){}
 function f3Data(){ const status = {}, tasks = {};
   ROSTER.forEach(r => { status[r.id] = statusOf(r.id); tasks[r.id] = (state.pds[r.id]?.task || "").trim() || IDLE_LINES[r.id] || ""; });

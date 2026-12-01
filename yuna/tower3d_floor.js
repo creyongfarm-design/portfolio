@@ -1099,6 +1099,8 @@ function makePerson(look, b = {}, extra = {}){
     for(let k = k0; k < PARTS.length; k++){ if(!PARTS[k].rib) PARTS[k].hair = 1; if(extra.hairAll) PARTS[k].hs = st; } };
   if(extra.hairAll) HAIR_STYLES.forEach(hairStyle); else hairStyle(look.style);
   if(look.hat === "bucket"){ mesh(cyl(0.205, 0.235, 0.17, 20), look.hatC || "#CDBB9A", 0, 0.36, -0.01, head); mesh(cyl(0.34, 0.36, 0.025, 22), look.hatC || "#CDBB9A", 0, 0.275, -0.01, head).rotation.x = -0.08; }
+  if(look.hat === "gat"){ const hc = look.hatC || "#1E1B18"; mesh(cyl(0.37, 0.37, 0.014, 24), hc, 0, 0.3, -0.01, head); mesh(cyl(0.14, 0.165, 0.2, 16), hc, 0, 0.4, -0.01, head); }   // 갓 (조선 마을)
+  if(look.hat === "ikseon"){ const hc = "#1E1B18"; mesh(cyl(0.2, 0.225, 0.13, 18), hc, 0, 0.34, -0.01, head); mesh(sph(0.15, 12, 8), hc, 0, 0.42, -0.09, head); [-1, 1].forEach(s => mesh(rbox(0.05, 0.16, 0.02, 0.008), hc, s * 0.07, 0.55, -0.16, head)); }   // 익선관
   if(look.hat === "crown"){ mesh(cyl(0.1, 0.09, 0.07, 12), "#F2C94C", 0, 0.425, -0.03, head);
     for(let k = 0; k < 5; k++){ const a = k / 5 * Math.PI * 2; mesh(sph(0.024, 8, 6), k % 2 ? "#FF8FB8" : "#FFFFFF", Math.sin(a) * 0.095, 0.475, -0.03 + Math.cos(a) * 0.095, head); } }
   if(extra.headphones === "max"){ const cup = extra.hpC || "#D5D9DE";
@@ -1778,8 +1780,25 @@ const PLAY_LOOKS = {
   v8:{look:{skin:"#F4D3BE", hair:"#2A1E18", style:"long", shirt:"#72C4AE", pants:"#F7F1EC"}, b:{h:0.98, w:0.9}},   // 대학생 언니
   v9:{look:{skin:"#DDB38E", hair:"#3A3330", style:"short", shirt:"#E8A04A", pants:"#2F4A6E"}, b:{h:1.08, w:1.12}},   // 아기 아빠
   v10:{look:{skin:"#F0CDB2", hair:"#1E1B18", style:"bob", ribbon:"#FF8FB8", shirt:"#B9A3C4", pants:"#4A4E58"}, b:{h:0.78, w:0.9}}};   // 초등학생 형아 친구
+/* 조선 타임슬립 마을 사람들 (2026-12-01 감독님 "거기는 조선인거야") — floor3d_joseon.js */
+Object.assign(PLAY_LOOKS, {
+  jumo:{look:{skin:"#EFCDB0", hair:"#2A1E18", style:"bun", shirt:"#F7F1EC", sleeve:"#F7F1EC", skirt:"#3D5A8C", skirtL:0.66, legs:"#F7F1EC", shoe:"#F7F1EC"}, b:{h:0.95, w:1.02}},   // 주모
+  hunjang:{look:{skin:"#E6C3A2", hair:"#D8D3CC", style:"short", hat:"gat", shirt:"#F4F1EA", sleeve:"#F4F1EA", skirt:"#F4F1EA", skirtL:0.7, legs:"#F4F1EA", shoe:"#2A2A28"}, b:{h:1.02, w:1.05}},   // 훈장님
+  pojol:{look:{skin:"#D9AE88", hair:"#1E1B18", style:"short", hat:"bucket", hatC:"#2A2A28", shirt:"#2F4A6E", sleeve:"#B5483A", pants:"#2A2A28", shoe:"#2A2A28"}, b:{h:1.08, w:1.2}},   // 포졸
+  yeot:{look:{skin:"#DDB38E", hair:"#2A221E", style:"short", shirt:"#F4F1EA", sleeve:"#F4F1EA", pants:"#E9E2D2", shoe:"#C9A26B"}, b:{h:1.0, w:1.08}},   // 엿장수
+  gat:{look:{skin:"#E8C3A2", hair:"#1E1B18", style:"short", hat:"gat", shirt:"#A8DCC8", sleeve:"#A8DCC8", skirt:"#A8DCC8", skirtL:0.7, legs:"#F4F1EA", shoe:"#2A2A28"}, b:{h:1.04, w:1.0}},   // 갓 장수
+  wang:{look:{skin:"#EBC9AE", hair:"#1E1B18", style:"short", hat:"ikseon", shirt:"#B5332A", sleeve:"#B5332A", skirt:"#B5332A", skirtL:0.72, legs:"#2A2A28", shoe:"#2A2A28"}, b:{h:1.06, w:1.2}},   // 임금님
+  dol:{look:{skin:"#EFC9A8", hair:"#1E1B18", style:"braid", shirt:"#A9CBEA", sleeve:"#A9CBEA", pants:"#F4F1EA", shoe:"#2A2A28"}, b:{h:0.78, w:0.9}},   // 도령
+  soon:{look:{skin:"#F4D3BE", hair:"#2A1E18", style:"braid", ribbon:"#E05A7A", shirt:"#F6E39A", sleeve:"#F6E39A", skirt:"#E05A7A", skirtL:0.6, legs:"#FFFFFF", shoe:"#F4A7B9"}, b:{h:0.76, w:0.88}},   // 순이
+  jv1:{look:{skin:"#E8C3A2", hair:"#1E1B18", style:"short", hat:"gat", shirt:"#CFE3F5", sleeve:"#CFE3F5", skirt:"#CFE3F5", skirtL:0.7, legs:"#F4F1EA", shoe:"#2A2A28"}, b:{h:1.05, w:1.0}},   // 선비
+  jv2:{look:{skin:"#F0CDB2", hair:"#3A2A20", style:"bun", shirt:"#F7F1EC", sleeve:"#F7F1EC", skirt:"#6E8A5A", skirtL:0.64, legs:"#F7F1EC", shoe:"#F7F1EC"}, b:{h:0.94, w:0.98}},   // 아낙
+  jv3:{look:{skin:"#CFA07C", hair:"#2A221E", style:"short", shirt:"#D9C9A8", sleeve:"#D9C9A8", pants:"#B9A98A", shoe:"#C9A26B"}, b:{h:1.06, w:1.18}},   // 나무꾼
+  jv4:{look:{skin:"#EFC9A8", hair:"#1E1B18", style:"braid", shirt:"#C8B4D0", sleeve:"#C8B4D0", pants:"#F4F1EA", shoe:"#2A2A28"}, b:{h:0.7, w:0.9}},   // 꼬마 도령
+  jv5:{look:{skin:"#E4BC98", hair:"#E4E0DA", style:"short", hat:"gat", shirt:"#F4F1EA", sleeve:"#F4F1EA", skirt:"#F4F1EA", skirtL:0.7, legs:"#F4F1EA", shoe:"#2A2A28"}, b:{h:0.98, w:1.08}},   // 양반 할아버지
+  jv6:{look:{skin:"#F6D9C6", hair:"#2A1E18", style:"braid", ribbon:"#B5483A", shirt:"#A8DCC8", sleeve:"#A8DCC8", skirt:"#F4A7B9", skirtL:0.64, legs:"#FFFFFF", shoe:"#F4A7B9"}, b:{h:0.93, w:0.88}},   // 아씨
+  jv7:{look:{skin:"#D6A884", hair:"#2A221E", style:"short", hat:"bucket", hatC:"#DDB95E", shirt:"#F4F1EA", sleeve:"#F4F1EA", pants:"#8A7A5E", shoe:"#C9A26B"}, b:{h:1.04, w:1.15}}});   // 보부상
 const ACT_KEYS = Object.keys(PLAY_LOOKS).filter(k => k !== "yu");
-const ACT_NAME = {dad:"아빠", mom:"엄마", fr:"지유", ice:"아이스크림 아저씨", kid:"연재", aunt:"분식집 이모", gran:"문방구 할머니", teach:"선생님", chef:"조리사님", coach:"체육 선생님", classmate:"서아", chaplain:"목사님", staff:"직원 언니", cotton:"솜사탕 언니", clown:"풍선 광대", pastor:"목사님", fisher:"낚시 할아버지", boatman:"오리배 아저씨", picnic:"소풍 아주머니", halmi:"채소 할머니", tteok:"떡집 사장님", fishm:"생선가게 아저씨", hotteok:"호떡 이모", v1:"산책 할머니", v2:"중학생 오빠", v3:"회사원 언니", v4:"택배 아저씨", v5:"강아지 산책 아주머니", v6:"꼬마 동생", v7:"운동하는 할아버지", v8:"대학생 언니", v9:"아기 아빠", v10:"옆 반 친구"};
+const ACT_NAME = {dad:"아빠", mom:"엄마", fr:"지유", ice:"아이스크림 아저씨", kid:"연재", aunt:"분식집 이모", gran:"문방구 할머니", teach:"선생님", chef:"조리사님", coach:"체육 선생님", classmate:"서아", chaplain:"목사님", staff:"직원 언니", cotton:"솜사탕 언니", clown:"풍선 광대", pastor:"목사님", fisher:"낚시 할아버지", boatman:"오리배 아저씨", picnic:"소풍 아주머니", halmi:"채소 할머니", tteok:"떡집 사장님", fishm:"생선가게 아저씨", hotteok:"호떡 이모", v1:"산책 할머니", v2:"중학생 오빠", v3:"회사원 언니", v4:"택배 아저씨", v5:"강아지 산책 아주머니", v6:"꼬마 동생", v7:"운동하는 할아버지", v8:"대학생 언니", v9:"아기 아빠", v10:"옆 반 친구", jumo:"주모", hunjang:"훈장님", pojol:"포졸", yeot:"엿장수", gat:"갓 장수", wang:"임금님", dol:"도령", soon:"순이", jv1:"선비", jv2:"아낙", jv3:"나무꾼", jv4:"꼬마 도령", jv5:"양반 할아버지", jv6:"아씨", jv7:"보부상"};
 /* 유나 옷 (2026-11-23 감독님 "탈의실에서 옷 예쁘게 갈아입혀 지면 재밌겠네 수영장에도 탈의실에서 수영복") */
 const YU_SKIN = "#F6D7C2", YU_B = {h:0.74, w:0.9}, yuL = o => ({look:{skin:YU_SKIN, hair:"#3A261C", style:"pig", ribbon:"#FF5FA8", ...o}, b:YU_B, extra:o.extra});
 const YU_FITS = {
