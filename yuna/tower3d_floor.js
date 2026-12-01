@@ -1785,6 +1785,19 @@ Object.assign(PLAY_LOOKS, {
   msample:{look:{skin:"#EDC6A6", hair:"#3A2A20", style:"bob", hat:"bucket", hatC:"#FFFFFF", shirt:"#E05A4A", pants:"#3A3D42"}, b:{h:0.95, w:1.04}},   // 시식 이모
   mcash:{look:{skin:"#F4D3BE", hair:"#2A1E18", style:"pony", shirt:"#3A8A78", pants:"#2A2A28"}, b:{h:0.98, w:0.9}},   // 계산원 언니
   mfood:{look:{skin:"#E2B994", hair:"#1E1B18", style:"short", hat:"bucket", hatC:"#E05A4A", shirt:"#FFFFFF", pants:"#2A2A28"}, b:{h:1.04, w:1.1}}});   // 푸드코트 오빠
+/* 일본 도쿄 · 미국 뉴욕 사람들 (2026-12-01) — floor3d_japan.js · floor3d_usa.js */
+Object.assign(PLAY_LOOKS, {
+  msample2:{look:{skin:"#DDB38E", hair:"#2A221E", style:"short", hat:"bucket", hatC:"#FFFFFF", shirt:"#2A2A28", pants:"#3A3D42"}, b:{h:1.04, w:1.16}},   // 불고기 시식 아저씨
+  jchef:{look:{skin:"#E2B994", hair:"#1E1B18", style:"short", hat:"bucket", hatC:"#FFFFFF", shirt:"#2F4A6E", sleeve:"#2F4A6E", pants:"#2A2A28"}, b:{h:1.04, w:1.15}},   // 라멘 요리사
+  jsushi:{look:{skin:"#EBC9AE", hair:"#5A5550", style:"short", hat:"bucket", hatC:"#FFFFFF", shirt:"#FFFFFF", sleeve:"#FFFFFF", pants:"#3A3D42"}, b:{h:1.0, w:1.08}},   // 초밥 요리사
+  jtako:{look:{skin:"#F0CDB2", hair:"#3A2A20", style:"bun", shirt:"#D9463A", sleeve:"#F7F1EC", pants:"#3A3D42"}, b:{h:0.93, w:1.04}},   // 타코야키 아주머니
+  jhana:{look:{skin:"#F6D9C6", hair:"#1E1B18", style:"bun", ribbon:"#F4A7C0", shirt:"#A9CBEA", sleeve:"#A9CBEA", skirt:"#A9CBEA", skirtL:0.62, legs:"#FFFFFF", shoe:"#D9463A"}, b:{h:0.76, w:0.88}},   // 유카타 입은 하나
+  jclerk:{look:{skin:"#F2D2BA", hair:"#2A1E18", style:"pony", shirt:"#3F9E7A", pants:"#2A2A28"}, b:{h:0.97, w:0.9}},   // 편의점 점원
+  uwait:{look:{skin:"#F4D6C2", hair:"#C98A4A", style:"pony", shirt:"#F9C3D6", sleeve:"#F9C3D6", skirt:"#F9C3D6", skirtL:0.42, legs:"#F4D6C2", shoe:"#FFFFFF"}, b:{h:0.98, w:0.92}},   // 다이너 웨이트리스
+  uhot:{look:{skin:"#B98A66", hair:"#1E1B18", style:"short", hat:"bucket", hatC:"#2F4A9E", shirt:"#FFFFFF", pants:"#2F4A6E"}, b:{h:1.05, w:1.2}},   // 프레첼 아저씨
+  ucoach:{look:{skin:"#8A5A3C", hair:"#1E1B18", style:"short", shirt:"#E8823A", sleeve:"#8A5A3C", pants:"#2A2A28", shoe:"#FFFFFF"}, b:{h:1.16, w:1.12}},   // 농구 코치
+  usax:{look:{skin:"#6E4A30", hair:"#1E1B18", style:"short", hat:"bucket", hatC:"#2A2A28", shirt:"#3A3D42", sleeve:"#3A3D42", pants:"#2A2A28"}, b:{h:1.06, w:1.1}},   // 색소폰 연주자
+  ucop:{look:{skin:"#E8C3A2", hair:"#8A5A3C", style:"short", hat:"bucket", hatC:"#1C2C5E", shirt:"#2F4A9E", sleeve:"#2F4A9E", pants:"#1C2C5E"}, b:{h:1.08, w:1.18}}});   // 뉴욕 경찰
 /* 조선 타임슬립 마을 사람들 (2026-12-01 감독님 "거기는 조선인거야") — floor3d_joseon.js */
 Object.assign(PLAY_LOOKS, {
   jumo:{look:{skin:"#EFCDB0", hair:"#2A1E18", style:"bun", shirt:"#F7F1EC", sleeve:"#F7F1EC", skirt:"#3D5A8C", skirtL:0.66, legs:"#F7F1EC", shoe:"#F7F1EC"}, b:{h:0.95, w:1.02}},   // 주모
@@ -1803,7 +1816,7 @@ Object.assign(PLAY_LOOKS, {
   jv6:{look:{skin:"#F6D9C6", hair:"#2A1E18", style:"braid", ribbon:"#B5483A", shirt:"#A8DCC8", sleeve:"#A8DCC8", skirt:"#F4A7B9", skirtL:0.64, legs:"#FFFFFF", shoe:"#F4A7B9"}, b:{h:0.93, w:0.88}},   // 아씨
   jv7:{look:{skin:"#D6A884", hair:"#2A221E", style:"short", hat:"bucket", hatC:"#DDB95E", shirt:"#F4F1EA", sleeve:"#F4F1EA", pants:"#8A7A5E", shoe:"#C9A26B"}, b:{h:1.04, w:1.15}}});   // 보부상
 const ACT_KEYS = Object.keys(PLAY_LOOKS).filter(k => k !== "yu");
-const ACT_NAME = {dad:"아빠", mom:"엄마", fr:"지유", ice:"아이스크림 아저씨", kid:"연재", aunt:"분식집 이모", gran:"문방구 할머니", teach:"선생님", chef:"조리사님", coach:"체육 선생님", classmate:"서아", chaplain:"목사님", staff:"직원 언니", cotton:"솜사탕 언니", clown:"풍선 광대", pastor:"목사님", fisher:"낚시 할아버지", boatman:"오리배 아저씨", picnic:"소풍 아주머니", halmi:"채소 할머니", tteok:"떡집 사장님", fishm:"생선가게 아저씨", hotteok:"호떡 이모", v1:"산책 할머니", v2:"중학생 오빠", v3:"회사원 언니", v4:"택배 아저씨", v5:"강아지 산책 아주머니", v6:"꼬마 동생", v7:"운동하는 할아버지", v8:"대학생 언니", v9:"아기 아빠", v10:"옆 반 친구", jumo:"주모", hunjang:"훈장님", pojol:"포졸", yeot:"엿장수", gat:"갓 장수", wang:"임금님", dol:"도령", soon:"순이", jv1:"선비", jv2:"아낙", jv3:"나무꾼", jv4:"꼬마 도령", jv5:"양반 할아버지", jv6:"아씨", jv7:"보부상", msample:"시식 이모", mcash:"계산원 언니", mfood:"푸드코트 오빠"};
+const ACT_NAME = {dad:"아빠", mom:"엄마", fr:"지유", ice:"아이스크림 아저씨", kid:"연재", aunt:"분식집 이모", gran:"문방구 할머니", teach:"선생님", chef:"조리사님", coach:"체육 선생님", classmate:"서아", chaplain:"목사님", staff:"직원 언니", cotton:"솜사탕 언니", clown:"풍선 광대", pastor:"목사님", fisher:"낚시 할아버지", boatman:"오리배 아저씨", picnic:"소풍 아주머니", halmi:"채소 할머니", tteok:"떡집 사장님", fishm:"생선가게 아저씨", hotteok:"호떡 이모", v1:"산책 할머니", v2:"중학생 오빠", v3:"회사원 언니", v4:"택배 아저씨", v5:"강아지 산책 아주머니", v6:"꼬마 동생", v7:"운동하는 할아버지", v8:"대학생 언니", v9:"아기 아빠", v10:"옆 반 친구", jumo:"주모", hunjang:"훈장님", pojol:"포졸", yeot:"엿장수", gat:"갓 장수", wang:"임금님", dol:"도령", soon:"순이", jv1:"선비", jv2:"아낙", jv3:"나무꾼", jv4:"꼬마 도령", jv5:"양반 할아버지", jv6:"아씨", jv7:"보부상", msample:"시식 이모", mcash:"계산원 언니", mfood:"푸드코트 오빠", msample2:"시식 아저씨", jchef:"라멘 아저씨", jsushi:"초밥 아저씨", jtako:"타코야키 아주머니", jhana:"하나", jclerk:"편의점 언니", uwait:"다이너 언니", uhot:"프레첼 아저씨", ucoach:"농구 코치", usax:"색소폰 아저씨", ucop:"경찰 아저씨"};
 /* 유나 옷 (2026-11-23 감독님 "탈의실에서 옷 예쁘게 갈아입혀 지면 재밌겠네 수영장에도 탈의실에서 수영복") */
 const YU_SKIN = "#F6D7C2", YU_B = {h:0.74, w:0.9}, yuL = o => ({look:{skin:YU_SKIN, hair:"#3A261C", style:"pig", ribbon:"#FF5FA8", ...o}, b:YU_B, extra:o.extra});
 const YU_FITS = {

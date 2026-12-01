@@ -14,6 +14,7 @@ const PAL = [["#F2C94C", "#E8607F", "#F28A4A", "#FF8FB8", "#FFFFFF", "#9B6ADE"],
 const CHECK = [4.5, 8.0, 11.5];
 const PATH = [[19.2, 21.0], [19.2, 16.7], [7.6, 16.7], [7.6, 4.5], [22.8, 4.5], [22.8, 16.7], [19.2, 16.7], [19.2, 21.0]];
 const SAMPLE = [16.65, 15.05];
+const STANDS = [[SAMPLE[0], SAMPLE[1], "왕만두", "pan"], [9.6, 2.5, "불고기", "grill"], [27.5, 2.25, "요구르트", "cup"], [5.2, 14.05, "수박", "melon"], [24.9, 15.4, "소시지", "saus"]];   // 2026-12-01 감독님 "마트의 꽃은 시식이지"
 const CEIL = [5, 12, 19, 26, 32].flatMap(i => [4, 11, 18].map(j => [i, j]));
 
 let K = null, W = null, T = null;
@@ -63,10 +64,15 @@ function buildAisles(){
   const {B, C, ball, disc, post, text} = T;
   GON.forEach(([i, j0, j1], k) => gondola(i, j0, j1, PAL[k], 11 + k * 173));
   B(GON[2][0] + 0.1, GON[2][2] + 0.6, 0.7, 0.06, 9, D("#FFE08A", "#8A7430"), 36, {r:0.02}); post(GON[2][0] + 0.45, GON[2][2] + 0.63, 0.015, 36, STEEL, 0, "s", 4); text("1+1", GON[2][0] + 0.45, GON[2][2] + 0.67, 40.5, "i", 5, D("#E05A4A", "#B5483A"));
-  // 시식 코너
-  B(SAMPLE[0] - 0.6, SAMPLE[1] - 0.25, 1.2, 0.5, 17, WHITE, 0, {r:0.03}); B(SAMPLE[0] - 0.62, SAMPLE[1] + 0.22, 1.24, 0.04, 10, RED, 4, {r:0.01}); text("시식 · 왕만두", SAMPLE[0], SAMPLE[1] + 0.27, 9, "i", 3.2, D("#FFFFFF", "#F2E6E0"));
-  disc(SAMPLE[0] - 0.2, SAMPLE[1], 0.24, 17, 2.4, DARK, "s", 16); [[-0.3, -0.06], [-0.14, 0.07], [-0.2, -0.1], [-0.08, -0.04]].forEach(([a, b]) => { const o = ball(SAMPLE[0] + a, SAMPLE[1] + b, 20.4, 0.06, D("#F6EBD2", "#8A8270"), "m", 8); o.scale.y = 0.7; });
-  disc(SAMPLE[0] + 0.3, SAMPLE[1] - 0.05, 0.06, 17, 5, D("#F4F1EA", "#7A766E"), "s", 10); for(let k = 0; k < 5; k++) post(SAMPLE[0] + 0.3 + (k - 2) * 0.012, SAMPLE[1] - 0.05, 0.004, 4, WOOD, 22, "m", 4);
+  // 시식 코너 다섯
+  STANDS.forEach(([i, j, nm, kind]) => { B(i - 0.6, j - 0.25, 1.2, 0.5, 17, WHITE, 0, {r:0.03}); B(i - 0.62, j + 0.22, 1.24, 0.04, 10, RED, 4, {r:0.01}); text("시식 · " + nm, i, j + 0.27, 9, "i", 3.0, D("#FFFFFF", "#F2E6E0"));
+    post(i + 0.52, j - 0.18, 0.012, 24, STEEL, 17, "s", 4); B(i + 0.3, j - 0.2, 0.46, 0.03, 9, D("#F2C94C", "#8A7430"), 40, {r:0.01}); text("시식", i + 0.53, j - 0.16, 44.5, "i", 3.0, D("#D9463A", "#B5483A"));
+    disc(i + 0.36, j + 0.08, 0.05, 17, 5, D("#F4F1EA", "#7A766E"), "s", 10); for(let k = 0; k < 5; k++) post(i + 0.36 + (k - 2) * 0.012, j + 0.08, 0.004, 4, WOOD, 22, "m", 4);
+    if(kind === "pan"){ disc(i - 0.2, j, 0.24, 17, 2.4, DARK, "s", 16); [[-0.3, -0.06], [-0.14, 0.07], [-0.2, -0.1], [-0.08, -0.04]].forEach(([a, b]) => { const o = ball(i + a, j + b, 20.4, 0.06, D("#F6EBD2", "#8A8270"), "m", 8); o.scale.y = 0.7; }); }
+    else if(kind === "grill"){ B(i - 0.5, j - 0.18, 0.6, 0.36, 2.4, DARK, 17, {r:0.03}); for(let k = 0; k < 6; k++){ const o = ball(i - 0.42 + (k % 3) * 0.2, j - 0.08 + (k / 3 | 0) * 0.16, 20, 0.07, D("#8A4A2A", "#44241A"), "m", 6); o.scale.y = 0.4; } }
+    else if(kind === "cup"){ for(let k = 0; k < 6; k++){ post(i - 0.45 + (k % 3) * 0.22, j - 0.08 + (k / 3 | 0) * 0.17, 0.05, 4.5, WHITE, 17, "m", 8); disc(i - 0.45 + (k % 3) * 0.22, j - 0.08 + (k / 3 | 0) * 0.17, 0.045, 21.5, 0.4, C(k % 2 ? "#F9C3D6" : "#F6E39A"), "m", 8); } }
+    else if(kind === "melon"){ disc(i - 0.22, j, 0.26, 17, 1, D("#F4F1EA", "#7A766E"), "s", 14); for(let k = 0; k < 7; k++) B(i - 0.38 + (k % 4) * 0.1, j - 0.1 + (k / 4 | 0) * 0.12, 0.08, 0.08, 2.6, D("#E8504A", "#7A2A26"), 18, {r:0.01}); const o = ball(i - 0.52, j - 0.1, 17, 0.2, D("#2F7A46", "#1A4226"), "m", 10); o.scale.y = 0.5; }
+    else { disc(i - 0.22, j, 0.26, 17, 1, D("#F4F1EA", "#7A766E"), "s", 14); for(let k = 0; k < 6; k++){ const o = K.sm(K.cyl(0.035, 0.035, 0.12, 8), D("#C9603A", "#6A3220"), T.X(i - 0.36 + (k % 3) * 0.14), T.hz(19.4), T.Z(j - 0.06 + (k / 3 | 0) * 0.13), null, "m"); o.rotation.z = PI / 2; } } });
   // 과일 · 채소 (왼쪽 벽 계단 진열 + 섬 진열대)
   [[0.3, 22], [0.85, 14], [1.4, 6]].forEach(([i, z]) => B(i, 4.2, 0.6, 10.6, z, D("#8B5A3C", "#4A3222"), 0, {r:0.02}));
   const FR = [["#E05A4A", 0.11], ["#F28A4A", 0.11], ["#F2C94C", 0.1], ["#8CC478", 0.12], ["#9B6ADE", 0.08], ["#E8607F", 0.1]];
@@ -148,7 +154,8 @@ export const MART = {
   seats:[[28.6, 19.6], [31.9, 20.6], [29.7, 22.5]].flatMap(([i, j]) => [{a:[i - 0.75, j], h:PI / 2, H:H(13.4), k:"mt_food"}, {a:[i + 0.75, j], h:-PI / 2, H:H(13.4), k:"mt_food"}, {a:[i, j + 0.75], h:PI, H:H(13.4), k:"mt_food"}]),
   sitLines:{mt_food:["마트 핫도그가 제일 맛있어 🌭", "피자 한 조각 더 먹고 싶다 🍕", "장 보고 먹는 간식이 최고지 😋", "소프트콘 빨리 안 먹으면 녹아! 🍦"]},
   use:[
-    {at:[SAMPLE[0], SAMPLE[1] + 1.0], k:"sample", h:PI, r:0.7},
+    {at:[SAMPLE[0], SAMPLE[1] + 1.0], k:"sample", h:PI, r:0.7}, {at:[9.6, 3.5], k:"s2", h:PI, r:0.7}, {at:[27.5, 3.25], k:"s3", h:PI, r:0.7}, {at:[5.2, 15.05], k:"s4", h:PI, r:0.7}, {at:[24.9, 16.4], k:"s5", h:PI, r:0.7},
+    {at:[21.55, 2.75], k:"crab", h:PI, r:0.85},
     {at:[29.8, 7.2], k:"toy", h:2.2, r:0.9},
     {at:[30.3, 18.2], k:"hotdog", h:PI, r:0.75},
     {at:[28.5, 14.2], k:"ice", h:PI, r:0.75},
@@ -156,7 +163,7 @@ export const MART = {
     {at:[9.4, 19.2], k:"scan", h:-PI / 2, r:0.7},
     {at:[19.2, 21.0], k:"cart", h:PI, r:0.7},
     {at:[13.65, 21.8], k:"list", h:0, r:0.8}],
-  npc:{msample:[SAMPLE[0], SAMPLE[1] - 0.75, 0], mcash:[7.4, 19.2, PI / 2], mfood:[30.3, 16.1, 0]},
+  npc:{msample:[SAMPLE[0], SAMPLE[1] - 0.75, 0], msample2:[9.6, 1.95, 0], mcash:[7.4, 19.2, PI / 2], mfood:[30.3, 16.1, 0]},
   /* 카트 썰매: u 0~1 → 유나 자리 [i, j, 보는 쪽], 카트도 같이 움직임 */
   cart:{ at(u){ const p = pathAt(u); if(W && W.cart){ W.cart.position.set(T.X(p[0]), 0, T.Z(p[1])); W.cart.rotation.y = p[2] + PI; } return p; }, park(){ parkCart(); } },
 };

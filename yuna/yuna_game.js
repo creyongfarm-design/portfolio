@@ -12,7 +12,7 @@ const ELEV = [13.45, 17.1], EXIT = [14.5, 17.1, Math.PI / 2];
 const POOL = {rect:[20.6, 17.7, 29, 20], walk:[20.3, 17.4, 29, 20], surf:0.39};
 const GOAL = {i0:1.2, i1:12.8, gj:4.8, gw:0.9}, BALL0 = [7.0, 4.8];
 const FARM_PDS = ["plan", "edit", "short", "deal"];
-const COL = new Set(["stars", "bubble"]);   // 줍는 게임 (별똥별 · 비눗방울)
+const COL = new Set(["stars", "bubble", "crab"]);   // 줍는 게임 (별똥별 · 비눗방울)
 
 /* 이야기 모드 (2026-11-23 감독님 "미션 다 달성했을때 뭐가 나타나고 다음으로 이어지고 스토리가 있어야", "고기도 같이 먹을수있고~ 다양한 액티비티 예상치 못한것들~")
    엄마 아빠 몰래 깜짝 파티: 장마다 제목 카드. ch = 장 시작(여기서부터 이어 하기), sneak = 엄마 근처 가면 들킴(🤫 비밀 하트 -1) */
@@ -253,7 +253,9 @@ const BADGES = [
   ["bumper", "🚗", "범퍼카 대결 1등", r => (r.bumper?.win || 0) >= 1], ["dodge", "🤾", "피구왕 (셋 다 아웃)", r => (r.dodge?.win || 0) >= 1], ["shop", "🍢", "분식집 알바왕 (손님 10명)", r => (r.shop?.bestN || 0) >= 10],
   ["film", "🎬", "영화인 (감독·촬영감독·배우 ⭐)", r => ["dir", "dp", "act"].every(k => r.film?.[k]?.star)], ["film6", "🎞️", "작품 여섯 편 다 찍기", r => Object.keys(r.film?.eps || {}).length >= 6],
   ["joseon", "⏳", "조선 타임슬립", r => !!r.vis?.joseon], ["tuho", "🏺", "투호 명사수 (다섯 개 중 네 개)", r => (r.tuho || 0) >= 4], ["seodang", "📜", "서당 장원 (세 문제 다 맞히기)", r => (r.sdBest || 0) >= 3],
-  ["mart", "🛒", "장보기 박사 (쪽지 세 가지 다 담기)", r => (r.mtBest || 0) >= 3], ["martfun", "🌭", "마트 한 바퀴 (시식·핫도그·카트)", r => ["mt_sample", "mt_hotdog", "mt_cart"].every(k => r.uses?.[k])]];
+  ["mart", "🛒", "장보기 박사 (쪽지 세 가지 다 담기)", r => (r.mtBest || 0) >= 3], ["martfun", "🌭", "마트 한 바퀴 (시식·핫도그·카트)", r => ["mt_sample", "mt_hotdog", "mt_cart"].every(k => r.uses?.[k])],
+  ["sample5", "🥟", "시식 왕 (시식 코너 다섯 군데)", r => ["mt_sample", "mt_s2", "mt_s3", "mt_s4", "mt_s5"].every(k => r.uses?.[k])], ["crab", "🦀", "탈출한 꽃게 다 잡기", r => !!r.crab],
+  ["japan", "🗼", "일본 도쿄 여행", r => !!r.vis?.japan], ["usa", "🗽", "미국 뉴욕 여행", r => !!r.vis?.usa], ["kingyo", "🐟", "금붕어 건지기 달인 (네 마리)", r => (r.kingyo || 0) >= 4], ["hoop", "🏀", "농구 슛 달인 (네 골)", r => (r.hoop || 0) >= 4]];
 
 const YU_HI = ["안녕하세요! 뭐 해요? 👀", "저 왔어요~ 😆", "우와 이거 뭐예요?", "같이 놀래요? 🥺", "오늘 바빠요?", "저 심심해요~ 😗", "저 보물 찾는 중이에요! ✨", "제 점프 볼래요? 🦘"];
 const RE_ANY = ["유나 왔어? 😊", "오늘도 신났네~ 😆", "이따 같이 놀자!", "엄마는 4층에 계셔 🌈", "옥상 수영장 가 봤어? 🏊‍♀️", "간식 먹었어? 🍪", "뛰지 말고 천천히~ 😅",
@@ -267,6 +269,8 @@ const GREET = {
   wf:["유나 밥 먹었어? 🍚", "유나다~ 같이 놀까? 🎮", "안녕 유나야 😊", "간식 먹으러 왔어? 🍪"],
   s4:["쉿~ 지금 촬영 중이야 🤫", "유나 왔구나! 엄마 저기 계셔 🌈", "우와 유나 오늘 예쁘다 🎀", "카메라 앞에 서 볼래? 🎥"],
   roof:["유나야 햇볕 뜨겁다 🧢", "옥상 바람 시원하지? 🍃", "유나 수영할 거야? 🏊‍♀️", "공 차러 왔어? ⚽"],
+  japan:["곤니치와~ 👋 (안녕하세요)", "요코소! 😊 (어서 와요)", "카와이이~ 🥰 (귀엽다!)", "간코쿠카라? 🇰🇷 (한국에서 왔니?)"],
+  usa:["Hi there! 👋 (안녕!)", "Welcome to New York! 🗽 (뉴욕에 온 걸 환영해)", "Nice outfit! 😄 (옷 예쁘다)", "Where are you from? 🌏 (어디서 왔니?)"],
   mart:["유나 장 보러 왔어? 🛒", "시식 코너 가 봤니? 🥟", "오늘 과일이 싸더라~ 🍎", "카트 조심해~ 😄"],
   joseon:["어허, 처음 보는 아이로구나 👀", "옷은 고운데 말투가 낯설구나 😄", "어디서 온 아이인고? 🤔", "한양 구경 왔느냐~ 😊"]};
 const CARRY_RE = e => [`오 ${e} 들고 어디 가?`, `${e} 배달 중이구나! 화이팅 💪`, `우와 ${e} 맛있겠다~`];
@@ -374,6 +378,7 @@ const CSS = `
 .yg-fit > p{grid-column:1/-1;margin:2px 4px 0;font-size:12px;line-height:1.4;color:rgba(255,255,255,.72)}
 .yg-fade{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 94%,transparent);opacity:0;pointer-events:none;transition:opacity .3s;font-size:22px;font-weight:800}
 .yg-fade.on{opacity:1;pointer-events:auto}
+.yg-fade.fly{background:linear-gradient(#7FBDEB,#DFF1FB);color:#17385A;font-size:23px}
 .yg-fade.ts{background:radial-gradient(circle at 50% 50%,#4A3A24 0,#1A1510 75%);color:#F6E7C4;font-size:34px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .yg-help{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 330px);font-size:12.5px;font-weight:600;color:var(--ink-2);background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-align:center;transition:opacity .6s}
 @media (max-width:520px){.yg-help{display:none}.yg-hud{top:calc(max(10px,env(safe-area-inset-top)) + 80px)}
@@ -678,6 +683,10 @@ const AREA = {park:{name:"동네 공원·놀이터", e:"🌳", gate:[15, 21.3], 
   court:{name:"스포츠센터 테니스장", e:"🎾", gate:[0.35, 13], spawn:[1.3, 13, Math.PI / 2], via:"gym"}};   // 실내 테니스장: 스포츠센터 오른쪽 문
 /* 조선 타임슬립 (2026-12-01 감독님 "지도에서 조선시대 타임슬립 어때… 거기는 조선인거야"): 지도에서만 감. 홍살문(시간의 문)으로 나오면 타워 앞 */
 AREA.mart = {name:"크레용마트", e:"🛒", gate:[17, 23.9], spawn:[17, 21.6, Math.PI], back:[41.5, 28.3, -Math.PI / 2]};   // 2026-12-01 감독님 "우린 마트를 좋아해"
+/* 비행기로 가는 나라 (2026-12-01 감독님 "미국/일본도 여기서 가지 뭐"): 지도에서만 감. 공항버스·택시 승강장으로 나오면 타워 앞 */
+AREA.japan = {name:"일본 도쿄", e:"🗼", gate:[16, 21.9], spawn:[16, 17.4, Math.PI]};
+AREA.usa = {name:"미국 뉴욕", e:"🗽", gate:[16, 21.9], spawn:[16, 17.4, Math.PI]};
+const FLY = {japan:{e:"🗼", name:"일본 도쿄", city:"🇯🇵 도쿄", tip:"돌아갈 땐 공항버스 정류장으로", hi:"곤니치와~! 🙋‍♀️ 여기가 일본이구나"}, usa:{e:"🗽", name:"미국 뉴욕", city:"🇺🇸 뉴욕", tip:"돌아갈 땐 노란 택시 승강장으로", hi:"헬로~ 뉴욕!! 🗽 빌딩 진짜 높다"}};
 AREA.joseon = {name:"조선 시대 한양", e:"⏳", gate:[16, 23.8], spawn:[16, 17.8, Math.PI]};
 /* 동네끼리 걸어서 (2026-11-24): 서 → 동 강변 — 공원 — 타워 로비 — 골목 — 시장 · 골목 학교 현관 → 학교 · 골목 버스 정류장 → 놀이공원 */
 /* 지도 정리 (2026-12-01 감독님 "동네공원은 필요없을듯. 옆에 교회에 공원이 있자나. 전통시장도 별로… 학교앞 골목도 괜히 거쳐가서 복잡한 느낌"):
@@ -691,14 +700,17 @@ const LINKS = [
   {f:"mart", at:[17, 23.9], r:0.6, to:"lobby", spawn:BACK_E},
   {f:"school", at:[16, 23.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"fun", at:[17, 25.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"town", at:[14, 19.3], r:0.55, to:"lobby", spawn:BACK_E},
   {f:"town", at:[4.2, 3.1], r:0.5, to:"school", spawn:[16, 22.5, Math.PI]},
-  {f:"joseon", at:[16, 23.8], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]}];
+  {f:"joseon", at:[16, 23.8], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]},
+  {f:"japan", at:[16, 21.9], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]}, {f:"usa", at:[16, 21.9], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]}];
 const BUS = {f:"town", at:[21.0, 14.4], to:"fun"};   // 골목 버스 정류장에서 버튼으로 타고 감   // 2026-11-24 감독님 "학교도 만들든가 사립초" · 골목 학교 정문으로 들어감   // 놀이공원은 골목 버스 정류장에서 버스로 (나갈 때도 버스로 골목)
-const AREA_S = {park:"공원", town:"골목", fun:"놀이공원", school:"학교", market:"시장", river:"강변", gym:"스포츠센터", court:"테니스장", joseon:"조선", mart:"마트"};
+const AREA_S = {park:"공원", town:"골목", fun:"놀이공원", school:"학교", market:"시장", river:"강변", gym:"스포츠센터", court:"테니스장", joseon:"조선", mart:"마트", japan:"일본", usa:"미국"};
 Object.entries(AREA).forEach(([k, a]) => FL[k] = {name:a.name, s:AREA_S[k]});
 const flS = f => FL[f].s || FL[f].name.split(" ")[0];
 TREASURE.park = [["🦆","꽥꽥 오리"],["🍂","단풍잎"],["🫧","비눗방울"],["🐿️","다람쥐",1],["🪺","새 둥지",1],["🌰","도토리"]];
 TREASURE.town = [["✏️","연필"],["🍢","어묵"],["🎫","뽑기 쿠폰"],["🚌","버스 카드"],["⭐","반짝 스티커",1],["🔔","학교 종",1]];
-Object.assign(SEED, {park:83, town:89, fun:97, school:101, market:103, river:107, court:109, gym:113, joseon:127, mart:131});
+Object.assign(SEED, {park:83, town:89, fun:97, school:101, market:103, river:107, court:109, gym:113, joseon:127, mart:131, japan:137, usa:139});
+TREASURE.japan = [["🍡","당고"],["🎏","잉어 깃발"],["🌸","벚꽃잎"],["🍙","주먹밥"],["🎐","풍경",1],["🗻","후지산 엽서",1]];
+TREASURE.usa = [["🍩","도넛"],["⚾","야구공"],["🧢","야구 모자"],["🎟️","뮤지컬 표"],["🗽","여신상 열쇠고리",1],["🌟","브로드웨이 별",1]];
 TREASURE.mart = [["🥛","우유"],["🍪","과자"],["🧀","치즈"],["🧾","영수증"],["🎈","풍선",1],["🎟️","경품 응모권",1]];
 TREASURE.joseon = [["🪙","엽전"],["🩴","짚신"],["🖌️","붓"],["🪭","부채"],["🎎","노리개",1],["👑","임금님 옥새",1]];
 TREASURE.fun = [["🎈","풍선"],["🎟️","자유이용권"],["🍿","팝콘"],["🧸","인형 경품"],["🎠","목마 열쇠고리",1],["🎆","불꽃 티켓",1]];
@@ -709,8 +721,8 @@ TREASURE.court = [["🎾","테니스공"],["🧢","선캡"],["🥤","이온음�
 TREASURE.river = [["🦆","오리"],["🪨","납작 돌"],["🌸","벚꽃잎"],["🐟","물고기"],["🔔","작은 종",1],["🪁","연 꼬리",1]];
 const isArea = f => f in AREA;
 /* 공원 · 골목 모듈은 따로 불러옴 (없거나 늦어도 게임은 돌아감). 물건 쓰기 키는 앞에 pk_ / tw_ */
-const AREA_MOD = {}, PFX = {park:"pk_", town:"tw_", fun:"fn_", school:"sc_", market:"mk_", river:"rv_", court:"ct_", gym:"gy_", joseon:"js_", mart:"mt_"};
-Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET).catch(() => {}), import("./floor3d_river.js").then(m => AREA_MOD.river = m.RIVER).catch(() => {}), import("./floor3d_school.js").then(m => AREA_MOD.school = m.SCHOOL).catch(() => {}), import("./floor3d_fun.js").then(m => AREA_MOD.fun = m.FUN).catch(() => {}), import("./floor3d_park.js").then(m => AREA_MOD.park = m.PARK).catch(() => {}), import("./floor3d_town.js").then(m => AREA_MOD.town = m.TOWN).catch(() => {}), import("./floor3d_gym.js").then(m => AREA_MOD.gym = m.GYM).catch(() => {}), import("./floor3d_court.js").then(m => AREA_MOD.court = m.COURT).catch(() => {}), import("./floor3d_joseon.js").then(m => AREA_MOD.joseon = m.JOSEON).catch(() => {}), import("./floor3d_mart.js").then(m => AREA_MOD.mart = m.MART).catch(() => {})]).then(() => {
+const AREA_MOD = {}, PFX = {park:"pk_", town:"tw_", fun:"fn_", school:"sc_", market:"mk_", river:"rv_", court:"ct_", gym:"gy_", joseon:"js_", mart:"mt_", japan:"jp_", usa:"us_"};
+Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET).catch(() => {}), import("./floor3d_river.js").then(m => AREA_MOD.river = m.RIVER).catch(() => {}), import("./floor3d_school.js").then(m => AREA_MOD.school = m.SCHOOL).catch(() => {}), import("./floor3d_fun.js").then(m => AREA_MOD.fun = m.FUN).catch(() => {}), import("./floor3d_park.js").then(m => AREA_MOD.park = m.PARK).catch(() => {}), import("./floor3d_town.js").then(m => AREA_MOD.town = m.TOWN).catch(() => {}), import("./floor3d_gym.js").then(m => AREA_MOD.gym = m.GYM).catch(() => {}), import("./floor3d_court.js").then(m => AREA_MOD.court = m.COURT).catch(() => {}), import("./floor3d_joseon.js").then(m => AREA_MOD.joseon = m.JOSEON).catch(() => {}), import("./floor3d_mart.js").then(m => AREA_MOD.mart = m.MART).catch(() => {}), import("./floor3d_japan.js").then(m => AREA_MOD.japan = m.JAPAN).catch(() => {}), import("./floor3d_usa.js").then(m => AREA_MOD.usa = m.USA).catch(() => {})]).then(() => {
   Object.entries(AREA_MOD).forEach(([f, M]) => { if(!M) return;
     try {
       SEATS[f] = (M.seats || []).map(x => x.k === "swing" ? {...x, swing:0.42} : x);
@@ -721,9 +733,9 @@ Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET)
     } catch(e){ console.warn("동네 연결", f, e); } });
 });
 /* 동네 놀이 (ACTS 형식. give = 끝나면 손에 듦, anim = 도는 동안 소품 움직임) */
-const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
-const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
-const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list"]);
+const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
+const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"], ["mt_crab", "🦀"]], japan:[["jp_kingyo", "🐟"]], usa:[["us_hoop", "🏀"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
+const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list", "mt_crab", "jp_kingyo", "us_hoop"]);
 const AREA_PLAY = ["tw_gacha", "tw_slime", "tw_tteok", "tw_fishcake", "tw_bungeo", "tw_store", "tw_bell"];
 const GACHA = [["🦖", "공룡 피규어"], ["🦄", "유니콘 키링"], ["🐰", "토끼 지우개"], ["💍", "반짝 반지"], ["🚀", "로켓 팽이"], ["🧸", "곰돌이 자석"], ["🌈", "무지개 스티커"], ["👑", "황금 왕관 캡슐", 1]];
 const QUIZ = [["사과는 영어로?", ["🍎 애플", "🍌 바나나", "🍇 그레이프"], 0], ["3 + 4 = ?", ["6", "7", "8"], 1], ["무지개는 몇 가지 색?", ["5가지", "6가지", "7가지"], 2],
@@ -816,6 +828,27 @@ Object.assign(ACTS, {
   mt_scan:{ms:5200, pose:"cook", count:true, lb:["🧾", "계산대 삑삑"], say:"제가 찍어 볼래요! 삑~ 🧾", fx:["🧾", "💳"], done:"🧾 계산대 바코드 찍기", end:"봉투 필요하세요? 😎", npc:["@mcash", "꼬마 계산원이네~ 잘한다 👏"]},
   mt_cart:{ms:10500, pose:"squat", raw:true, lb:["🛒", "카트 썰매"], say:"카트 출발~!! 🛒", fx:["🛒", "💨", "😆"], mid:"코너 돈다~ 꺅!! 😆", done:"🛒 카트 타고 한 바퀴", end:"엄마한테는 비밀이야 🤫",
     fn:sec => { const p = MT_()?.cart?.at?.(Math.min(1, sec / 10)); return p && [p[0], p[1], 0.72, p[2], 0]; }, anim:t => { if(t === 0) MT_()?.cart?.park?.(); }}});
+Object.assign(ACTS, {   // 시식 코너 넷 더 (2026-12-01 감독님 "마트의 꽃은 시식이지")
+  mt_s2:{ms:4200, pose:"drink", lb:["🥩", "불고기 시식"], say:"아저씨 고기 한 점만요! 🥩", fx:["🥩", "♨️", "😋"], mid:"쌈 싸 먹고 싶다… 한 점만 더요 🤭", done:"🥩 불고기 시식", end:"오늘 저녁은 불고기로 하자! 🛒", npc:["@msample2", "제일 잘 익은 걸로 줄게~ 🥩"]},
+  mt_s3:{ms:3400, pose:"drink", lb:["🥛", "요구르트 시식"], say:"요구르트 한 컵! 🥛", fx:["🥛", "🍓", "😋"], done:"🥛 요구르트 시식", end:"입가에 다 묻었다 🤭"},
+  mt_s4:{ms:3400, pose:"drink", lb:["🍉", "수박 시식"], say:"수박 한 조각 콕! 🍉", fx:["🍉", "💦", "😆"], done:"🍉 수박 시식", end:"달다 달아~ 씨는 퉤! 😆"},
+  mt_s5:{ms:3400, pose:"drink", lb:["🌭", "소시지 시식"], say:"소시지 꼬치다! 🌭", fx:["🌭", "😋"], mid:"이쑤시개로 콕 찍어서 냠 😋", done:"🌭 소시지 시식", end:"시식만으로 배부르겠어 🤰"}});
+/* 일본 도쿄 · 미국 뉴욕 놀이 (2026-12-01) */
+Object.assign(ACTS, {
+  jp_ramen:{ms:5000, pose:"drink", lb:["🍜", "라멘"], say:"라멘 히토츠 구다사이! (하나 주세요) 🍜", fx:["🍜", "♨️", "🥢"], mid:"후루룩… 오이시이! (맛있어요) 😋", done:"🍜 도쿄 라멘 한 그릇", end:"고치소사마데시타~ (잘 먹었습니다) 🙏", npc:["@jchef", "하이! 라멘 잇초~ 🍜 (네! 라멘 하나요)"]},
+  jp_sushi:{ms:5600, pose:"drink", count:true, lb:["🍣", "회전초밥"], say:"접시가 빙글빙글 온다! 🍣", fx:["🍣", "🍤"], done:"🍣 회전초밥 접시 쌓기", end:"여덟 접시나 먹었어… 배불러 😵", npc:["@jsushi", "이랏샤이마세~ 🍣 (어서 오세요)"]},
+  jp_conbini:{ms:3800, pose:"stand", lb:["🍙", "편의점"], say:"삼각김밥이랑 푸딩 살래 🍙", fx:["🍙", "🍮", "🥤"], mid:"일본 편의점은 간식 천국이야 😍", done:"🍙 일본 편의점 구경", end:"아리가토 고자이마스! (감사합니다) 🙇‍♀️", give:["🍙", "🍮"], npc:["@jclerk", "아리가토 고자이마시타~ 😊 (감사합니다)"]},
+  jp_vend:{ms:3200, pose:"claw", lb:["🧃", "자판기"], say:"동전 넣고 꾹! 🪙", fx:["🪙", "🧃", "✨"], done:"🧃 길거리 자판기", end:"덜컹! 나왔다 🧃", give:["🧃", "🥤"]},
+  jp_gacha:{ms:4200, pose:"claw", lb:["🎰", "가챠"], say:"돌려 돌려~ 뭐가 나올까 🎰", fx:["🎰", "⚪", "✨"], mid:"데굴데굴… 캡슐 나왔다! 😆", done:"🎰 가챠 캡슐 뽑기", end:"열어 보자 열어 보자! 🎁", give:["🐱", "🚅", "🍙", "🦖", "🌸"]},
+  jp_tako:{ms:4200, pose:"drink", lb:["🐙", "타코야키"], say:"타코야키 주세요! 🐙", fx:["🐙", "♨️", "😋"], mid:"앗 뜨거! 호호~ 🥵", done:"🐙 타코야키 한 접시", end:"문어가 쫄깃쫄깃 😋", give:["🍡"], npc:["@jtako", "아츠이요~ ♨️ (뜨거우니까 조심!)"]},
+  jp_photo:{ms:3800, pose:"jump", lb:["📸", "벚꽃 사진"], say:"벚꽃 아래서 찰칵! 📸", fx:["📸", "🌸", "✌️"], mid:"하이, 치즈~ ✌️", done:"📸 벚꽃 아래 사진", end:"엄마 아빠한테 보내 줘야지 💌"},
+  us_liberty:{ms:4000, pose:"pullup", lb:["🗽", "여신상 흉내"], say:"나는 자유의 여신상이다! 🗽", fx:["🗽", "🔥", "✨"], mid:"팔 아파… 여신님 대단해 😵", done:"🗽 자유의 여신상 흉내", end:"횃불 대신 떡볶이를 들 걸 그랬나 🤭"},
+  us_burger:{ms:5000, pose:"drink", lb:["🍔", "다이너"], say:"원 햄버거 플리즈! 🍔", fx:["🍔", "🍟", "🥤"], mid:"입을 얼마나 벌려야 돼… 😮", done:"🍔 다이너 햄버거 세트", end:"딜리셔스! (맛있어요) 😋", npc:["@uwait", "Here you go! 🍔 (여기 있어요~)"]},
+  us_photo:{ms:3800, pose:"jump", lb:["📸", "전광판 사진"], say:"전광판 앞에서 찰칵! 📸", fx:["📸", "🌟", "✌️"], mid:"저기 내 얼굴 나온다!! 🤩", done:"📸 전광판 광장 사진", end:"뉴욕 스타 등장 ⭐"},
+  us_stage:{ms:5200, pose:"play", lb:["🎭", "무대 인사"], say:"레이디스 앤 젠틀맨~ 🎭", fx:["🎭", "👏", "🌟"], mid:"박수 소리가 들려… 꺄 👏", done:"🎭 브로드웨이 무대 인사", end:"앙코르는 다음에~ 😎"},
+  us_pretzel:{ms:3800, pose:"stand", lb:["🥨", "프레첼 카트"], say:"프레첼 하나 주세요! 🥨", fx:["🥨", "🌭", "🧂"], done:"🥨 길거리 프레첼", end:"짭짤하고 쫄깃해 🥨", give:["🥨"], npc:["@uhot", "One pretzel! 🥨 (프레첼 하나 나갑니다)"]},
+  us_taxi:{ms:3600, pose:"pullup", lb:["🚕", "택시 부르기"], say:"택시~!! 🙋‍♀️", fx:["🚕", "🙋‍♀️", "💨"], mid:"영화처럼 손을 번쩍! 🎬", done:"🚕 노란 택시 부르기", end:"진짜 섰다!! 😲"},
+  us_busk:{ms:5200, pose:"play", lb:["🎷", "버스킹"], say:"색소폰 소리다~ 🎷", fx:["🎷", "🎶", "💃"], mid:"몸이 저절로 흔들흔들 💃", done:"🎷 공원 버스킹 구경", end:"모자에 동전 넣어 드렸어 🪙", npc:["@usax", "Thank you! 🎷 (고마워요~)"]}});
 const MT_ITEMS = [["🥛", "우유"], ["🥚", "달걀"], ["🍎", "사과"], ["🍜", "라면"], ["🧻", "휴지"], ["🍪", "과자"], ["🥬", "배추"], ["🐟", "생선"], ["🧃", "주스"], ["🍞", "식빵"], ["🧀", "치즈"], ["🍌", "바나나"]];
 /* 조선 타임슬립 마을 놀이 (2026-12-01) */
 const JS_ = () => AREA_MOD.joseon;
@@ -833,8 +866,19 @@ Object.assign(ACTS, {
 const JQ = [["하늘 천(天) 다음에 오는 글자는?", ["따 지(地)", "물 수(水)", "불 화(火)"], 0], ["한글을 만드신 임금님은?", ["세종대왕", "태조 이성계", "광개토대왕"], 0], ["조선 시대 아이들이 글을 배우던 곳은?", ["서당", "피시방", "키즈카페"], 0],
   ["선비가 머리에 쓰는 것은?", ["갓", "헬멧", "야구 모자"], 0], ["조선의 수도 한양은 지금의 어디?", ["서울", "부산", "제주"], 0], ["조선 시대에 쓰던 돈은?", ["엽전", "신용카드", "게임 머니"], 0],
   ["거북선으로 유명한 장군은?", ["이순신", "강감찬", "을지문덕"], 0], ["임금님이 사는 집은?", ["궁궐", "아파트", "주막"], 0], ["조선 시대에 먼 길을 갈 때 탄 것은?", ["말", "지하철", "비행기"], 0]];
-Object.assign(USE_LB, {mt_list:["📝", "엄마 심부름"], js_tuho:["🏺", "투호"], js_seodang:["📜", "서당 공부"], s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
+Object.assign(USE_LB, {mt_list:["📝", "엄마 심부름"], mt_crab:["🦀", "꽃게 잡기"], jp_kingyo:["🐟", "금붕어 건지기"], us_hoop:["🏀", "농구 슛"], js_tuho:["🏺", "투호"], js_seodang:["📜", "서당 공부"], s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
 const AREA_NPC_TALK = {
+  msample2:[["아저씨 고기 냄새 최고예요!", "그치? 지글지글~ 한 점 더 먹어 🥩", "감사합니다!"], ["이 고기 이름이 뭐예요?", "소불고기! 달달해서 애들이 좋아하지 😄", "저도 좋아해요!"]],
+  jchef:[["아저씨 '맛있어요'는 일본말로 뭐예요?", "오이시이! 따라 해 봐, 오-이-시-이 😄", "오이시이!"], ["면은 직접 만들어요?", "하이! 아침마다 뽑는단다 🍜", "스고이! (대단해요)"]],
+  jsushi:[["접시 색깔이 왜 달라요?", "색마다 값이 다르단다~ 🍣", "그럼 파란 접시만!"], ["제일 인기 있는 건 뭐예요?", "사-몬! 연어가 최고지 🧡", "저도 연어요!"]],
+  jtako:[["타코가 무슨 뜻이에요?", "문어란다! 문어를 넣고 동그랗게 구워 🐙", "아하 문어 구이!"], ["뒤집는 거 신기해요!", "꼬챙이로 휙휙~ 삼십 년 했지 😎", "우와!"]],
+  jhana:[["안녕! 난 한국에서 왔어", "곤니치와! 난 하나야 🌸 금붕어 건지기 해 봤어?", "아니! 가르쳐 줘"], ["'고마워'는 뭐라고 해?", "아리가토! 🙇‍♀️", "아리가토, 하나!"]],
+  jclerk:[["이 푸딩 맛있어요?", "제일 잘 팔리는 거예요~ 🍮", "그럼 이걸로!"]],
+  uwait:[["헬로! 하우 아 유?", "I'm great! 😄 (아주 좋아요) 너는?", "아임 파인, 땡큐!"], ["밀크셰이크가 뭐예요?", "우유랑 아이스크림을 갈아 만든 거야 🥤", "맛있겠다!"]],
+  uhot:[["프레첼은 왜 꼬여 있어요?", "기도하는 팔 모양이래! 🥨", "신기하다!"]],
+  ucoach:[["농구 가르쳐 주세요!", "Sure! (물론이지) 무릎을 굽히고 손목으로 톡! 🏀", "오케이!"], ["키가 엄청 커요!", "하하 넌 더 클 거야 😄", "우유 많이 마실게요!"]],
+  usax:[["그 악기 이름이 뭐예요?", "색소폰! 재즈 할 때 꼭 있어야 해 🎷", "소리가 멋져요!"]],
+  ucop:[["경찰 아저씨 길 좀 알려 주세요!", "Go straight! (쭉 가면 돼) 극장은 오른쪽이야 👉", "땡큐!"], ["뉴욕은 왜 이렇게 사람이 많아요?", "잠들지 않는 도시라서 그래 🌃", "우와!"]],
   msample:[["이모 이거 무슨 만두예요?", "고기 왕만두! 방금 구워서 따끈해 🥟", "하나만 더 주세요!"], ["이모 시식은 몇 개까지 돼요?", "원래 하나인데… 유나는 둘! 쉿 🤫", "이모 최고!"]],
   mcash:[["언니 그거 삑 소리 어떻게 나요?", "여기 줄무늬를 빨간 불에 대면 삑! 😊", "저도 해 볼래요!"], ["오늘 사람 많아요?", "토요일이라 엄청 많아~ 정신없네 😵", "힘내세요!"]],
   mfood:[["제일 잘 나가는 게 뭐예요?", "핫도그랑 피자! 둘 다 먹는 사람이 제일 많아 😆", "저도 둘 다요!"], ["양파 많이 넣어도 돼요?", "그럼~ 기계 돌려서 듬뿍 넣어 🧅", "야호!"]],
@@ -964,7 +1008,13 @@ BGM.home4 = {...BGM.home1, bpm:76};
 const isHome = f => /^home\d$/.test(f || "");
 /* 집 오가는 길: 로비 횡단보도 건너편 ↔ 집 대문, 집 계단. 들어올 때만 (스폰 자리가 바로 옆이라) */
 const AREA_GO = {park:["놀이터 가자~ 🛝", "공원 산책 가야지 🌳"], town:["문방구 구경 가자~ ✏️", "떡볶이 먹으러 가자! 🍢"], fun:["놀이공원이다!!! 🎡", "회전목마 타러 가자~ 🎠"],
-  school:["학교 가자~ 🏫", "우리 교실 보여 줄게! ✏️"], market:["시장 구경 가자~ 🧺", "호떡 먹으러 가자! 🥞"], river:["강가 산책 가자~ 🌊", "연 날리러 가자! 🪁"], gym:["수영하러 가자~ 🏊", "50m 시합 하자! 🏁"], court:["테니스 치러 가자~ 🎾", "아빠랑 한 게임! 🎾"], joseon:["타임슬립이다!! ⏳", "조선 시대로 출발~ ⏳"], mart:["마트 가자~ 🛒", "시식 코너부터 돌아야지 🥟", "핫도그 먹으러 가자! 🌭"]};
+  school:["학교 가자~ 🏫", "우리 교실 보여 줄게! ✏️"], market:["시장 구경 가자~ 🧺", "호떡 먹으러 가자! 🥞"], river:["강가 산책 가자~ 🌊", "연 날리러 가자! 🪁"], gym:["수영하러 가자~ 🏊", "50m 시합 하자! 🏁"], court:["테니스 치러 가자~ 🎾", "아빠랑 한 게임! 🎾"], joseon:["타임슬립이다!! ⏳", "조선 시대로 출발~ ⏳"], mart:["마트 가자~ 🛒", "시식 코너부터 돌아야지 🥟", "핫도그 먹으러 가자! 🌭"], japan:["비행기 타고 일본 간다! ✈️", "라멘 먹으러 출발~ 🍜"], usa:["비행기 타고 미국 간다! ✈️", "햄버거 먹으러 출발~ 🍔"]};
+BGM.japan = {bpm:92, lead:"triangle", lv:0.1, soft:true, bell:true, ch:[[41,57,60,65],[43,55,62,67],[38,57,62,65],[36,55,60,67]],
+  mel:[77,-1,79,-1, 81,-1,84,-1,  81,-1,79,-1, 77,-1,-1,-1,  74,-1,77,-1, 79,-1,81,79,  77,-1,74,-1, 72,-1,-1,-1,
+       72,-1,74,77, -1,79,-1,81,  84,-1,81,-1, 79,-1,77,-1,  79,-1,81,-1, 77,-1,74,-1,  77,-1,-1,-1, -1,-1,-1,-1]};
+BGM.usa = {bpm:120, lead:"square", lv:0.045, ch:[[36,55,58,64],[41,57,60,63],[36,55,58,64],[43,53,59,65]],
+  mel:[72,-1,-1,76, 79,-1,77,76,  -1,74,72,-1, 70,-1,72,-1,  77,-1,-1,81, 84,-1,82,81,  -1,79,77,-1, 75,-1,77,-1,
+       72,-1,76,79, -1,82,-1,79,  76,-1,74,72, -1,-1,70,-1,  74,-1,77,-1, 79,-1,77,74,  72,-1,-1,-1, -1,-1,-1,-1]};
 BGM.mart = {bpm:108, lead:"sine", lv:0.1, soft:true, ch:[[41,57,60,64],[43,58,62,65],[36,55,60,64],[38,57,62,65]],
   mel:[72,-1,76,-1, 79,-1,76,72,  74,-1,77,-1, 81,-1,77,-1,  76,-1,79,-1, 84,-1,79,76,  77,-1,74,-1, 72,-1,-1,-1,
        72,-1,76,79, -1,76,-1,72,  74,-1,77,81, -1,77,-1,74,  76,79,84,-1, 83,-1,79,-1,  77,-1,74,-1, 72,-1,-1,-1]};
@@ -1055,7 +1105,7 @@ export function start(api){
   /* 마을 지도 (2026-11-24 감독님 "큰 마을이면 좋겠네"): 어디 있는지 보이고, 누르면 그쪽으로 걸어감 */
   const mapEl = $(".yg-map"), mapB = $(".yg-mapb");
   const TOWER_F = ["lobby", "main", "wf", "s4", "roof"];
-  const MAP_T = [["gym", 10, 80], ["court", 30, 82], ["river", 18, 46], ["tower", 50, 46], ["school", 77, 36], ["mart", 91, 54], ["fun", 86, 13], ["town", 86, 80], ["home", 50, 84], ["race", 69, 84], ["joseon", 30, 15]];
+  const MAP_T = [["gym", 10, 80], ["court", 30, 82], ["river", 18, 46], ["tower", 50, 46], ["school", 77, 36], ["mart", 91, 54], ["fun", 86, 13], ["town", 86, 80], ["home", 50, 84], ["race", 69, 84], ["japan", 11, 14], ["joseon", 32, 14], ["usa", 57, 14]];
   const MAP_R = [["river", "gym"], ["gym", "court"], ["river", "tower"], ["tower", "school"], ["tower", "mart"], ["tower", "town"], ["tower", "home"]];
   const mapKey = f => TOWER_F.includes(f) ? "tower" : isHome(f) ? "home" : f;
   const mapName = k => k === "race" ? ["🏎️", "레이스 경기장"] : k === "tower" ? ["🏢", "크레용 타워"] : k === "home" ? ["🏡", "유나네 집"] : [AREA[k].e, AREA[k].name.replace("·동네 교회", "·교회").replace("·놀이터", "")];
@@ -1065,8 +1115,8 @@ export function start(api){
     const ln = ([a, b], dash) => `<line x1="${P[a][0]}" y1="${P[a][1] * 0.625}" x2="${P[b][0]}" y2="${P[b][1] * 0.625}" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" ${dash ? 'stroke-dasharray="0.1 3" opacity=".95"' : ""}/><line x1="${P[a][0]}" y1="${P[a][1] * 0.625}" x2="${P[b][0]}" y2="${P[b][1] * 0.625}" stroke="#E8DCC8" stroke-width="1.1" stroke-linecap="round" ${dash ? 'stroke-dasharray="0.1 3"' : ""}/>`;
     mapEl.innerHTML = `<h3>🗺️ 크레용 마을<small>누르면 걸어가요</small></h3><div class="m"><svg viewBox="0 0 100 62.5" preserveAspectRatio="none">
       <path d="M0 22 C6 26 4 40 10 46 S6 58 2 62.5 L0 62.5Z" fill="#A9CBEA" opacity=".85"/><path d="M0 24 C5 28 3 40 8 46 S4 58 1 62.5" fill="none" stroke="#FFFFFF" stroke-width=".5" opacity=".7"/>
-      <circle cx="19" cy="27" r="9" fill="#BFE3C9" opacity=".8"/><circle cx="86" cy="9" r="8" fill="#F6E1EA" opacity=".9"/><circle cx="30" cy="9" r="7.5" fill="#EADCC0" opacity=".9"/>
-      ${MAP_R.map(r => ln(r)).join("")}${ln(["tower", "fun"], true)}<text x="72" y="17" font-size="2.6" fill="#8A847C" text-anchor="middle">🚌 버스</text>${ln(["tower", "joseon"], true)}<text x="36" y="19.5" font-size="2.6" fill="#8A847C" text-anchor="middle">⏳ 타임슬립</text></svg>
+      <circle cx="19" cy="27" r="9" fill="#BFE3C9" opacity=".8"/><circle cx="86" cy="9" r="8" fill="#F6E1EA" opacity=".9"/><circle cx="32" cy="8.6" r="7.5" fill="#EADCC0" opacity=".9"/><circle cx="11" cy="8.6" r="7.5" fill="#F9DDE6" opacity=".9"/><circle cx="57" cy="8.6" r="7.5" fill="#D6E8F5" opacity=".9"/>
+      ${MAP_R.map(r => ln(r)).join("")}${ln(["tower", "fun"], true)}<text x="72" y="17" font-size="2.6" fill="#8A847C" text-anchor="middle">🚌 버스</text>${ln(["tower", "joseon"], true)}${ln(["tower", "japan"], true)}${ln(["tower", "usa"], true)}<text x="33" y="22.6" font-size="2.5" fill="#8A847C" text-anchor="middle">✈️ 비행기 · ⏳ 타임슬립</text></svg>
       ${MAP_T.map(([k, x, y]) => { const [e, n] = mapName(k), ok = k === "tower" || k === "home" || k === "race" || AREA_MOD[k]; return `<button type="button" class="t${k === here ? " on" : ""}${ok ? "" : " off"}" data-k="${k}" style="left:${x}%;top:${y}%"><i>${e}</i><span>${n}</span></button>`; }).join("")}</div><button type="button" class="x">닫기</button>`;
     mapEl.querySelectorAll(".t").forEach(b => b.onclick = ev => { ev.stopPropagation(); const k = b.dataset.k; mapEl.hidden = true; if(k === "race"){ openRace(); return; } if(k === here) return;
       if(k === "tower") walkTo({f:S.floor, to:"lobby", spawn:AREA[S.floor]?.back || [17.6, 28.2, PI]});
@@ -1265,7 +1315,11 @@ export function start(api){
       checkBadges(); renderCard(); return; }
     if(id === "bolt"){ e?.playSet({boost:10000}); sfx("boost"); rec.boosts++; save(); S.bolt = null; yuSay("우와 빨라졌다!! ⚡", 1800); toast("⚡ 번개 사탕!", "10초 동안 쌩쌩 달려요"); checkBadges();
       const fl = f; later0(40000, () => { if(S.floor === fl && !S.bolt && !COL.has(G?.type)){ boltFor(); refreshItems(); } }); return; }
-    if(id[0] === "s" && COL.has(G?.type)){ const it = G.items.find(x => x.id === id); if(it) it.got = true; G.n++; if(G.type === "bubble"){ sfx("blip"); E()?.playEmote?.([it.i, it.j, it.y + 0.2], "💥", 500); }
+    if(id[0] === "s" && COL.has(G?.type)){ const it = G.items.find(x => x.id === id); if(it) it.got = true; G.n++;
+      if(G.type === "crab"){ sfx("pick"); if(it) E()?.playEmote?.([it.i, it.j, 0.7], "✌️", 600);   // 꽃게 대탈출 (2026-12-01 감독님 "참게가 탈출해서 그거 가져다모으기 미션")
+        if(G.n >= G.total){ G.phase = "end"; rec.crab = 1; save(); yuSay("꽃게 전부 잡았다!! 🦀"); toast("🦀 꽃게를 다 잡아 수조에 넣었어요!", "수산 코너가 다시 조용해졌어요", 2400); firstUse("mt_crab", "🦀 탈출한 꽃게 잡기"); later(1600, () => { endGame(); checkBadges(); }); }
+        else yuSay(pick(["잡았다! 🦀", "집게 조심 조심~ ✌️", "이리 와 이놈! 😆", `${G.total - G.n}마리 남았다!`]), 1100); return; }
+      if(G.type === "bubble"){ sfx("blip"); E()?.playEmote?.([it.i, it.j, it.y + 0.2], "💥", 500); }
       if(G.n >= G.total){ G.phase = "end"; yuSay(G.type === "bubble" ? "비눗방울 다 터뜨렸다!! 🫧" : "별똥별 다 모았다!! 🌠"); toast(G.type === "bubble" ? "🫧 비눗방울 다 터뜨렸다!" : "🌠 별똥별 다 모았다!", "", 1800); later(1500, () => { endGame(); advance(); }); }
       else if(G.n % 4 === 0) yuSay(pick(["반짝반짝! 🌟", "하나 더~!", "얼마 안 남았다! 😆"]), 1400); }
   }
@@ -2024,17 +2078,28 @@ export function start(api){
       .then(o => { if(o[2] === "go" && !G && S.floor === floor) cupRound(); else S.cup = null; }); }
   window.__ygCup = {open:k => cupOpen(k), round:() => cupRound(), next:(k, ok, pl) => cupNext(k, ok, pl), s:() => S.cup};   // 시험용
   window.__ygRC = {start:m => rcStart(m), tap:() => rcTap(), g:() => G};   // 시험용
-  /* 조선 투호 (2026-12-01): 인형뽑기와 같은 막대. 화살은 floor3d_joseon.js가 날림 */
-  function thThrow(){ const e = E(), T = AREA_MOD.joseon?.tuho; if(G?.type !== "tuho" || G.phase !== "aim" || !e || !T) return; const p = G.pos ?? 0, ok = p >= G.zone - 0.01 && p <= G.zone + 0.17;
-    G.phase = "fly"; sfx("jump"); e.playEmote?.("yu", "🏹", 700); T.throw(G.n++, ok); yuSay(pick(["얍! 🏹", "들어가라~!", "에잇! 💨"]), 800);
-    later(900, () => { if(G?.type !== "tuho") return;
-      if(ok){ G.hit++; sfx("star"); yuSay(pick(["쏙! 들어갔다 😆", "명중이오~ 🎯", "나 투호 천재인가 봐 😎"]), 1500); e.playEmote?.([T.pot[0], T.pot[1], 1.3], "🎯", 1300); if(Math.random() < 0.6) later(500, () => npcSay("@dol", pick(["오오~ 솜씨가 보통이 아니오! 👏", "한 번 더! 한 번 더!"]), 1800)); }
-      else { sfx("bump"); yuSay(pick(["아깝다~ 빗나갔어 😭", "항아리 입이 너무 작아! 😤", "바람 때문이야 바람 🍃"]), 1500); }
+  /* 막대 놀이 셋 (2026-12-01): 인형뽑기와 같은 막대. 날아가는 물건은 각 구역 파일이 그림 (tuho · kingyo · hoop) */
+  let barKind = "tuho";
+  const BAR_USE = {js_tuho:"tuho", jp_kingyo:"kingyo", us_hoop:"hoop"};
+  const BAR = {
+    tuho:{f:"joseon", api:() => AREA_MOD.joseon?.tuho, e:"🏺", t1:"🏺 투호! 화살 다섯 개", t2:"막대가 분홍 칸에 오면 던지기 (버튼·스페이스)", say:"항아리에 쏙 넣어야지! 🏺", btn:["🏹", "던지기!"], lb:g => `남은 화살 ${g.tries} · 넣은 화살 ${g.hit}`,
+      go:["얍! 🏹", "들어가라~!", "에잇! 💨"], ok:["쏙! 들어갔다 😆", "명중이오~ 🎯", "나 투호 천재인가 봐 😎"], no:["아깝다~ 빗나갔어 😭", "항아리 입이 너무 작아! 😤", "바람 때문이야 바람 🍃"], npc:["@dol", ["오오~ 솜씨가 보통이 아니오! 👏", "한 번 더! 한 번 더!"]],
+      rec:"tuho", use:"js_tuho", done:"🏺 투호 던지기", end:h => [h >= 4 ? `🏺 다섯 개 중 ${h}개! 명사수 🎯` : h ? `🏺 다섯 개 중 ${h}개 성공` : "😭 하나도 못 넣었다", h >= 4 ? "도령이 깜짝 놀랐어요" : "다음엔 더 잘할 수 있어요"]},
+    kingyo:{f:"japan", api:() => AREA_MOD.japan?.kingyo, e:"🐟", t1:"🐟 금붕어 건지기! 종이 뜰채 다섯 장", t2:"막대가 분홍 칸에 오면 건지기 (버튼·스페이스)", say:"살살… 종이가 찢어지면 안 돼 🐟", btn:["🐟", "건지기!"], lb:g => `남은 뜰채 ${g.tries} · 건진 금붕어 ${g.hit}`,
+      go:["살살 살살… 🤫", "지금이다! 💦", "에잇! 🐟"], ok:["잡았다!! 팔딱팔딱 😆", "얏타! (해냈다) 🐟", "그릇에 쏙! 🥣"], no:["앗 종이가 찢어졌어 😭", "미끄덩~ 도망갔다 💦", "금붕어가 너무 빨라! 😤"], npc:["@jhana", ["스고이! 👏 (대단해!)", "간밧테~ 📣 (힘내!)"]],
+      rec:"kingyo", use:"jp_kingyo", done:"🐟 금붕어 건지기", end:h => [h >= 4 ? `🐟 금붕어 ${h}마리! 건지기 달인` : h ? `🐟 금붕어 ${h}마리 건졌어요` : "😭 한 마리도 못 건졌다", h >= 4 ? "하나가 박수를 쳤어요" : "종이가 젖기 전에 살살 떠요"]},
+    hoop:{f:"usa", api:() => AREA_MOD.usa?.hoop, e:"🏀", t1:"🏀 길거리 농구! 슛 다섯 번", t2:"막대가 분홍 칸에 오면 슛 (버튼·스페이스)", say:"무릎 굽히고… 손목으로 톡! 🏀", btn:["🏀", "슛!"], lb:g => `남은 공 ${g.tries} · 넣은 골 ${g.hit}`,
+      go:["슛~! 🏀", "들어가라!", "에잇! 💨"], ok:["철썩! 들어갔다 😆", "나이스 슛~ 🏀", "그물 소리 들었어? 😎"], no:["아깝다~ 림 맞고 나왔어 😭", "백보드가 너무 높아! 😤", "한 번만 더! 🔥"], npc:["@ucoach", ["Nice shot! 👏 (잘했어!)", "One more! 🔥 (한 번 더!)"]],
+      rec:"hoop", use:"us_hoop", done:"🏀 길거리 농구 슛", end:h => [h >= 4 ? `🏀 다섯 번 중 ${h}골! 슛 달인` : h ? `🏀 다섯 번 중 ${h}골 성공` : "😭 한 골도 못 넣었다", h >= 4 ? "코치가 하이파이브를 했어요" : "무릎을 굽히고 다시 해 봐요"]}};
+  function thThrow(){ const e = E(), BC = BAR[G?.kind], T = BC?.api(); if(G?.type !== "tuho" || G.phase !== "aim" || !e || !T) return; const p = G.pos ?? 0, ok = p >= G.zone - 0.01 && p <= G.zone + 0.17;
+    G.phase = "fly"; sfx("jump"); e.playEmote?.("yu", BC.btn[0], 700); T.throw(G.n++, ok); yuSay(pick(BC.go), 800);
+    later(1000, () => { if(G?.type !== "tuho") return;
+      if(ok){ G.hit++; sfx("star"); yuSay(pick(BC.ok), 1500); e.playEmote?.([T.pot[0], T.pot[1], 1.3], "🎯", 1300); if(Math.random() < 0.6) later(500, () => npcSay(BC.npc[0], pick(BC.npc[1]), 1800)); }
+      else { sfx("bump"); yuSay(pick(BC.no), 1500); }
       G.tries--; if(G.tries <= 0){ thEnd(); return; }
       G.zone = 0.08 + Math.random() * 0.74; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; G.t0 = now() + 700; G.spd *= 0.88; G.phase = "aim"; }); }
-  function thEnd(){ G.phase = "end"; grillEl.hidden = true; rec.tuho = Math.max(rec.tuho || 0, G.hit); save();
-    toast(G.hit >= 4 ? `🏺 다섯 개 중 ${G.hit}개! 명사수 🎯` : G.hit ? `🏺 다섯 개 중 ${G.hit}개 성공` : "😭 하나도 못 넣었다", G.hit >= 4 ? "도령이 깜짝 놀랐어요" : "다음엔 더 잘할 수 있어요", 2600);
-    firstUse("js_tuho", "🏺 투호 던지기"); later(1800, () => { endGame(); checkBadges(); }); }
+  function thEnd(){ const BC = BAR[G.kind], r = BC.end(G.hit); G.phase = "end"; grillEl.hidden = true; rec[BC.rec] = Math.max(rec[BC.rec] || 0, G.hit); save();
+    toast(r[0], r[1], 2600); firstUse(BC.use, BC.done); later(1800, () => { endGame(); checkBadges(); }); }
   /* 마트: 엄마 심부름 쪽지 (세 가지 외워서 담기) */
   function mtList(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? 0]});
     const pool = [...MT_ITEMS].sort(() => Math.random() - 0.5), want = pool.slice(0, 3), rest = pool.slice(3); let n = 0, okN = 0; const left = [...want];
@@ -2057,7 +2122,7 @@ export function start(api){
         else { sfx("bump"); yuSay("앗… 😅", 1000); later0(500, () => npcSay("@hunjang", `땡! 답은 '${q[1][q[2]]}'이니라 😌`, 2000)); }
         n++; later0(o[2] ? 1900 : 2500, n < 3 ? ask : fin); }); };
     later0(2100, ask); }
-  window.__ygJS = {tuho:() => startGame("tuho"), thr:() => thThrow(), quiz:u => sdQuiz(u || {at:[4.7, 5.9], h:PI}), g:() => G, st:() => S.st};   // 시험용
+  window.__ygJS = {tuho:k => { barKind = k || "tuho"; startGame("tuho"); }, crab:() => startGame("crab"), thr:() => thThrow(), quiz:u => sdQuiz(u || {at:[4.7, 5.9], h:PI}), g:() => G, st:() => S.st};   // 시험용
   /* 인형뽑기: 집게가 인형 칸 위에 올 때 뽑기. 3번 */
   const DOLLS = ["🧸", "🐰", "🦄", "🐻", "🐥"];
   function grab(){ const e = E(); if(G?.type !== "claw" || G.phase !== "aim" || !e) return; const p = G.pos ?? 0, ok = p >= G.zone - 0.01 && p <= G.zone + 0.17;
@@ -2158,10 +2223,10 @@ export function start(api){
       toast("🏓 아빠랑 탁구!", "공이 앞에 오면 치기 (버튼·스페이스) · 3번 놓치면 끝", 2600); npcSay("@dad", "아빠 탁구 동호회 출신이다~ 😎", 2200);
       later(2000, () => { G.phase = "play"; serve(); });
     }
-    if(type === "tuho"){   // 조선 투호: 막대가 분홍 칸에 올 때 던지기. 화살 다섯
-      const T = AREA_MOD.joseon?.tuho; if(!T){ G = null; return; } T.reset(); e.playSet({freeze:true, mark:null, pos:[T.line[0], T.line[1], PI]}); G.tries = 5; G.hit = 0; G.n = 0; G.phase = "aim"; G.t0 = now() + 1300; G.spd = 1; G.zone = 0.1 + Math.random() * 0.7;
-      grillEl.classList.add("claw"); grillEl.querySelector(".m").textContent = "🏺"; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; grillEl.hidden = false;
-      toast("🏺 투호! 화살 다섯 개", "막대가 분홍 칸에 오면 던지기 (버튼·스페이스)", 2600); yuSay("항아리에 쏙 넣어야지! 🏺", 1600);
+    if(type === "tuho"){   // 막대 놀이 (조선 투호 · 일본 금붕어 건지기 · 미국 농구): 막대가 분홍 칸에 올 때 누르기. 다섯 번
+      G.kind = BAR[barKind] ? barKind : "tuho"; const BC = BAR[G.kind], T = BC.api(); if(!T){ G = null; return; } T.reset(); e.playSet({freeze:true, mark:null, pos:[T.line[0], T.line[1], T.face ?? PI]}); G.tries = 5; G.hit = 0; G.n = 0; G.phase = "aim"; G.t0 = now() + 1300; G.spd = 1; G.zone = 0.1 + Math.random() * 0.7;
+      grillEl.classList.add("claw"); grillEl.querySelector(".m").textContent = BC.e; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; grillEl.hidden = false;
+      toast(BC.t1, BC.t2, 2600); yuSay(BC.say, 1600);
     }
     if(type === "claw"){   // 인형뽑기
       e.playSet({freeze:true, mark:null, pos:[28.45, 2.6, PI], act:"claw"}); G.tries = 3; G.got = []; G.phase = "aim"; G.t0 = now() + 1200; G.spd = 1; G.zone = 0.1 + Math.random() * 0.7;
@@ -2186,14 +2251,15 @@ export function start(api){
         credEl.hidden = false; sfx("star"); credEl.querySelector("button").onclick = ev => { ev.stopPropagation(); credEl.hidden = true; rec.stars += 2; save(); endGame(); advance(); }; });
     }
     if(COL.has(type)){
-      const bb = type === "bubble", sp = e.playSpots(bb ? 12 : 10, Math.random() * 1e9 | 0, bb ? [[AREA.park.gate[0], AREA.park.gate[1], 1.6]] : AVOID, bb ? 1.7 : 1.9);
-      G.items = sp.map((p, k) => ({id:"s" + k, e:bb ? "🫧" : "🌟", i:p[0], j:p[1], y:k % 3 === 2 ? 1.12 : 0.4, high:k % 3 === 2, s:0.6}));
+      const bb = type === "bubble", cr = type === "crab", sp = e.playSpots(cr ? 7 : bb ? 12 : 10, Math.random() * 1e9 | 0, bb ? [[AREA.park.gate[0], AREA.park.gate[1], 1.6]] : AVOID, bb ? 1.7 : 1.9);
+      G.items = sp.map((p, k) => ({id:"s" + k, e:cr ? "🦀" : bb ? "🫧" : "🌟", i:p[0], j:p[1], y:cr ? 0.32 : k % 3 === 2 ? 1.12 : 0.4, high:!cr && k % 3 === 2, s:cr ? 0.66 : 0.6}));
       // 제한 시간: 가까운 별부터 도는 길이 ÷ 걷는 속도 × 1.7 + 여유 (별이 멀리 흩어져도 공평하게)
       let ci = S.st?.i ?? EXIT[0], cj = S.st?.j ?? EXIT[1], len = 0; const left = sp.slice();
       while(left.length){ let bk = 0, bd = 1e9; left.forEach((p, k) => { const d = Math.hypot(p[0] - ci, p[1] - cj); if(d < bd){ bd = d; bk = k; } }); len += bd; [ci, cj] = left.splice(bk, 1)[0]; }
-      const sec = Math.max(35, Math.ceil((len / 2.35 * 1.7 + 12) / 5) * 5);
+      const sec = Math.max(35, Math.ceil((len / 2.35 * 1.7 + 12 + (cr ? 20 : 0)) / 5) * 5);
       G.total = G.items.length; G.until = now() + sec * 1000; refreshItems();
-      if(bb){ toast("🫧 비눗방울 터뜨리기!", `${G.total}개 · 높은 건 점프 · ${sec}초`, 2200); yuSay("비눗방울이다~ 다 터뜨려야지 🫧"); }
+      if(cr){ toast("🦀 꽃게 대탈출!", `${G.total}마리 · 가까이 가면 옆으로 도망가요 · ${sec}초`, 2800); yuSay("꽃게가 수조에서 탈출했다!! 🦀"); }
+      else if(bb){ toast("🫧 비눗방울 터뜨리기!", `${G.total}개 · 높은 건 점프 · ${sec}초`, 2200); yuSay("비눗방울이다~ 다 터뜨려야지 🫧"); }
       else { toast("🌠 별똥별 줍기!", `${G.total}개 · 높은 건 점프 · ${sec}초`, 2200); yuSay("별이 떨어졌다! 다 주워야지 🌟"); }
     }
     hud.hidden = false; gameHud();
@@ -2208,7 +2274,7 @@ export function start(api){
     if(G.type === "hide") h = G.phase === "seek" ? `${G.hint || "🔎 찾는 중"} ${tm}` : "🙈 아빠 숨는 중";
     if(G.type === "swim") h = G.phase === "race" ? `🏊‍♀️ 끝까지 먼저! ${tm}` : "🏊‍♀️ 준비…";
     if(G.type === "tag") h = G.phase === "run" ? `🏃 아빠 잡기! ${tm}` : "🏃 준비…";
-    if(COL.has(G.type)) h = `${G.type === "bubble" ? "🫧" : "🌟"} ${G.n} / ${G.total} ${tm}`;
+    if(COL.has(G.type)) h = `${G.type === "crab" ? "🦀" : G.type === "bubble" ? "🫧" : "🌟"} ${G.n} / ${G.total} ${tm}`;
     if(G.type === "arcade") h = G.phase === "go" ? `🕹️ ${G.n * 100}점 ${tm}` : "🕹️ 준비…";
     if(G.type === "futsal") h = `⚽ ${G.goals} 골 ${tm}`;
     if(G.type === "freeze") h = G.phase === "look" ? `🧊 얼음! 움직이지 마 ${tm}` : "😱 아빠다!";
@@ -2329,10 +2395,13 @@ export function start(api){
         if(G.miss >= 3 || t > G.until) pongEnd(); else later(1000, serve); }
       else if(b.dir === "out" && u >= 1){ if(t > G.until) pongEnd(); else serve(); } }
     if((G?.type === "claw" || G?.type === "tuho") && G.phase === "aim"){ const v = Math.max(0, t - G.t0) / (1150 * G.spd); G.pos = (1 - Math.cos(v * Math.PI)) / 2; grillEl.querySelector(".bar i").style.left = (G.pos * 100).toFixed(1) + "%";
-      const lb = G.type === "tuho" ? `남은 화살 ${G.tries} · 넣은 화살 ${G.hit}` : `남은 기회 ${G.tries} · 뽑은 인형 ${G.got.join("") || "없음"}`; if(grillEl.querySelector("b").textContent !== lb) grillEl.querySelector("b").textContent = lb; }
+      const lb = G.type === "tuho" ? BAR[G.kind].lb(G) : `남은 기회 ${G.tries} · 뽑은 인형 ${G.got.join("") || "없음"}`; if(grillEl.querySelector("b").textContent !== lb) grillEl.querySelector("b").textContent = lb; }
     if(G?.type === "grill" && G.phase === "cook"){ const p = Math.max(0, (t - G.t0) / 2600); grillEl.querySelector(".bar i").style.left = (Math.min(1, p) * 100).toFixed(1) + "%";
       const lb = `${G.n + 1}번째 고기 · 완벽 ${G.perfect}`; if(grillEl.querySelector("b").textContent !== lb) grillEl.querySelector("b").textContent = lb; if(p >= 1) flipMeat(true); }
-    if(COL.has(G?.type) && G.phase !== "end" && t > G.until){ G.phase = "end"; yuSay("아깝다~ 조금만 더 빨리! 😢"); toast(`시간 끝! ${G.type === "bubble" ? "🫧" : "🌟"} ${G.n}/${G.total}`, "🔁 버튼으로 다시 해 봐요", 2400); later(1200, () => { endGame(); setup(); renderCard(); }); }
+    if(G?.type === "crab" && G.phase !== "end" && t > (G.mv || 0)){ G.mv = t + 600; let ch = false;   // 게는 옆으로 걷고, 유나가 오면 도망감
+      G.items.forEach(it => { if(it.got || Math.random() < 0.3) return; const near = Math.hypot(st.i - it.i, st.j - it.j) < 2.6, a = near ? Math.atan2(it.i - st.i, it.j - st.j) + (Math.random() - 0.5) * 1.8 : (Math.random() < 0.5 ? 1 : -1) * Math.PI / 2, d = near ? 0.5 : 0.28, ni = it.i + Math.sin(a) * d, nj = it.j + Math.cos(a) * d;
+        if(e.playReach(ni, nj)){ it.i = ni; it.j = nj; ch = true; } }); if(ch) refreshItems(); }
+    if(COL.has(G?.type) && G.phase !== "end" && t > G.until){ G.phase = "end"; yuSay("아깝다~ 조금만 더 빨리! 😢"); toast(`시간 끝! ${G.type === "crab" ? "🦀" : G.type === "bubble" ? "🫧" : "🌟"} ${G.n}/${G.total}`, "🔁 버튼으로 다시 해 봐요", 2400); later(1200, () => { endGame(); setup(); renderCard(); }); }
     gameHud();
   }
   /* 모험: 보물 레이더 · 고양이 · 💬 부름 */
@@ -2605,7 +2674,8 @@ export function start(api){
     if(u.k === "tw_shop"){ shStart(u); return; }
     if(u.k === "s4_film"){ fmOpen(u); return; }
     if(u.k === "mt_list"){ mtList(u); return; }
-    if(u.k === "js_tuho"){ startGame("tuho"); return; }
+    if(BAR_USE[u.k]){ barKind = BAR_USE[u.k]; startGame("tuho"); return; }
+    if(u.k === "mt_crab"){ startGame("crab"); return; }
     if(u.k === "js_seodang"){ sdQuiz(u); return; }
     if(FUN_RIDE[u.k]){ funRide(u); return; }
     if(u.k === "futsal") startGame("futsal");
@@ -2616,7 +2686,8 @@ export function start(api){
   const NPC_AT = {park:{ice:"pk_icecream", kid:"pk_sand"}, town:{aunt:"tw_tteok", gran:"tw_gacha", teach:"tw_bell"},
     fun:{staff:"fn_carousel", cotton:"fn_cotton", clown:"fn_balloon"}, river:{pastor:"rv_pray", fisher:"rv_fish", boatman:"rv_boat", picnic:"rv_picnic"},
     school:{teach:"sc_board", chef:"sc_lunch", coach:"sc_track", classmate:"sc_board", chaplain:"sc_chapel"}, market:{halmi:"mk_veggie", tteok:"mk_tteokjip", fishm:"mk_fish", hotteok:"mk_hotteok"}, court:{coach:"ct_tennis"}, gym:{coach:"gy_race"},
-    mart:{msample:"mt_sample", mcash:"mt_scan", mfood:"mt_hotdog"},
+    mart:{msample:"mt_sample", msample2:"mt_s2", mcash:"mt_scan", mfood:"mt_hotdog"},
+    japan:{jchef:"jp_ramen", jsushi:"jp_sushi", jtako:"jp_tako", jhana:"jp_kingyo", jclerk:"jp_conbini"}, usa:{uwait:"us_burger", uhot:"us_pretzel", ucoach:"us_hoop", usax:"us_busk", ucop:"us_photo"},
     joseon:{jumo:"js_jumak", hunjang:"js_seodang", pojol:"js_drum", yeot:"js_yeot", gat:"js_hat", wang:"js_drum", dol:"js_tuho", soon:"js_neol"}};
   function areaNpcs(f){ const e = E(); if(!e) return; S.npcF = S.npcF || {};
     Object.entries(NPC_AT).forEach(([af, m]) => Object.entries(m).forEach(([k, uk]) => {
@@ -2629,7 +2700,7 @@ export function start(api){
       e.playActor(k, {at, pose:"stand", to:null}); S.npcF[k] = f; S.kidHome = k === "kid" ? at : S.kidHome; }));
   }
   /* 지나다니는 동네 주민 (2026-11-24 감독님 "전체적 동네 사람들… 텅텅 비었어"): 동네마다 몇 명이 놀이 자리 사이를 걸어 다님 */
-  const VIL = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"], VIL_F = {joseon:["jv1", "jv2", "jv3", "jv4", "jv5", "jv6", "jv7"]}, VIL_N = {joseon:7, mart:9, park:9, town:9, fun:10, school:6, market:10, river:9, court:5, gym:6};
+  const VIL = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"], VIL_F = {joseon:["jv1", "jv2", "jv3", "jv4", "jv5", "jv6", "jv7"]}, VIL_SAY_F = {japan:["곤니치와~ 👋 (안녕하세요)", "카와이이! 🥰 (귀여워)", "스미마셍~ 🙇 (실례합니다)", "사쿠라가 키레이~ 🌸 (벚꽃이 예뻐요)"], usa:["Hello! 👋 (안녕!)", "Nice to meet you! 😄 (만나서 반가워)", "Have a nice day! ☀️ (좋은 하루!)", "Excuse me~ 🚶 (실례합니다)"]}, VIL_N = {joseon:7, mart:9, japan:8, usa:9, park:9, town:9, fun:10, school:6, market:10, river:9, court:5, gym:6};
   const VIL_SAY = {v1:["아이고 날씨 좋다~ 🌤️", "운동 삼아 한 바퀴 🚶‍♀️"], v2:["학원 늦겠다! 🏃", "편의점 들렀다 가야지 🍙"], v3:["오늘 회의 몇 시더라 📱", "커피 한 잔 해야지 ☕"],
     v4:["택배 왔어요~ 📦", "다음 집은 어디더라 🤔"], v5:["뭉치야 천천히 가~ 🐕", "산책 좋다 그치? 🐾"], v6:["엄마 저거 사 줘~ 🍭", "나 잡아 봐라~ 😆"],
     v7:["하나 둘! 하나 둘! 💪", "오늘 만 보 걸었다 👟"], v8:["과제 언제 하지… 📚", "여기 사진 예쁘다 📸"], v9:["우리 아기 잘 잔다 👶", "장 보러 가야지 🛒"], v10:["유나야 안녕~ 👋", "숙제 했어? 😆"],
@@ -2655,7 +2726,7 @@ export function start(api){
         if(q < 3 && an.length && Math.random() < 0.6){ const p = pick(an); ti = p[0] + (Math.random() - 0.5) * 1.6; tj = p[1] + (Math.random() - 0.5) * 1.6; if(Math.hypot(ti - a.i, tj - a.j) > 7) continue; }
         else { const ang = far ? Math.atan2(v.home[0] - a.i, v.home[1] - a.j) + (Math.random() - 0.5) : Math.random() * PI * 2, d = 1.2 + Math.random() * 3.5; ti = a.i + Math.sin(ang) * d; tj = a.j + Math.cos(ang) * d; }
         if(clearLine(a.i, a.j, ti, tj)){ e.playActor(k, {to:[ti, tj], spd:0.7 + Math.random() * 0.45}); break; } }
-      if(Math.random() < 0.12 && Math.hypot(st.i - a.i, st.j - a.j) < 9) later0(700, () => npcSay("@" + k, pick(VIL_SAY[k]), 2300)); }
+      if(Math.random() < 0.12 && Math.hypot(st.i - a.i, st.j - a.j) < 9) later0(700, () => npcSay("@" + k, pick(VIL_SAY_F[st.floor] || VIL_SAY[k]), 2300)); }
   }
   function kidWander(st){   // 연재는 놀이터를 왔다 갔다
     if(st.floor !== "park" || !S.kidHome || G || (Q && curStep()?.talk === "@kid") || now() < (S.kidNext || 0)) return; S.kidNext = now() + 7000 + Math.random() * 6000;
@@ -2863,14 +2934,16 @@ export function start(api){
       if(inR) now1.add(key); }
     hot = now1; hotF = st.floor;
   }
-  function walkTo(t){ const f = t.to; sfx("blip"); const ts = f === "joseon" || S.floor === "joseon";
-    endGame(); pendingFloor = f; hot = null; fade.textContent = `${isHome(f) ? "🏡" : isArea(f) ? AREA[f].e : "🏢"} ${FL[f].name}`; fade.classList.toggle("ts", ts); fade.classList.add("on");
+  function walkTo(t){ const f = t.to; sfx("blip"); const ts = f === "joseon" || S.floor === "joseon", fl = FLY[f] || FLY[S.floor];
+    endGame(); pendingFloor = f; hot = null; fade.textContent = `${isHome(f) ? "🏡" : isArea(f) ? AREA[f].e : "🏢"} ${FL[f].name}`; fade.classList.toggle("ts", ts); fade.classList.toggle("fly", !!fl); fade.classList.add("on");
+    if(fl){ const out = !!FLY[f], A = out ? "🇰🇷 서울" : fl.city, B2 = out ? fl.city : "🇰🇷 서울", t0 = now(), n = 8; clearInterval(S.tsIv);   // 비행기가 점선을 따라 날아감
+      S.tsIv = setInterval(() => { const u = Math.min(1, (now() - t0) / 1650), k = Math.round(u * n); fade.textContent = u < 1 ? `${A} ${"·".repeat(k)}✈️${"·".repeat(n - k)} ${B2}` : out ? `${fl.e} ${fl.name} 도착!` : "🏢 한국 크레용 타워 도착!"; if(u >= 1 || !live) clearInterval(S.tsIv); }, 60); sfx("star"); }
     if(ts){ const to = f === "joseon" ? 1796 : 2026, from = f === "joseon" ? 2026 : 1796, t0 = now(); clearInterval(S.tsIv);   // 연도가 주르륵 넘어감
       S.tsIv = setInterval(() => { const u = Math.min(1, (now() - t0) / 1250), y = Math.round(from + (to - from) * (1 - (1 - u) ** 3)); fade.textContent = u < 1 ? `⏳ ${y}년` : f === "joseon" ? "⏳ 조선 시대 한양" : "🏢 2026년 크레용 타워"; if(u >= 1 || !live) clearInterval(S.tsIv); }, 40); sfx("star"); }
     E()?.playSet({spawn:t.spawn, freeze:true});
-    if(ts && f !== "joseon") yuSay("2026년으로 돌아가자~ ⏳", 1400); else if(isArea(f)) yuSay(pick(AREA_GO[f] || ["가 보자~ 😆"]), 1400);
+    if(fl && !FLY[f]) yuSay("한국으로 돌아가자~ ✈️", 1400); else if(ts && f !== "joseon") yuSay("2026년으로 돌아가자~ ⏳", 1400); else if(isArea(f)) yuSay(pick(AREA_GO[f] || ["가 보자~ 😆"]), 1400);
     else if(t.f === "lobby") yuSay(pick(["집에 가자~ 🏡", "우리 집 가야지! 🏡"]), 1400); else if(f === "lobby") yuSay(pick(["아빠 회사 가자! 🏢", "타워 가야지~ 🏢"]), 1400);
-    setTimeout(() => { if(live) api.goFloor(f); }, ts ? 1500 : 380);
+    setTimeout(() => { if(live) api.goFloor(f); }, ts ? 1500 : fl ? 1900 : 380);
     setTimeout(() => { if(live && pendingFloor === f){ pendingFloor = null; fade.classList.remove("on"); E()?.playSet({freeze:false}); } }, 9000);
   }
 
@@ -2881,7 +2954,9 @@ export function start(api){
       if(G?.type === "tennis" && fid !== "court") endGame();
       if(G?.type === "squirt" && fid !== "roof") endGame();   // 옥상 떠나면 공놀이 끝
       if(G?.type === "race" && fid !== "gym") endGame();
-      if(G?.type === "tuho" && fid !== "joseon") endGame();
+      if(G?.type === "tuho" && fid !== BAR[G.kind]?.f) endGame();
+      if(G?.type === "crab" && fid !== "mart") endGame();
+      if(FLY[fid]) later0(900, () => { if(S.floor !== fid) return; toast(`${FLY[fid].e} ${FLY[fid].name}에 도착!`, FLY[fid].tip, 3000); later0(3800, () => { if(S.floor === fid && !G && !S.busy) yuSay(FLY[fid].hi, 2400); }); });
       if(fid === "joseon") later0(900, () => { if(S.floor !== "joseon") return; const cur = S.st?.fit || "base";   // 조선에서는 한복 (나오면 원래 옷)
         if(cur !== "hanbok"){ S.tsFit = cur; E()?.playOutfit?.("hanbok"); sfx("star"); E()?.playEmote?.("yu", "✨", 1400); }
         toast("⏳ 여기는 조선 시대!", "한복으로 갈아입었어요 · 홍살문으로 돌아가요", 3000);
@@ -2937,7 +3012,7 @@ export function start(api){
         if(mode === "swing"){ act.querySelector("span").textContent = "🎾"; act.querySelector("b").textContent = "강타!"; }
         if(mode === "serve"){ act.querySelector("span").textContent = "🎾"; act.querySelector("b").textContent = "서브!"; }
         if(mode === "grab"){ act.querySelector("span").textContent = "🪝"; act.querySelector("b").textContent = "뽑기!"; }
-        if(mode === "tuho"){ act.querySelector("span").textContent = "🏹"; act.querySelector("b").textContent = "던지기!"; }
+        if(mode === "tuho"){ act.querySelector("span").textContent = BAR[G.kind].btn[0]; act.querySelector("b").textContent = BAR[G.kind].btn[1]; }
         if(mode === "land"){ act.querySelector("span").textContent = "⚓"; act.querySelector("b").textContent = "내리기"; }
         if(mode === "bboost"){ act.querySelector("span").textContent = "💨"; act.querySelector("b").textContent = "부스터!"; }
         if(mode === "dcatch"){ act.querySelector("span").textContent = "🙌"; act.querySelector("b").textContent = "받기!"; }
