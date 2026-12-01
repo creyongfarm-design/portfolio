@@ -175,7 +175,7 @@ ul.tl form.tdEd{display:grid;gap:6px} ul.tl form.tdEd div{display:flex;gap:6px} 
 .tadd button{border:0;background:var(--amber);color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer}
 .tadd[hidden]{display:none}
 /* 자비스 (v132~133): 할 일 판 오른쪽 위 '자비스' 버튼 → 화면 가득 자비스 */
-.today{position:relative} .today .th{padding-right:96px;min-height:34px}
+.today{position:relative} .today .th{min-height:34px}   /* 자비스 버튼은 2026-12-02 감독님 "공포이면 그냥 없애"로 숨김. 진짜 자비스는 맥스튜디오 localhost:8850 */
 .jvb{position:absolute;top:13px;right:16px;display:inline-flex;align-items:center;gap:8px;min-height:34px;border:0;border-radius:999px;padding:0 14px 0 12px;background:#2A2A28;color:#FAF7F2;font:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .jvb:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .jveq{display:inline-flex;align-items:center;gap:2.5px;height:14px}
@@ -568,7 +568,7 @@ footer{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 16p
   </div>
 
   <section class="today" id="today" aria-label="오늘 할 일">
-    <div class="th"><div class="td" id="tdDate"></div><div class="tp" id="tdProg"></div><div class="tnote" id="tdNote"></div><button type="button" class="jvb" id="jvBtn" aria-pressed="false"><span class="jveq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="jvBtnT">자비스</span></button></div>
+    <div class="th"><div class="td" id="tdDate"></div><div class="tp" id="tdProg"></div><div class="tnote" id="tdNote"></div><button type="button" class="jvb" id="jvBtn" aria-pressed="false" hidden style="display:none"><span class="jveq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="jvBtnT">자비스</span></button></div>
     <div class="tbar" id="tdBar" hidden><i></i></div>
     <div class="week" id="tdWeek"></div>
     <ul class="tl" id="tdList"></ul>
@@ -3110,7 +3110,7 @@ const REPLY = {
   start: ["네 알겠습니다!", "넵 바로 할게요 💪", "알겠습니다 대표님 🙌", "네, 시작할게요!", "오케이, 가 보죠 🔥"],
   thanks:["감사합니다 대표님 😊", "대표님도 고생 많으셨어요", "헤헤 감사해요!", "오늘도 고생하셨어요 🙏"],
   cheer: ["화이팅! 💪", "아자아자!", "파이팅입니다 🔥", "가 보자고요!"],
-  leave: ["넵 정리하고 들어갈게요 🙌", "앗싸 칼퇴 😆", "네 대표님도 얼른 들어가세요!", "감사합니다, 내일 봬요 👋"],
+  leave: ["마음만 받을게요, 이것만 끝내고요 🙏", "대표님 먼저 들어가세요!", "조금만 더 하고 갈게요 💪", "앗 감사합니다 😆"],
   meal:  ["와 감사합니다! 🙌", "넵 맛있게 먹고 올게요 🍚", "앗싸 😆", "네 대표님도 맛있게 드세요!"],
   rest:  ["네 조금만 쉬다 할게요 😌", "감사합니다 대표님 🙏", "넵 숨 좀 돌릴게요"],
   hi:    ["안녕하세요 대표님! 😊", "오셨어요? 👋", "좋은 하루예요 대표님!"],
@@ -3152,6 +3152,7 @@ const TOWER_NOTES = [
   "막내(숏폼 편집 막내)와 인턴(제작 인턴), MZ 직원 두 명은 2026-12-01에 대표님이 내보내서 이제 타워에 없다. 대표님은 이 둘을 '신입'이라고도 부른다",
   "밤 22시부터 아침 7시까지는 일이 없는 PD는 퇴근하고, 작업 중이거나 대표님 확인을 기다리는 PD만 자리에 남는다",
   "노라 이사님은 대표님 아내, 유나는 대표님 딸(10살)이다",
+  "대표님은 PD들한테 농담을 자주 한다. 퇴근하라거나 쉬라고 하면 고마워하면서 하던 일은 마무리하고 가겠다는 식으로 가볍게 받고, 장난이면 장난으로 받아친다 (대표님이 '여긴 가짜 세상이라 퇴근이 없다'고 농담한 적 있음)",
   "PD들은 클로드가 맡아 움직이는 직원이고, 이 말풍선 대답만으로는 실제 일이 진행되거나 상태가 바뀌지 않는다",
 ];
 const ST_KO = {working: "작업 중", review: "대표님 확인 기다림", scheduled: "예약 걸어 둠", done: "끝냄", idle: "대기"};
@@ -3183,7 +3184,8 @@ ${past.map(x => `${x.who}: ${x.t}`).join("\n") || "(없음)"}
 대표님이 방금 한 말: "${s}"
 
 대답하는 법:
-- 먼저 말뜻을 정확히 읽어. 묻는 말이면 위에 적힌 사실로 답하고, 적힌 데 없으면 모른다고 솔직히 말해.
+- 먼저 말뜻을 정확히 읽어. 묻는 말이면 위에 있는 사실로 답해. 모르는 건 지어내지 말고 사람이 말하듯 "그건 잘 모르겠어요"라고 해 ("적힌 게 없다" 같은 말은 쓰지 마).
+- 대표님 말을 그대로 따라 하지 말고, 그 말에 맞는 내용으로 대답해. 누구 얘기인지, 무슨 일 얘기인지가 대답에 드러나게.
 - 앞에 오간 말에 이어지는 말이면 ("왜 안 해?" 같은) 앞말과 이어서 답해.
 - 시키는 말이면 무슨 말인지 알아들은 게 드러나게 받아. 다만 말풍선일 뿐이니 실제로 일을 끝냈다고 꾸미지 마.
 - 농담·푸념·걱정이면 사람답게 받아쳐. 무조건 "네 알겠습니다"만 하지 마.
@@ -3207,7 +3209,7 @@ async function pdReply(text, who, done){
       replySay(p, tx, n * 650);
     });
   };
-  if(k && replyPlain(s)){ replyNote("대표님", s); return canned(); }   // 짧고 뻔한 말은 클로드 안 부르고 바로
+  if(k && replyPlain(s) && (!SAMPLE || !["leave", "rest"].includes(k))){ replyNote("대표님", s); return canned(); }   // 짧고 뻔한 말(인사·고마움·응원·시작)은 클로드 안 부르고 바로. 퇴근·쉬라는 말은 뜻을 읽고 대답
   const crew = replyCrew(1);
   if(!SAMPLE || replyBusy){ replyNote("대표님", s); if(k || group) canned(); else if(crew[0]) replySay(crew[0], "네, 메모 남겨 둘게요 📝", 0); return; }
   replyBusy = true;

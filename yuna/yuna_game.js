@@ -1378,6 +1378,13 @@ export function start(api){
   function setChar(k){ if((S.char || "yu") === k) return; if(S.busy || S.boat){ toast("지금 하는 놀이가 끝나면 바꿀 수 있어요", "", 1400); return; }
     endGame(); if(Q){ E()?.playActor("fr", null); Q = null; setCarry(""); } S.goto = null; fitP.hidden = true; S.char = k; rec.char = k; save(); E()?.playChar?.(k); E()?.playOutfit?.(k === "yu" ? (rec.fit || "base") : (rec.cfit?.[k] || "base")); setup(); renderCard(); openList("q"); sfx("star");
     toast(`${CH[k].e} ${ro(CH[k].full)} 놀아요`, "놀이 · 보물 찾기를 할 수 있어요", 2200, true); }
+  /* 검수용 손잡이 (qa/yuna_qa.mjs가 씀, 2026-12-01 감독님 "검토하고 버그잡고 잘 돌아가게"): 놀이 자리로 바로 가서 시작시키고 상태를 읽음. 게임 진행에는 영향 없음 */
+  window.yunaQA = {
+    plays:() => PLAYS.map(p => p.slice(0, 4)),
+    uses:f => (USE[f] || []).map(u => ({k:u.k, at:u.at, lb:(USE_LB[u.k] || ACTS[u.k]?.lb || [])[1] || u.k})),
+    state:() => ({floor:S.floor, busy:!!S.busy, game:G ? G.type : null, phase:G ? G.phase || "" : "", sushi:!!S.sushi, bike:!!S.bike, boat:!!S.boat, race:!!S.race, quest:Q ? Q.id : null, carry:carry || ""}),
+    use:(f, k) => { const u = (USE[f] || []).find(x => x.k === k), e = E(); if(!u || !e || S.floor !== f) return false; e.playSet({pos:[u.at[0], u.at[1], u.h ?? 0]}); useIt(u); return true; },
+    end:() => { try { if(S.boat) landBoat(); if(S.bike) offBike(); endGame(); } catch(e){ return String(e); } return ""; }};
   function goPlay(pl){ const [f, k, em, nm, where] = pl; panel.hidden = true; if(S.busy && !S.boat && !S.bike){ toast("지금 하는 놀이가 끝나면 갈 수 있어요", "", 1400); return; } if(S.boat) landBoat(); if(S.bike) offBike();
     endGame(); if(Q){ E()?.playActor("fr", null); Q = null; setCarry(""); } S.goto = {f, k, em, nm, where}; renderCard();
     if(S.floor === f) setup(); else if(AREA[f]){ sfx("blip"); walkTo({f:S.floor, to:f, spawn:AREA[f].spawn}); } else ride(f); }   // 타워 층(4층 세트장)은 엘리베이터로
@@ -1921,8 +1928,9 @@ export function start(api){
     G.b = {p:p0, v, by:"yu", nb:0, serve:true, kind:fast ? "drive" : "safe", pw:fast, pf:gr === "perfect", poor}; G.phase = "rally"; e.playSet({freeze:false}); sfx(fast ? "boost" : "pick");
     tmShow(gr, TN_TM[gr], auto ? "공이 맨 위일 때 한 번 더 누르기" : ""); if(gr === "perfect") G.perf = (G.perf || 0) + 1; tnRvPlan(); }
   /* 벽치기: 유나가 스스로 공을 떨어뜨려 침 */
-  function tnFeed(){ const e = E(); if(G?.type !== "tennis" || G.rv !== "wall" || !e) return; const st = S.st; G.phase = "feed"; G.b = null; G.rally = 0;
-    e.playTBall([st.i + 0.25, st.j - 0.25, 0.9, 0.075]); later(700, () => { if(G?.phase !== "feed") return; const s2 = S.st, p0 = [s2.i + 0.25, s2.j - 0.3, 0.75]; tnShot(p0, true); }); }
+  function tnFeed(){ const e = E(); if(G?.type !== "tennis" || G.rv !== "wall" || !e) return; const st = S.st; if(!st){ later(300, tnFeed); return; }   // 층을 막 옮겨 유나 자리를 아직 못 받았으면 잠깐 뒤에 (2026-12-02 검수에서 여기서 오류)
+    G.phase = "feed"; G.b = null; G.rally = 0;
+    e.playTBall([st.i + 0.25, st.j - 0.25, 0.9, 0.075]); later(700, () => { if(G?.phase !== "feed") return; const s2 = S.st || st, p0 = [s2.i + 0.25, s2.j - 0.3, 0.75]; tnShot(p0, true); }); }
   /* 유나가 침: 버튼으로 고른 샷(강타·로브·드롭) 또는 저절로 막기 */
   /* 타이밍 판정: off = 공이 닿는 범위에 들어오기 몇 ms 전에 눌렀나 (음수 = 들어온 뒤 늦게). 버튼이 반짝일 때 누르면 PERFECT */
   const TN_TM = {perfect:"PERFECT ✨", good:"GOOD 👍", early:"빨라요 ⏩", late:"늦어요 ⏪"};
