@@ -252,7 +252,8 @@ const BADGES = [
   ["tncup", "🏆", "동네 테니스 대회 우승", r => (r.cup?.tennis || 0) >= 1], ["swcup", "🥇", "동네 수영 대회 우승", r => (r.cup?.swim || 0) >= 1],
   ["bumper", "🚗", "범퍼카 대결 1등", r => (r.bumper?.win || 0) >= 1], ["dodge", "🤾", "피구왕 (셋 다 아웃)", r => (r.dodge?.win || 0) >= 1], ["shop", "🍢", "분식집 알바왕 (손님 10명)", r => (r.shop?.bestN || 0) >= 10],
   ["film", "🎬", "영화인 (감독·촬영감독·배우 ⭐)", r => ["dir", "dp", "act"].every(k => r.film?.[k]?.star)], ["film6", "🎞️", "작품 여섯 편 다 찍기", r => Object.keys(r.film?.eps || {}).length >= 6],
-  ["joseon", "⏳", "조선 타임슬립", r => !!r.vis?.joseon], ["tuho", "🏺", "투호 명사수 (다섯 개 중 네 개)", r => (r.tuho || 0) >= 4], ["seodang", "📜", "서당 장원 (세 문제 다 맞히기)", r => (r.sdBest || 0) >= 3]];
+  ["joseon", "⏳", "조선 타임슬립", r => !!r.vis?.joseon], ["tuho", "🏺", "투호 명사수 (다섯 개 중 네 개)", r => (r.tuho || 0) >= 4], ["seodang", "📜", "서당 장원 (세 문제 다 맞히기)", r => (r.sdBest || 0) >= 3],
+  ["mart", "🛒", "장보기 박사 (쪽지 세 가지 다 담기)", r => (r.mtBest || 0) >= 3], ["martfun", "🌭", "마트 한 바퀴 (시식·핫도그·카트)", r => ["mt_sample", "mt_hotdog", "mt_cart"].every(k => r.uses?.[k])]];
 
 const YU_HI = ["안녕하세요! 뭐 해요? 👀", "저 왔어요~ 😆", "우와 이거 뭐예요?", "같이 놀래요? 🥺", "오늘 바빠요?", "저 심심해요~ 😗", "저 보물 찾는 중이에요! ✨", "제 점프 볼래요? 🦘"];
 const RE_ANY = ["유나 왔어? 😊", "오늘도 신났네~ 😆", "이따 같이 놀자!", "엄마는 4층에 계셔 🌈", "옥상 수영장 가 봤어? 🏊‍♀️", "간식 먹었어? 🍪", "뛰지 말고 천천히~ 😅",
@@ -266,6 +267,7 @@ const GREET = {
   wf:["유나 밥 먹었어? 🍚", "유나다~ 같이 놀까? 🎮", "안녕 유나야 😊", "간식 먹으러 왔어? 🍪"],
   s4:["쉿~ 지금 촬영 중이야 🤫", "유나 왔구나! 엄마 저기 계셔 🌈", "우와 유나 오늘 예쁘다 🎀", "카메라 앞에 서 볼래? 🎥"],
   roof:["유나야 햇볕 뜨겁다 🧢", "옥상 바람 시원하지? 🍃", "유나 수영할 거야? 🏊‍♀️", "공 차러 왔어? ⚽"],
+  mart:["유나 장 보러 왔어? 🛒", "시식 코너 가 봤니? 🥟", "오늘 과일이 싸더라~ 🍎", "카트 조심해~ 😄"],
   joseon:["어허, 처음 보는 아이로구나 👀", "옷은 고운데 말투가 낯설구나 😄", "어디서 온 아이인고? 🤔", "한양 구경 왔느냐~ 😊"]};
 const CARRY_RE = e => [`오 ${e} 들고 어디 가?`, `${e} 배달 중이구나! 화이팅 💪`, `우와 ${e} 맛있겠다~`];
 const CAT_RE = ["어머 고양이다! 🐈 귀여워", "고양이가 유나 졸졸 따라가네? 😆", "크레파스 찾았구나! 👏"];
@@ -675,6 +677,7 @@ const AREA = {park:{name:"동네 공원·놀이터", e:"🌳", gate:[15, 21.3], 
   gym:{name:"크레용 스포츠센터", e:"🏊", gate:[0.35, 28.6], spawn:[1.4, 28.6, Math.PI / 2], via:"river"},   // 2026-11-28 감독님 "올림픽 규격으로. 체육관을 만들란 소리잖아": 강변 오른쪽 문 → 50m 수영장
   court:{name:"스포츠센터 테니스장", e:"🎾", gate:[0.35, 13], spawn:[1.3, 13, Math.PI / 2], via:"gym"}};   // 실내 테니스장: 스포츠센터 오른쪽 문
 /* 조선 타임슬립 (2026-12-01 감독님 "지도에서 조선시대 타임슬립 어때… 거기는 조선인거야"): 지도에서만 감. 홍살문(시간의 문)으로 나오면 타워 앞 */
+AREA.mart = {name:"크레용마트", e:"🛒", gate:[17, 23.9], spawn:[17, 21.6, Math.PI], back:[41.5, 28.3, -Math.PI / 2]};   // 2026-12-01 감독님 "우린 마트를 좋아해"
 AREA.joseon = {name:"조선 시대 한양", e:"⏳", gate:[16, 23.8], spawn:[16, 17.8, Math.PI]};
 /* 동네끼리 걸어서 (2026-11-24): 서 → 동 강변 — 공원 — 타워 로비 — 골목 — 시장 · 골목 학교 현관 → 학교 · 골목 버스 정류장 → 놀이공원 */
 /* 지도 정리 (2026-12-01 감독님 "동네공원은 필요없을듯. 옆에 교회에 공원이 있자나. 전통시장도 별로… 학교앞 골목도 괜히 거쳐가서 복잡한 느낌"):
@@ -684,17 +687,19 @@ const LINKS = [
   {f:"lobby", at:ARCH_W, r:0.7, to:"river", spawn:[32.5, 12, -Math.PI / 2]}, {f:"river", at:[33.3, 12], r:0.75, to:"lobby", spawn:BACK_W}, {f:"river", at:[17, 23.3], r:0.55, to:"lobby", spawn:BACK_W},
   {f:"river", at:[33.3, 17.7], r:0.7, to:"gym", spawn:[1.4, 28.6, Math.PI / 2]}, {f:"gym", at:[0.35, 28.6], r:0.7, to:"river", spawn:[32.4, 17.7, -Math.PI / 2]},
   {f:"gym", at:[49.85, 28.6], r:0.7, to:"court", spawn:[1.3, 13, Math.PI / 2]}, {f:"court", at:[0.35, 13], r:0.7, to:"gym", spawn:[48.8, 28.6, -Math.PI / 2]},
-  {f:"lobby", at:ARCH_E, r:0.7, to:"school", spawn:[16, 22.5, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"fun", spawn:[17, 24.5, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"town", spawn:[14, 18.5, Math.PI], pick:1},
+  {f:"lobby", at:ARCH_E, r:0.7, to:"school", spawn:[16, 22.5, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"fun", spawn:[17, 24.5, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"mart", spawn:[17, 21.6, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"town", spawn:[14, 18.5, Math.PI], pick:1},
+  {f:"mart", at:[17, 23.9], r:0.6, to:"lobby", spawn:BACK_E},
   {f:"school", at:[16, 23.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"fun", at:[17, 25.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"town", at:[14, 19.3], r:0.55, to:"lobby", spawn:BACK_E},
   {f:"town", at:[4.2, 3.1], r:0.5, to:"school", spawn:[16, 22.5, Math.PI]},
   {f:"joseon", at:[16, 23.8], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]}];
 const BUS = {f:"town", at:[21.0, 14.4], to:"fun"};   // 골목 버스 정류장에서 버튼으로 타고 감   // 2026-11-24 감독님 "학교도 만들든가 사립초" · 골목 학교 정문으로 들어감   // 놀이공원은 골목 버스 정류장에서 버스로 (나갈 때도 버스로 골목)
-const AREA_S = {park:"공원", town:"골목", fun:"놀이공원", school:"학교", market:"시장", river:"강변", gym:"스포츠센터", court:"테니스장", joseon:"조선"};
+const AREA_S = {park:"공원", town:"골목", fun:"놀이공원", school:"학교", market:"시장", river:"강변", gym:"스포츠센터", court:"테니스장", joseon:"조선", mart:"마트"};
 Object.entries(AREA).forEach(([k, a]) => FL[k] = {name:a.name, s:AREA_S[k]});
 const flS = f => FL[f].s || FL[f].name.split(" ")[0];
 TREASURE.park = [["🦆","꽥꽥 오리"],["🍂","단풍잎"],["🫧","비눗방울"],["🐿️","다람쥐",1],["🪺","새 둥지",1],["🌰","도토리"]];
 TREASURE.town = [["✏️","연필"],["🍢","어묵"],["🎫","뽑기 쿠폰"],["🚌","버스 카드"],["⭐","반짝 스티커",1],["🔔","학교 종",1]];
-Object.assign(SEED, {park:83, town:89, fun:97, school:101, market:103, river:107, court:109, gym:113, joseon:127});
+Object.assign(SEED, {park:83, town:89, fun:97, school:101, market:103, river:107, court:109, gym:113, joseon:127, mart:131});
+TREASURE.mart = [["🥛","우유"],["🍪","과자"],["🧀","치즈"],["🧾","영수증"],["🎈","풍선",1],["🎟️","경품 응모권",1]];
 TREASURE.joseon = [["🪙","엽전"],["🩴","짚신"],["🖌️","붓"],["🪭","부채"],["🎎","노리개",1],["👑","임금님 옥새",1]];
 TREASURE.fun = [["🎈","풍선"],["🎟️","자유이용권"],["🍿","팝콘"],["🧸","인형 경품"],["🎠","목마 열쇠고리",1],["🎆","불꽃 티켓",1]];
 TREASURE.school = [["✏️","몽당연필"],["📒","받아쓰기 공책"],["🍎","선생님 사과"],["🎵","리코더"],["📖","어린이 성경",1],["🏅","칭찬 메달",1]];
@@ -704,8 +709,8 @@ TREASURE.court = [["🎾","테니스공"],["🧢","선캡"],["🥤","이온음�
 TREASURE.river = [["🦆","오리"],["🪨","납작 돌"],["🌸","벚꽃잎"],["🐟","물고기"],["🔔","작은 종",1],["🪁","연 꼬리",1]];
 const isArea = f => f in AREA;
 /* 공원 · 골목 모듈은 따로 불러옴 (없거나 늦어도 게임은 돌아감). 물건 쓰기 키는 앞에 pk_ / tw_ */
-const AREA_MOD = {}, PFX = {park:"pk_", town:"tw_", fun:"fn_", school:"sc_", market:"mk_", river:"rv_", court:"ct_", gym:"gy_", joseon:"js_"};
-Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET).catch(() => {}), import("./floor3d_river.js").then(m => AREA_MOD.river = m.RIVER).catch(() => {}), import("./floor3d_school.js").then(m => AREA_MOD.school = m.SCHOOL).catch(() => {}), import("./floor3d_fun.js").then(m => AREA_MOD.fun = m.FUN).catch(() => {}), import("./floor3d_park.js").then(m => AREA_MOD.park = m.PARK).catch(() => {}), import("./floor3d_town.js").then(m => AREA_MOD.town = m.TOWN).catch(() => {}), import("./floor3d_gym.js").then(m => AREA_MOD.gym = m.GYM).catch(() => {}), import("./floor3d_court.js").then(m => AREA_MOD.court = m.COURT).catch(() => {}), import("./floor3d_joseon.js").then(m => AREA_MOD.joseon = m.JOSEON).catch(() => {})]).then(() => {
+const AREA_MOD = {}, PFX = {park:"pk_", town:"tw_", fun:"fn_", school:"sc_", market:"mk_", river:"rv_", court:"ct_", gym:"gy_", joseon:"js_", mart:"mt_"};
+Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET).catch(() => {}), import("./floor3d_river.js").then(m => AREA_MOD.river = m.RIVER).catch(() => {}), import("./floor3d_school.js").then(m => AREA_MOD.school = m.SCHOOL).catch(() => {}), import("./floor3d_fun.js").then(m => AREA_MOD.fun = m.FUN).catch(() => {}), import("./floor3d_park.js").then(m => AREA_MOD.park = m.PARK).catch(() => {}), import("./floor3d_town.js").then(m => AREA_MOD.town = m.TOWN).catch(() => {}), import("./floor3d_gym.js").then(m => AREA_MOD.gym = m.GYM).catch(() => {}), import("./floor3d_court.js").then(m => AREA_MOD.court = m.COURT).catch(() => {}), import("./floor3d_joseon.js").then(m => AREA_MOD.joseon = m.JOSEON).catch(() => {}), import("./floor3d_mart.js").then(m => AREA_MOD.mart = m.MART).catch(() => {})]).then(() => {
   Object.entries(AREA_MOD).forEach(([f, M]) => { if(!M) return;
     try {
       SEATS[f] = (M.seats || []).map(x => x.k === "swing" ? {...x, swing:0.42} : x);
@@ -716,9 +721,9 @@ Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET)
     } catch(e){ console.warn("동네 연결", f, e); } });
 });
 /* 동네 놀이 (ACTS 형식. give = 끝나면 손에 듦, anim = 도는 동안 소품 움직임) */
-const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
-const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
-const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang"]);
+const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
+const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
+const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list"]);
 const AREA_PLAY = ["tw_gacha", "tw_slime", "tw_tteok", "tw_fishcake", "tw_bungeo", "tw_store", "tw_bell"];
 const GACHA = [["🦖", "공룡 피규어"], ["🦄", "유니콘 키링"], ["🐰", "토끼 지우개"], ["💍", "반짝 반지"], ["🚀", "로켓 팽이"], ["🧸", "곰돌이 자석"], ["🌈", "무지개 스티커"], ["👑", "황금 왕관 캡슐", 1]];
 const QUIZ = [["사과는 영어로?", ["🍎 애플", "🍌 바나나", "🍇 그레이프"], 0], ["3 + 4 = ?", ["6", "7", "8"], 1], ["무지개는 몇 가지 색?", ["5가지", "6가지", "7가지"], 2],
@@ -800,6 +805,18 @@ Object.assign(ACTS, {
   tw_bungeo:{ms:3400, pose:"drink", lb:["🐟", "붕어빵"], say:"붕어빵 3개요! 팥으로요 🐟", fx:["🐟", "♨️"], done:"🐟 붕어빵 사 먹기", end:"따끈따끈 🐟", give:["🐟"]},
   tw_store:{ms:3000, pose:"drink", lb:["🏪", "편의점"], say:"뭐 먹지~ 🤔", fx:["🍙", "🥛", "🍫"], done:"🏪 골목 편의점 간식", end:"아빠한텐 비밀 😋", give:["🍙", "🥛", "🍫", "🍬"]}});
 Object.assign(USE_LB, {gy_race:["🏊", "50m 수영 시합"], ct_tennis:["🎾", "테니스 치기"], ct_wall:["🧱", "벽치기 연습"], squirt:["💦", "물총 싸움"]});
+/* 크레용마트 놀이 (2026-12-01) */
+const MT_ = () => AREA_MOD.mart;
+Object.assign(ACTS, {
+  mt_sample:{ms:4200, pose:"drink", lb:["🥟", "시식 코너"], say:"이모 하나만 먹어 봐도 돼요? 🥟", fx:["🥟", "😋", "♨️"], mid:"하나만 더요… 진짜 마지막! 🤭", done:"🥟 마트 시식 코너", end:"엄마 이거 사자~ 🛒", npc:["@msample", "뜨거우니까 호~ 불어 먹어 😊"]},
+  mt_toy:{ms:4500, pose:"play", lb:["🧸", "장난감 나라"], say:"우와 곰돌이 엄청 크다! 🧸", fx:["🧸", "🤖", "🎈"], mid:"이거 하나만… 딱 하나만 🥺", done:"🧸 장난감 나라 구경", end:"생일 선물로 찜! 🎁"},
+  mt_hotdog:{ms:4200, pose:"drink", lb:["🌭", "푸드코트"], say:"핫도그 하나 주세요! 🌭", fx:["🌭", "🥤", "🍕"], mid:"케첩 듬뿍~ 🍅", done:"🌭 푸드코트 핫도그", end:"마트는 이 맛에 오지 😋", give:["🌭"], npc:["@mfood", "양파 많이 넣어 줄게요~ 🌭"]},
+  mt_ice:{ms:3600, pose:"harvest", lb:["🍦", "아이스크림 고르기"], say:"무슨 맛 고르지… 🍦", fx:["🍦", "🍓", "🍫"], mid:"손 시려! 빨리 골라야 돼 🥶", done:"🍦 냉동고 아이스크림", end:"역시 딸기맛이지 🍓", give:["🍦"]},
+  mt_fruit:{ms:3800, pose:"play", lb:["🍉", "수박 고르기"], say:"통통~ 잘 익었나? 🍉", fx:["🍉", "👂", "✨"], mid:"통! 통! 소리가 맑아 😆", done:"🍉 수박 두드려 고르기", end:"이게 제일 달 거야! 🍉"},
+  mt_scan:{ms:5200, pose:"cook", count:true, lb:["🧾", "계산대 삑삑"], say:"제가 찍어 볼래요! 삑~ 🧾", fx:["🧾", "💳"], done:"🧾 계산대 바코드 찍기", end:"봉투 필요하세요? 😎", npc:["@mcash", "꼬마 계산원이네~ 잘한다 👏"]},
+  mt_cart:{ms:10500, pose:"squat", raw:true, lb:["🛒", "카트 썰매"], say:"카트 출발~!! 🛒", fx:["🛒", "💨", "😆"], mid:"코너 돈다~ 꺅!! 😆", done:"🛒 카트 타고 한 바퀴", end:"엄마한테는 비밀이야 🤫",
+    fn:sec => { const p = MT_()?.cart?.at?.(Math.min(1, sec / 10)); return p && [p[0], p[1], 0.72, p[2], 0]; }, anim:t => { if(t === 0) MT_()?.cart?.park?.(); }}});
+const MT_ITEMS = [["🥛", "우유"], ["🥚", "달걀"], ["🍎", "사과"], ["🍜", "라면"], ["🧻", "휴지"], ["🍪", "과자"], ["🥬", "배추"], ["🐟", "생선"], ["🧃", "주스"], ["🍞", "식빵"], ["🧀", "치즈"], ["🍌", "바나나"]];
 /* 조선 타임슬립 마을 놀이 (2026-12-01) */
 const JS_ = () => AREA_MOD.joseon;
 Object.assign(ACTS, {
@@ -816,8 +833,11 @@ Object.assign(ACTS, {
 const JQ = [["하늘 천(天) 다음에 오는 글자는?", ["따 지(地)", "물 수(水)", "불 화(火)"], 0], ["한글을 만드신 임금님은?", ["세종대왕", "태조 이성계", "광개토대왕"], 0], ["조선 시대 아이들이 글을 배우던 곳은?", ["서당", "피시방", "키즈카페"], 0],
   ["선비가 머리에 쓰는 것은?", ["갓", "헬멧", "야구 모자"], 0], ["조선의 수도 한양은 지금의 어디?", ["서울", "부산", "제주"], 0], ["조선 시대에 쓰던 돈은?", ["엽전", "신용카드", "게임 머니"], 0],
   ["거북선으로 유명한 장군은?", ["이순신", "강감찬", "을지문덕"], 0], ["임금님이 사는 집은?", ["궁궐", "아파트", "주막"], 0], ["조선 시대에 먼 길을 갈 때 탄 것은?", ["말", "지하철", "비행기"], 0]];
-Object.assign(USE_LB, {js_tuho:["🏺", "투호"], js_seodang:["📜", "서당 공부"], s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
+Object.assign(USE_LB, {mt_list:["📝", "엄마 심부름"], js_tuho:["🏺", "투호"], js_seodang:["📜", "서당 공부"], s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
 const AREA_NPC_TALK = {
+  msample:[["이모 이거 무슨 만두예요?", "고기 왕만두! 방금 구워서 따끈해 🥟", "하나만 더 주세요!"], ["이모 시식은 몇 개까지 돼요?", "원래 하나인데… 유나는 둘! 쉿 🤫", "이모 최고!"]],
+  mcash:[["언니 그거 삑 소리 어떻게 나요?", "여기 줄무늬를 빨간 불에 대면 삑! 😊", "저도 해 볼래요!"], ["오늘 사람 많아요?", "토요일이라 엄청 많아~ 정신없네 😵", "힘내세요!"]],
+  mfood:[["제일 잘 나가는 게 뭐예요?", "핫도그랑 피자! 둘 다 먹는 사람이 제일 많아 😆", "저도 둘 다요!"], ["양파 많이 넣어도 돼요?", "그럼~ 기계 돌려서 듬뿍 넣어 🧅", "야호!"]],
   jumo:[["주모! 여기 뭐가 제일 맛있어요?", "장국밥이 으뜸이지~ 한 그릇 말아 줄까? 🍲", "곱빼기로요!"], ["주모, 떡볶이는 없어요?", "떡… 볶이? 그런 음식은 처음 듣는구먼 🤔", "아… 아직 없구나 😅"]],
   hunjang:[["훈장님 뭐 가르치세요?", "천자문이니라. 하늘 천 따 지~ 📜", "검을 현 누를 황!"], ["훈장님 숙제 없애 주시면 안 돼요?", "허허 공부에는 왕도가 없느니라 😌", "조선에도 숙제가 있구나… 😭"]],
   pojol:[["아저씨 뭐 지키세요?", "궁궐을 지키는 중이다. 수상한 자는 못 지나간다! 🛡️", "저 수상한 사람 아니에요!"], ["그 방에 붙은 그림 저 닮았죠?", "음…? 분홍 댕기… 설마 네가?! 😳", "아니에요 아니에요~ 🏃‍♀️"]],
@@ -944,7 +964,10 @@ BGM.home4 = {...BGM.home1, bpm:76};
 const isHome = f => /^home\d$/.test(f || "");
 /* 집 오가는 길: 로비 횡단보도 건너편 ↔ 집 대문, 집 계단. 들어올 때만 (스폰 자리가 바로 옆이라) */
 const AREA_GO = {park:["놀이터 가자~ 🛝", "공원 산책 가야지 🌳"], town:["문방구 구경 가자~ ✏️", "떡볶이 먹으러 가자! 🍢"], fun:["놀이공원이다!!! 🎡", "회전목마 타러 가자~ 🎠"],
-  school:["학교 가자~ 🏫", "우리 교실 보여 줄게! ✏️"], market:["시장 구경 가자~ 🧺", "호떡 먹으러 가자! 🥞"], river:["강가 산책 가자~ 🌊", "연 날리러 가자! 🪁"], gym:["수영하러 가자~ 🏊", "50m 시합 하자! 🏁"], court:["테니스 치러 가자~ 🎾", "아빠랑 한 게임! 🎾"], joseon:["타임슬립이다!! ⏳", "조선 시대로 출발~ ⏳"]};
+  school:["학교 가자~ 🏫", "우리 교실 보여 줄게! ✏️"], market:["시장 구경 가자~ 🧺", "호떡 먹으러 가자! 🥞"], river:["강가 산책 가자~ 🌊", "연 날리러 가자! 🪁"], gym:["수영하러 가자~ 🏊", "50m 시합 하자! 🏁"], court:["테니스 치러 가자~ 🎾", "아빠랑 한 게임! 🎾"], joseon:["타임슬립이다!! ⏳", "조선 시대로 출발~ ⏳"], mart:["마트 가자~ 🛒", "시식 코너부터 돌아야지 🥟", "핫도그 먹으러 가자! 🌭"]};
+BGM.mart = {bpm:108, lead:"sine", lv:0.1, soft:true, ch:[[41,57,60,64],[43,58,62,65],[36,55,60,64],[38,57,62,65]],
+  mel:[72,-1,76,-1, 79,-1,76,72,  74,-1,77,-1, 81,-1,77,-1,  76,-1,79,-1, 84,-1,79,76,  77,-1,74,-1, 72,-1,-1,-1,
+       72,-1,76,79, -1,76,-1,72,  74,-1,77,81, -1,77,-1,74,  76,79,84,-1, 83,-1,79,-1,  77,-1,74,-1, 72,-1,-1,-1]};
 BGM.joseon = {bpm:82, lead:"triangle", lv:0.1, soft:true, bell:true, ch:[[43,55,62,67],[45,57,64,69],[48,55,60,67],[38,57,62,69]],
   mel:[67,-1,-1,69, 72,-1,72,-1,  74,-1,72,69, 72,-1,-1,-1,  76,-1,-1,74, 72,-1,69,-1,  67,-1,69,72, 69,-1,-1,-1,
        72,-1,74,76, 79,-1,76,-1,  74,-1,72,-1, 69,-1,67,-1,  69,-1,72,-1, 74,-1,72,69,  67,-1,-1,-1, -1,-1,-1,-1]};
@@ -1032,8 +1055,8 @@ export function start(api){
   /* 마을 지도 (2026-11-24 감독님 "큰 마을이면 좋겠네"): 어디 있는지 보이고, 누르면 그쪽으로 걸어감 */
   const mapEl = $(".yg-map"), mapB = $(".yg-mapb");
   const TOWER_F = ["lobby", "main", "wf", "s4", "roof"];
-  const MAP_T = [["gym", 10, 80], ["court", 30, 82], ["river", 18, 46], ["tower", 50, 46], ["school", 80, 46], ["fun", 86, 15], ["town", 88, 80], ["home", 50, 84], ["race", 69, 84], ["joseon", 30, 15]];
-  const MAP_R = [["river", "gym"], ["gym", "court"], ["river", "tower"], ["tower", "school"], ["tower", "town"], ["tower", "home"]];
+  const MAP_T = [["gym", 10, 80], ["court", 30, 82], ["river", 18, 46], ["tower", 50, 46], ["school", 77, 36], ["mart", 91, 54], ["fun", 86, 13], ["town", 86, 80], ["home", 50, 84], ["race", 69, 84], ["joseon", 30, 15]];
+  const MAP_R = [["river", "gym"], ["gym", "court"], ["river", "tower"], ["tower", "school"], ["tower", "mart"], ["tower", "town"], ["tower", "home"]];
   const mapKey = f => TOWER_F.includes(f) ? "tower" : isHome(f) ? "home" : f;
   const mapName = k => k === "race" ? ["🏎️", "레이스 경기장"] : k === "tower" ? ["🏢", "크레용 타워"] : k === "home" ? ["🏡", "유나네 집"] : [AREA[k].e, AREA[k].name.replace("·동네 교회", "·교회").replace("·놀이터", "")];
   function openMap(){
@@ -2012,6 +2035,17 @@ export function start(api){
   function thEnd(){ G.phase = "end"; grillEl.hidden = true; rec.tuho = Math.max(rec.tuho || 0, G.hit); save();
     toast(G.hit >= 4 ? `🏺 다섯 개 중 ${G.hit}개! 명사수 🎯` : G.hit ? `🏺 다섯 개 중 ${G.hit}개 성공` : "😭 하나도 못 넣었다", G.hit >= 4 ? "도령이 깜짝 놀랐어요" : "다음엔 더 잘할 수 있어요", 2600);
     firstUse("js_tuho", "🏺 투호 던지기"); later(1800, () => { endGame(); checkBadges(); }); }
+  /* 마트: 엄마 심부름 쪽지 (세 가지 외워서 담기) */
+  function mtList(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? 0]});
+    const pool = [...MT_ITEMS].sort(() => Math.random() - 0.5), want = pool.slice(0, 3), rest = pool.slice(3); let n = 0, okN = 0; const left = [...want];
+    toast("📝 엄마 쪽지 · 잘 외워요!", want.map(x => x[0] + " " + x[1]).join(" · "), 3800); yuSay(`${want[0][1]}… ${want[1][1]}… ${want[2][1]}… 외우자 🧠`, 3200);
+    const fin = () => { rec.mtBest = Math.max(rec.mtBest || 0, okN); save(); toast(okN === 3 ? "🛒 장보기 성공! 세 가지 다 담았어요" : `🛒 세 가지 중 ${okN}개만 맞았어요`, okN === 3 ? "엄마가 과자 하나 골라도 된대요" : "쪽지를 다시 보고 도전해요", 2800);
+      if(okN === 3){ sfx("ding"); if(!carry) setCarry("🍪"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("mt_list", "📝 엄마 심부름 장보기"); later0(2400, checkBadges); };
+    const ask = () => { if(S.floor !== "mart"){ S.busy = false; return; } const good = left.splice((Math.random() * left.length) | 0, 1)[0], bad = rest.splice(0, 2);
+      choose(`🛒 카트에 담기 ${n + 1}/3`, "쪽지에 있던 것은?", [[good[0], good[1], true], ...bad.map(x => [x[0], x[1], false])].sort(() => Math.random() - 0.5)).then(o => {
+        if(o[2]){ okN++; sfx("star"); yuSay(pick(["맞아 이거였어! 😆", "카트에 쏙 🛒"]), 1200); } else { sfx("bump"); yuSay(`앗… ${good[1]}였는데 😅`, 1500); }
+        n++; later0(1500, n < 3 ? ask : fin); }); };
+    later0(4200, ask); }
   /* 서당: 훈장님 문제 셋 */
   function sdQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const qs = [...JQ].sort(() => Math.random() - 0.5).slice(0, 3); let n = 0, okN = 0; npcSay("@hunjang", "어디, 공부를 얼마나 했는지 물어보겠다 📜", 2000);
@@ -2570,6 +2604,7 @@ export function start(api){
     if(u.k === "sc_dodge"){ dgStart(); return; }
     if(u.k === "tw_shop"){ shStart(u); return; }
     if(u.k === "s4_film"){ fmOpen(u); return; }
+    if(u.k === "mt_list"){ mtList(u); return; }
     if(u.k === "js_tuho"){ startGame("tuho"); return; }
     if(u.k === "js_seodang"){ sdQuiz(u); return; }
     if(FUN_RIDE[u.k]){ funRide(u); return; }
@@ -2581,6 +2616,7 @@ export function start(api){
   const NPC_AT = {park:{ice:"pk_icecream", kid:"pk_sand"}, town:{aunt:"tw_tteok", gran:"tw_gacha", teach:"tw_bell"},
     fun:{staff:"fn_carousel", cotton:"fn_cotton", clown:"fn_balloon"}, river:{pastor:"rv_pray", fisher:"rv_fish", boatman:"rv_boat", picnic:"rv_picnic"},
     school:{teach:"sc_board", chef:"sc_lunch", coach:"sc_track", classmate:"sc_board", chaplain:"sc_chapel"}, market:{halmi:"mk_veggie", tteok:"mk_tteokjip", fishm:"mk_fish", hotteok:"mk_hotteok"}, court:{coach:"ct_tennis"}, gym:{coach:"gy_race"},
+    mart:{msample:"mt_sample", mcash:"mt_scan", mfood:"mt_hotdog"},
     joseon:{jumo:"js_jumak", hunjang:"js_seodang", pojol:"js_drum", yeot:"js_yeot", gat:"js_hat", wang:"js_drum", dol:"js_tuho", soon:"js_neol"}};
   function areaNpcs(f){ const e = E(); if(!e) return; S.npcF = S.npcF || {};
     Object.entries(NPC_AT).forEach(([af, m]) => Object.entries(m).forEach(([k, uk]) => {
@@ -2593,7 +2629,7 @@ export function start(api){
       e.playActor(k, {at, pose:"stand", to:null}); S.npcF[k] = f; S.kidHome = k === "kid" ? at : S.kidHome; }));
   }
   /* 지나다니는 동네 주민 (2026-11-24 감독님 "전체적 동네 사람들… 텅텅 비었어"): 동네마다 몇 명이 놀이 자리 사이를 걸어 다님 */
-  const VIL = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"], VIL_F = {joseon:["jv1", "jv2", "jv3", "jv4", "jv5", "jv6", "jv7"]}, VIL_N = {joseon:7, park:9, town:9, fun:10, school:6, market:10, river:9, court:5, gym:6};
+  const VIL = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"], VIL_F = {joseon:["jv1", "jv2", "jv3", "jv4", "jv5", "jv6", "jv7"]}, VIL_N = {joseon:7, mart:9, park:9, town:9, fun:10, school:6, market:10, river:9, court:5, gym:6};
   const VIL_SAY = {v1:["아이고 날씨 좋다~ 🌤️", "운동 삼아 한 바퀴 🚶‍♀️"], v2:["학원 늦겠다! 🏃", "편의점 들렀다 가야지 🍙"], v3:["오늘 회의 몇 시더라 📱", "커피 한 잔 해야지 ☕"],
     v4:["택배 왔어요~ 📦", "다음 집은 어디더라 🤔"], v5:["뭉치야 천천히 가~ 🐕", "산책 좋다 그치? 🐾"], v6:["엄마 저거 사 줘~ 🍭", "나 잡아 봐라~ 😆"],
     v7:["하나 둘! 하나 둘! 💪", "오늘 만 보 걸었다 👟"], v8:["과제 언제 하지… 📚", "여기 사진 예쁘다 📸"], v9:["우리 아기 잘 잔다 👶", "장 보러 가야지 🛒"], v10:["유나야 안녕~ 👋", "숙제 했어? 😆"],
