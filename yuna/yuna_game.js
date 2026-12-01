@@ -255,7 +255,8 @@ const BADGES = [
   ["joseon", "⏳", "조선 타임슬립", r => !!r.vis?.joseon], ["tuho", "🏺", "투호 명사수 (다섯 개 중 네 개)", r => (r.tuho || 0) >= 4], ["seodang", "📜", "서당 장원 (세 문제 다 맞히기)", r => (r.sdBest || 0) >= 3],
   ["mart", "🛒", "장보기 박사 (쪽지 세 가지 다 담기)", r => (r.mtBest || 0) >= 3], ["martfun", "🌭", "마트 한 바퀴 (시식·핫도그·카트)", r => ["mt_sample", "mt_hotdog", "mt_cart"].every(k => r.uses?.[k])],
   ["sample5", "🥟", "시식 왕 (시식 코너 다섯 군데)", r => ["mt_sample", "mt_s2", "mt_s3", "mt_s4", "mt_s5"].every(k => r.uses?.[k])], ["crab", "🦀", "탈출한 꽃게 다 잡기", r => !!r.crab],
-  ["japan", "🗼", "일본 도쿄 여행", r => !!r.vis?.japan], ["usa", "🗽", "미국 뉴욕 여행", r => !!r.vis?.usa], ["kingyo", "🐟", "금붕어 건지기 달인 (네 마리)", r => (r.kingyo || 0) >= 4], ["hoop", "🏀", "농구 슛 달인 (네 골)", r => (r.hoop || 0) >= 4]];
+  ["japan", "🗼", "일본 도쿄 여행", r => !!r.vis?.japan], ["usa", "🗽", "미국 뉴욕 여행", r => !!r.vis?.usa], ["kingyo", "🐟", "금붕어 건지기 달인 (네 마리)", r => (r.kingyo || 0) >= 4], ["hoop", "🏀", "농구 슛 달인 (네 골)", r => (r.hoop || 0) >= 4],
+  ["bat", "⚾", "강타자 (안타 네 개)", r => (r.bat || 0) >= 4], ["english", "🗣️", "영어 회화 만점 (네 문장)", r => (r.enBest || 0) >= 4]];
 
 const YU_HI = ["안녕하세요! 뭐 해요? 👀", "저 왔어요~ 😆", "우와 이거 뭐예요?", "같이 놀래요? 🥺", "오늘 바빠요?", "저 심심해요~ 😗", "저 보물 찾는 중이에요! ✨", "제 점프 볼래요? 🦘"];
 const RE_ANY = ["유나 왔어? 😊", "오늘도 신났네~ 😆", "이따 같이 놀자!", "엄마는 4층에 계셔 🌈", "옥상 수영장 가 봤어? 🏊‍♀️", "간식 먹었어? 🍪", "뛰지 말고 천천히~ 😅",
@@ -513,6 +514,18 @@ const CSS = `
 @keyframes yg-glow{50%{box-shadow:0 0 0 7px rgba(255,194,61,.35),0 8px 20px -10px rgba(0,0,0,.45)}}
 .yg-snd + .yg-x{margin-left:8px}
 .yg-mapb{margin-right:0}
+.yg-howb{margin-right:0}.yg-howb + .yg-mapb{margin-left:8px}
+/* 놀이 하는 법 (2026-12-01 감독님 "각게임마다 설명이 필요해… 어떤키가 뭔지도 모르겠음"): 놀이 중엔 위에 한 줄, ❓ 누르면 설명서 */
+.yg-how{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 104px);transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:max-content;max-width:min(440px,calc(100% - 24px));background:rgba(42,42,40,.86);color:#FFF;border-radius:14px;padding:8px 10px 8px 13px;font-size:12.5px;line-height:1.4;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.yg-how b{grid-column:1;font-weight:800;font-size:13px}.yg-how span{grid-column:1;color:rgba(255,255,255,.88)}.yg-how i{grid-column:1;font-style:normal;font-weight:800;color:#FFD98A}
+.yg-how button{grid-column:2;grid-row:1 / span 3;align-self:start;border:0;background:rgba(255,255,255,.14);color:#FFF;border-radius:50%;width:26px;height:26px;font:inherit;font-size:12px;cursor:pointer}
+.yg-manual{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(20,18,16,.5);padding:14px}
+.yg-manual > div{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:16px 16px 14px;display:grid;gap:10px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+.yg-manual h3{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.yg-manual h3 button{margin-left:auto;border:0;background:var(--ink);color:var(--card);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.yg-manual h4{margin:6px 0 0;font-size:13px;font-weight:800;color:var(--ink-2)}
+.yg-manual table{width:100%;border-collapse:collapse;font-size:13px}.yg-manual td{padding:6px 4px;border-top:1px dashed var(--line);vertical-align:top}.yg-manual td:first-child{font-weight:800;white-space:nowrap}.yg-manual td.k{color:var(--amber-ink,#A9601A);font-weight:700}
+.yg-manual ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.yg-manual li{display:grid;gap:1px;font-size:13px;line-height:1.45;border-top:1px dashed var(--line);padding-top:8px}.yg-manual li.on{background:color-mix(in srgb,var(--amber) 16%,transparent);border-radius:10px;padding:8px;border-top:0}
+.yg-manual li b{font-size:14px}.yg-manual li i{font-style:normal;font-weight:700;color:var(--amber-ink,#A9601A)}
 .yg-mapb + .yg-snd{margin-left:8px}
 .yg-map{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 14px 12px;box-shadow:0 24px 60px -20px rgba(40,20,30,.55)}
 .yg-map h3{margin:2px 4px 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
@@ -575,6 +588,11 @@ const CSS = `
 .yg-grill.claw .bar{background:linear-gradient(90deg,#CFE3F5,#E2D6EA 50%,#FBD3DC)}
 .yg-grill.claw .bar em{width:17%;border-color:#FF6FA8;box-shadow:0 0 0 2px rgba(255,111,168,.3)}
 .yg-grill .m{font-size:26px;line-height:1}
+.yg-grill.big{width:min(350px,84vw);padding:14px 18px 18px}
+.yg-grill.big .bar{height:24px;overflow:visible;background:linear-gradient(90deg,#DCE9F5,#EDE4F1 50%,#FBDDE4)}
+.yg-grill.big .bar em{width:17%;background:rgba(255,95,168,.55);border:3px solid #FF4F9E;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.yg-grill.big .bar i{top:-7px;bottom:-7px;width:9px;margin-left:-4.5px;border-radius:5px;background:#FFE066;box-shadow:0 0 0 2.5px #2A2A28,0 0 12px #FFE066}
+.yg-grill.ok .bar i{background:#5BE08A;box-shadow:0 0 0 2.5px #2A2A28,0 0 16px #5BE08A}.yg-grill.no .bar i{background:#FF6A5A;box-shadow:0 0 0 2.5px #2A2A28,0 0 16px #FF6A5A}
 .yg-cred{pointer-events:auto;position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,12,20,.82);color:#FFF;text-align:center;z-index:5}
 .yg-cred .in{display:grid;gap:6px;justify-items:center;max-width:min(420px,90vw);animation:ygUp .9s ease both}
 .yg-cred small{font:600 11px/1 "Inter Tight",var(--f-body);letter-spacing:.3em;opacity:.7;margin-top:12px}
@@ -698,7 +716,7 @@ const LINKS = [
   {f:"gym", at:[49.85, 28.6], r:0.7, to:"court", spawn:[1.3, 13, Math.PI / 2]}, {f:"court", at:[0.35, 13], r:0.7, to:"gym", spawn:[48.8, 28.6, -Math.PI / 2]},
   {f:"lobby", at:ARCH_E, r:0.7, to:"school", spawn:[16, 22.5, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"fun", spawn:[17, 24.5, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"mart", spawn:[17, 21.6, Math.PI], pick:1}, {f:"lobby", at:ARCH_E, r:0.7, to:"town", spawn:[14, 18.5, Math.PI], pick:1},
   {f:"mart", at:[17, 23.9], r:0.6, to:"lobby", spawn:BACK_E},
-  {f:"school", at:[16, 23.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"fun", at:[17, 25.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"town", at:[14, 19.3], r:0.55, to:"lobby", spawn:BACK_E},
+  {f:"school", at:[16, 23.3], r:0.55, to:"town", spawn:[4.2, 3.9, 0]},   /* 학교 정문 밖 = 분식 골목 (2026-12-01 감독님 "학교앞 분식골목이 학교앞에 없네 이제") */ {f:"fun", at:[17, 25.3], r:0.55, to:"lobby", spawn:BACK_E}, {f:"town", at:[14, 19.3], r:0.55, to:"lobby", spawn:BACK_E},
   {f:"town", at:[4.2, 3.1], r:0.5, to:"school", spawn:[16, 22.5, Math.PI]},
   {f:"joseon", at:[16, 23.8], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]},
   {f:"japan", at:[16, 21.9], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]}, {f:"usa", at:[16, 21.9], r:0.6, to:"lobby", spawn:[17.6, 28.2, Math.PI]}];
@@ -733,9 +751,9 @@ Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET)
     } catch(e){ console.warn("동네 연결", f, e); } });
 });
 /* 동네 놀이 (ACTS 형식. give = 끝나면 손에 듦, anim = 도는 동안 소품 움직임) */
-const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
-const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"], ["mt_crab", "🦀"]], japan:[["jp_kingyo", "🐟"]], usa:[["us_hoop", "🏀"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
-const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list", "mt_crab", "jp_kingyo", "us_hoop"]);
+const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["usa", "us_bat", "⚾", "야구 타격", "미국 뉴욕 야구장"], ["usa", "us_talk", "🗣️", "영어 회화 연습", "미국 뉴욕 영어 코너"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
+const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"], ["mt_crab", "🦀"]], japan:[["jp_kingyo", "🐟"]], usa:[["us_hoop", "🏀"], ["us_bat", "⚾"], ["us_talk", "🗣️"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
+const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list", "mt_crab", "jp_kingyo", "us_hoop", "us_bat", "us_talk"]);
 const AREA_PLAY = ["tw_gacha", "tw_slime", "tw_tteok", "tw_fishcake", "tw_bungeo", "tw_store", "tw_bell"];
 const GACHA = [["🦖", "공룡 피규어"], ["🦄", "유니콘 키링"], ["🐰", "토끼 지우개"], ["💍", "반짝 반지"], ["🚀", "로켓 팽이"], ["🧸", "곰돌이 자석"], ["🌈", "무지개 스티커"], ["👑", "황금 왕관 캡슐", 1]];
 const QUIZ = [["사과는 영어로?", ["🍎 애플", "🍌 바나나", "🍇 그레이프"], 0], ["3 + 4 = ?", ["6", "7", "8"], 1], ["무지개는 몇 가지 색?", ["5가지", "6가지", "7가지"], 2],
@@ -848,6 +866,9 @@ Object.assign(ACTS, {
   us_stage:{ms:5200, pose:"play", lb:["🎭", "무대 인사"], say:"레이디스 앤 젠틀맨~ 🎭", fx:["🎭", "👏", "🌟"], mid:"박수 소리가 들려… 꺄 👏", done:"🎭 브로드웨이 무대 인사", end:"앙코르는 다음에~ 😎"},
   us_pretzel:{ms:3800, pose:"stand", lb:["🥨", "프레첼 카트"], say:"프레첼 하나 주세요! 🥨", fx:["🥨", "🌭", "🧂"], done:"🥨 길거리 프레첼", end:"짭짤하고 쫄깃해 🥨", give:["🥨"], npc:["@uhot", "One pretzel! 🥨 (프레첼 하나 나갑니다)"]},
   us_taxi:{ms:3600, pose:"pullup", lb:["🚕", "택시 부르기"], say:"택시~!! 🙋‍♀️", fx:["🚕", "🙋‍♀️", "💨"], mid:"영화처럼 손을 번쩍! 🎬", done:"🚕 노란 택시 부르기", end:"진짜 섰다!! 😲"},
+  us_pizza:{ms:4200, pose:"drink", lb:["🍕", "뉴욕 피자"], say:"원 슬라이스 플리즈! 🍕", fx:["🍕", "🧀", "😋"], mid:"치즈가 쭈욱~ 늘어나 🧀", done:"🍕 뉴욕 피자 한 조각", end:"얼굴보다 큰 피자였어 😆", give:["🍕"], npc:["@upizza", "Hot and fresh! 🍕 (갓 나와서 뜨거워요)"]},
+  us_museum:{ms:4500, pose:"scope", lb:["🦖", "박물관"], say:"우와 공룡 뼈다!! 🦖", fx:["🦖", "🦴", "😲"], mid:"티라노 이빨이 내 팔만 해… 😲", done:"🦖 자연사 박물관 구경", end:"밤에 살아 움직이면 어떡하지 🤭"},
+  us_pond:{ms:4200, pose:"water", lb:["🦆", "연못 구경"], say:"오리야 안녕~ 🦆", fx:["🦆", "⛲", "💦"], mid:"분수 물방울이 얼굴에 튀어 💦", done:"🦆 센트럴파크 연못", end:"동전 던지고 소원 빌었어 🪙"},
   us_busk:{ms:5200, pose:"play", lb:["🎷", "버스킹"], say:"색소폰 소리다~ 🎷", fx:["🎷", "🎶", "💃"], mid:"몸이 저절로 흔들흔들 💃", done:"🎷 공원 버스킹 구경", end:"모자에 동전 넣어 드렸어 🪙", npc:["@usax", "Thank you! 🎷 (고마워요~)"]}});
 const MT_ITEMS = [["🥛", "우유"], ["🥚", "달걀"], ["🍎", "사과"], ["🍜", "라면"], ["🧻", "휴지"], ["🍪", "과자"], ["🥬", "배추"], ["🐟", "생선"], ["🧃", "주스"], ["🍞", "식빵"], ["🧀", "치즈"], ["🍌", "바나나"]];
 /* 조선 타임슬립 마을 놀이 (2026-12-01) */
@@ -866,7 +887,7 @@ Object.assign(ACTS, {
 const JQ = [["하늘 천(天) 다음에 오는 글자는?", ["따 지(地)", "물 수(水)", "불 화(火)"], 0], ["한글을 만드신 임금님은?", ["세종대왕", "태조 이성계", "광개토대왕"], 0], ["조선 시대 아이들이 글을 배우던 곳은?", ["서당", "피시방", "키즈카페"], 0],
   ["선비가 머리에 쓰는 것은?", ["갓", "헬멧", "야구 모자"], 0], ["조선의 수도 한양은 지금의 어디?", ["서울", "부산", "제주"], 0], ["조선 시대에 쓰던 돈은?", ["엽전", "신용카드", "게임 머니"], 0],
   ["거북선으로 유명한 장군은?", ["이순신", "강감찬", "을지문덕"], 0], ["임금님이 사는 집은?", ["궁궐", "아파트", "주막"], 0], ["조선 시대에 먼 길을 갈 때 탄 것은?", ["말", "지하철", "비행기"], 0]];
-Object.assign(USE_LB, {mt_list:["📝", "엄마 심부름"], mt_crab:["🦀", "꽃게 잡기"], jp_kingyo:["🐟", "금붕어 건지기"], us_hoop:["🏀", "농구 슛"], js_tuho:["🏺", "투호"], js_seodang:["📜", "서당 공부"], s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
+Object.assign(USE_LB, {mt_list:["📝", "엄마 심부름"], mt_crab:["🦀", "꽃게 잡기"], jp_kingyo:["🐟", "금붕어 건지기"], us_hoop:["🏀", "농구 슛"], us_bat:["⚾", "야구 타격"], us_talk:["🗣️", "영어 회화"], js_tuho:["🏺", "투호"], js_seodang:["📜", "서당 공부"], s4_film:["🎬", "영화 촬영"], pk_slide:["🛝", "미끄럼틀"], pk_merry:["🎠", "뺑뺑이"], tw_gacha:["🎰", "캡슐 뽑기"], tw_bell:["🔔", "학교 종"], rv_boat:["🦢", "오리배"], tw_bus:["🚌", "놀이공원 버스"], fn_carousel:["🎠", "회전목마"], fn_wheel:["🎡", "대관람차"], fn_coaster:["🐛", "애벌레 기차"], fn_bumper:["🚗", "범퍼카 대결"], tw_shop:["🍢", "분식집 알바"], sc_dodge:["🤾", "피구 하기"], fn_viking:["🏴‍☠️", "바이킹"]});
 const AREA_NPC_TALK = {
   msample2:[["아저씨 고기 냄새 최고예요!", "그치? 지글지글~ 한 점 더 먹어 🥩", "감사합니다!"], ["이 고기 이름이 뭐예요?", "소불고기! 달달해서 애들이 좋아하지 😄", "저도 좋아해요!"]],
   jchef:[["아저씨 '맛있어요'는 일본말로 뭐예요?", "오이시이! 따라 해 봐, 오-이-시-이 😄", "오이시이!"], ["면은 직접 만들어요?", "하이! 아침마다 뽑는단다 🍜", "스고이! (대단해요)"]],
@@ -878,6 +899,8 @@ const AREA_NPC_TALK = {
   uhot:[["프레첼은 왜 꼬여 있어요?", "기도하는 팔 모양이래! 🥨", "신기하다!"]],
   ucoach:[["농구 가르쳐 주세요!", "Sure! (물론이지) 무릎을 굽히고 손목으로 톡! 🏀", "오케이!"], ["키가 엄청 커요!", "하하 넌 더 클 거야 😄", "우유 많이 마실게요!"]],
   usax:[["그 악기 이름이 뭐예요?", "색소폰! 재즈 할 때 꼭 있어야 해 🎷", "소리가 멋져요!"]],
+  uemily:[["선생님 '안녕하세요'는 영어로 뭐예요?", "Hello! 또는 Hi! 👋 따라 해 봐", "헬로! 하이!"], ["영어 잘하려면 어떻게 해요?", "틀려도 자꾸 말해 보는 거야 😊", "오케이! 아이 윌 트라이"]],
+  upizza:[["피자 한 판이 엄청 커요!", "뉴욕 피자는 커서 접어 먹는단다 🍕", "접어서요? 신기해!"]],
   ucop:[["경찰 아저씨 길 좀 알려 주세요!", "Go straight! (쭉 가면 돼) 극장은 오른쪽이야 👉", "땡큐!"], ["뉴욕은 왜 이렇게 사람이 많아요?", "잠들지 않는 도시라서 그래 🌃", "우와!"]],
   msample:[["이모 이거 무슨 만두예요?", "고기 왕만두! 방금 구워서 따끈해 🥟", "하나만 더 주세요!"], ["이모 시식은 몇 개까지 돼요?", "원래 하나인데… 유나는 둘! 쉿 🤫", "이모 최고!"]],
   mcash:[["언니 그거 삑 소리 어떻게 나요?", "여기 줄무늬를 빨간 불에 대면 삑! 😊", "저도 해 볼래요!"], ["오늘 사람 많아요?", "토요일이라 엄청 많아~ 정신없네 😵", "힘내세요!"]],
@@ -1063,12 +1086,13 @@ export function start(api){
   const root = document.createElement("div"); root.className = "yg";
   root.innerHTML = `
     <div class="yg-top"><button class="yg-card" type="button" aria-label="할 일 고르기"><span class="yg-star">⭐ 0</span><span class="yg-bag" hidden title="들고 있는 것"></span><span class="yg-ct"><b>할 일 고르기</b><span>눌러서 할 일·놀이 고르기</span><span class="yg-steps" hidden></span></span></button>
-      <button class="yg-x yg-mapb" type="button" aria-label="마을 지도">🗺️</button><button class="yg-x yg-snd" type="button" aria-label="소리 켜기·끄기">🔊</button><button class="yg-x" type="button" aria-label="유나 모드 끝내기">✕</button></div>
+      <button class="yg-x yg-howb" type="button" aria-label="하는 법 · 키 설명">❓</button><button class="yg-x yg-mapb" type="button" aria-label="마을 지도">🗺️</button><button class="yg-x yg-snd" type="button" aria-label="소리 켜기·끄기">🔊</button><button class="yg-x" type="button" aria-label="유나 모드 끝내기">✕</button></div>
     <div class="yg-map" hidden></div>
     <div class="yg-hud" hidden></div>
     <div class="yg-make" hidden><span class="e"></span><b></b><span class="bar"><i></i></span></div>
     <div class="yg-arrow" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-    <div class="yg-help">왼쪽 동그라미로 걷기 · 화면 끌면 둘러보기 · 높은 보물은 점프</div>
+    <div class="yg-help">왼쪽 동그라미로 걷기 · 화면 끌면 둘러보기 · 높은 보물은 점프 · ❓ 누르면 키 설명</div>
+    <div class="yg-how" hidden></div><div class="yg-manual" hidden></div>
     <div class="yg-joy" aria-label="걷기"><i></i></div>
     <button class="yg-jump" type="button" aria-label="점프"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg></span><b>점프</b></button>
     <button class="yg-run" type="button" aria-label="달리기"><span>🏃‍♀️</span><b>달리기</b></button>
@@ -1105,8 +1129,8 @@ export function start(api){
   /* 마을 지도 (2026-11-24 감독님 "큰 마을이면 좋겠네"): 어디 있는지 보이고, 누르면 그쪽으로 걸어감 */
   const mapEl = $(".yg-map"), mapB = $(".yg-mapb");
   const TOWER_F = ["lobby", "main", "wf", "s4", "roof"];
-  const MAP_T = [["gym", 10, 80], ["court", 30, 82], ["river", 18, 46], ["tower", 50, 46], ["school", 77, 36], ["mart", 91, 54], ["fun", 86, 13], ["town", 86, 80], ["home", 50, 84], ["race", 69, 84], ["japan", 11, 14], ["joseon", 32, 14], ["usa", 57, 14]];
-  const MAP_R = [["river", "gym"], ["gym", "court"], ["river", "tower"], ["tower", "school"], ["tower", "mart"], ["tower", "town"], ["tower", "home"]];
+  const MAP_T = [["gym", 10, 80], ["court", 30, 82], ["river", 18, 46], ["tower", 50, 46], ["school", 71, 38], ["town", 91, 36], ["mart", 90, 62], ["fun", 86, 13], ["home", 50, 84], ["race", 69, 84], ["japan", 11, 14], ["joseon", 32, 14], ["usa", 57, 14]];
+  const MAP_R = [["river", "gym"], ["gym", "court"], ["river", "tower"], ["tower", "school"], ["school", "town"], ["tower", "mart"], ["tower", "home"]];
   const mapKey = f => TOWER_F.includes(f) ? "tower" : isHome(f) ? "home" : f;
   const mapName = k => k === "race" ? ["🏎️", "레이스 경기장"] : k === "tower" ? ["🏢", "크레용 타워"] : k === "home" ? ["🏡", "유나네 집"] : [AREA[k].e, AREA[k].name.replace("·동네 교회", "·교회").replace("·놀이터", "")];
   function openMap(){
@@ -1126,6 +1150,48 @@ export function start(api){
     mapEl.hidden = false; sfx("blip");
   }
   mapB.onclick = ev => { ev.stopPropagation(); if(mapEl.hidden) openMap(); else mapEl.hidden = true; };
+  /* 놀이 하는 법 (2026-12-01 감독님): [이름, 하는 법, 키보드, 폰] */
+  const TOUCH = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches), BARK = "스페이스 · E · 엔터 = 누르기", BART = "분홍 버튼 = 누르기";
+  const HOWTO = {
+    tuho:["🏺 투호", "막대가 분홍 칸에 왔을 때 던져요. 화살 다섯 개, 갈수록 빨라져요", BARK, BART],
+    kingyo:["🐟 금붕어 건지기", "막대가 분홍 칸에 왔을 때 건져요. 뜰채 다섯 장", BARK, BART],
+    hoop:["🏀 길거리 농구", "막대가 분홍 칸에 왔을 때 슛! 다섯 번", BARK, BART],
+    bat:["⚾ 야구 타격", "막대가 분홍 칸에 왔을 때 휘둘러요. 공 다섯 개", BARK, BART],
+    talk:["🗣️ 영어 회화", "선생님이 영어로 물으면 맞는 대답을 골라요. 네 문장", "숫자 키 1 · 2 · 3 으로도 골라요", "대답을 눌러요"],
+    claw:["🧸 인형뽑기", "집게가 분홍 칸 위에 왔을 때 내려요. 세 번", BARK, BART],
+    grill:["🔥 고기 굽기", "막대가 하얀 칸에 왔을 때 뒤집어요", BARK, BART],
+    arcade:["🕹️ 오락기", "시작하면 버튼을 최대한 빨리 연달아 눌러요", "스페이스 · E 연타", "분홍 버튼 연타"],
+    pong:["🏓 탁구", "공이 내 앞에 왔을 때 쳐요. 세 번 놓치면 끝", "스페이스 · E = 치기", "분홍 버튼 = 치기"],
+    ball:["⚽ 골 넣기", "공에 몸으로 부딪혀 몰고 가서 골대에 넣어요. 세 골", "WASD · 화살표 = 이동, Shift = 달리기", "왼쪽 동그라미 = 이동"],
+    futsal:["⚽ 풋살", "공을 몰고 가다 슛! 오른쪽 골대에 넣어요", "WASD · 화살표 = 이동, 스페이스 · E = 슛", "동그라미 = 이동, 분홍 버튼 = 슛"],
+    tennis:["🎾 테니스", "공 쪽으로 가서 공이 오기 직전에 쳐요. 서브는 한 번 누르고 공이 맨 위일 때 또 한 번", "화살표 = 이동 · J 강타 · K 로브 · L 드롭 · 스페이스 = 강타", "동그라미 = 이동 · 🔥 강타 🌙 로브 🪶 드롭 버튼"],
+    squirt:["🔫 물총 싸움", "움직이며 물총을 쏴서 상대를 맞혀요", "WASD · 화살표 = 이동, 스페이스 · E = 쏘기", "동그라미 = 이동, 분홍 버튼 = 쏘기"],
+    bumper:["🚗 범퍼카", "60초 동안 다른 차를 많이 박아요. 뒤에서 박으면 2점", "WASD · 화살표 = 운전, 스페이스 · E = 부스터", "동그라미 = 운전, 💨 버튼 = 부스터"],
+    dodge:["🤾 피구", "날아오는 공은 피하고, 닿기 직전에 누르면 받아요. 받은 공은 던져서 맞혀요", "WASD · 화살표 = 이동, 스페이스 · E = 받기 · 던지기", "동그라미 = 이동, 분홍 버튼 = 받기 · 던지기"],
+    shop:["🍢 분식집 알바", "손님이 말한 음식을 눌러 쟁반에 담고 내 줘요", "마우스로 음식 누르기", "손가락으로 음식 누르기"],
+    film:["🎬 영화 촬영", "감독: NG가 보이면 컷, 깨끗하면 OK · 촬영감독: 틀을 움직여 배우 따라가기 · 배우: 맞는 표정 고르기", "스페이스 = 큰 버튼 · 숫자 1~4 = 고르기 · 화살표 = 카메라 틀", "화면 버튼 누르기 · 화면 끌어서 카메라 틀"],
+    race:["🏊 수영 시합", "삐 소리에 출발! 노란 원이 버튼에 닿을 때마다 박자 맞춰 눌러요. 마구 누르면 느려져요", "스페이스 · E = 출발 · 박자", "💨 버튼 = 출발 · 박자"],
+    hide:["🙈 숨바꼭질", "숨은 사람을 찾아다녀요. 가까워지면 뜨거워져요", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
+    tag:["🏃 술래잡기", "시간 안에 쫓아가서 잡아요. 번개 사탕을 먹으면 빨라져요", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
+    freeze:["🧊 얼음!", "들키지 않게 움직이지 말고 가만히 있어요", "키에서 손 떼기", "동그라미에서 손 떼기"],
+    catmeat:["🐈 고양이 잡기", "고기를 물고 도망가는 크레파스를 쫓아가 잡아요", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
+    stars:["🌠 별똥별 줍기", "시간 안에 별을 다 주워요. 높이 뜬 건 점프", "WASD · 화살표 = 이동, 스페이스 = 점프", "동그라미 = 이동, ⬆️ = 점프"],
+    crab:["🦀 꽃게 대탈출", "도망가는 꽃게한테 바짝 다가가면 잡혀요. 시간 안에 다 잡기", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
+    quiz:["📝 퀴즈", "맞는 답을 골라요", "숫자 키 1 · 2 · 3 으로도 골라요", "답을 눌러요"],
+    edit:["🎞️ 몰래 편집", "장면 · 음악 · 자막을 하나씩 골라요", "숫자 키로도 골라요", "눌러서 골라요"]};
+  const howEl = $(".yg-how"), manEl = $(".yg-manual");
+  function howTick(){ const k = !G ? "" : G.type === "tuho" ? G.kind : G.type, h = HOWTO[k];
+    if(!h || G.phase === "end" || S.howOff === k){ if(!howEl.hidden){ howEl.hidden = true; howEl.dataset.k = ""; } return; }
+    if(howEl.dataset.k !== k){ howEl.dataset.k = k; howEl.innerHTML = "<b></b><span></span><i></i><button type='button' aria-label='설명 닫기'>✕</button>"; howEl.querySelector("b").textContent = h[0]; howEl.querySelector("span").textContent = tx(h[1]); howEl.querySelector("i").textContent = (TOUCH ? "👆 " + h[3] : "⌨️ " + h[2]);
+      howEl.querySelector("button").onclick = ev => { ev.stopPropagation(); S.howOff = k; howEl.hidden = true; }; }
+    if(howEl.hidden) howEl.hidden = false; }
+  function openManual(){ const cur = !G ? "" : G.type === "tuho" ? G.kind : G.type, row = (a, k, t) => `<tr><td>${a}</td><td class="k">${TOUCH ? t : k}</td></tr>`;
+    manEl.innerHTML = `<div><h3>❓ 하는 법<button type="button">닫기</button></h3><h4>기본 조작 ${TOUCH ? "(폰)" : "(키보드)"}</h4><table>${[
+      ["걷기", "W A S D 또는 화살표", "왼쪽 아래 분홍 동그라미를 끌기"], ["달리기", "Shift", "🏃 달리기 버튼"], ["점프", "스페이스", "⬆️ 점프 버튼"], ["놀이 · 말 걸기 · 타기", "E 또는 엔터 (오른쪽 아래 분홍 버튼이 뜰 때)", "오른쪽 아래 분홍 버튼"],
+      ["둘러보기", "마우스로 화면 끌기 · 휠로 멀리 · 가까이", "화면을 끌기 · 두 손가락으로 벌리기"], ["고르기 창 · 엘리베이터", "숫자 키 1~9", "눌러서 고르기"], ["다른 곳 가기", "🗺️ 지도 버튼", "🗺️ 지도 버튼"], ["창 닫기 · 나가기", "Esc", "✕ 버튼"]].map(r => row(...r)).join("")}</table>
+      <h4>놀이마다</h4><ul>${Object.entries(HOWTO).sort((a, b) => (b[0] === cur) - (a[0] === cur)).map(([k, h]) => `<li class="${k === cur ? "on" : ""}"><b>${h[0]}</b><span>${tx(h[1])}</span><i>${TOUCH ? "👆 " + h[3] : "⌨️ " + h[2]}</i></li>`).join("")}</ul></div>`;
+    manEl.hidden = false; manEl.querySelector("h3 button").onclick = ev => { ev.stopPropagation(); manEl.hidden = true; }; manEl.onclick = ev => { if(ev.target === manEl) manEl.hidden = true; }; sfx("blip"); }
+  $(".yg-howb").onclick = ev => { ev.stopPropagation(); if(manEl.hidden) openManual(); else manEl.hidden = true; };
   const nightEl = $(".yg-night"), grillEl = $(".yg-grill"), credEl = $(".yg-cred"), lbEl = $(".yg-lb"), chapEl = $(".yg-chap");
   const card = $(".yg-card"), hud = $(".yg-hud"), arrow = $(".yg-arrow"), joy = $(".yg-joy"), knob = joy.querySelector("i"), act = $(".yg-act"), jumpB = $(".yg-jump"), elevP = $(".yg-elev:not(.yg-fit)"), fitP = $(".yg-fit"), toastEl = $(".yg-toast"), panel = $(".yg-panel"), fade = $(".yg-fade"), help = $(".yg-help"), bagEl = $(".yg-bag"), stepsEl = $(".yg-steps"), makeEl = $(".yg-make");
 
@@ -1333,6 +1399,7 @@ export function start(api){
     if(was === "bumper") bpClean(wasG);
     if(was === "dodge") dgClean();
     if(was === "shop"){ if(shEl) shEl.hidden = true; if(wasG.back) e?.playSet({pos:wasG.back}); }
+    if(was === "tuho"){ grillEl.classList.remove("big", "ok", "no"); const api = BAR[wasG.kind]?.api(); setTimeout(() => { if(live && G?.type !== "tuho") api?.reset(); }, wasG.kind === "tuho" ? 6000 : 1200); }   // 끝나면 공·금붕어 치움 (감독님 "공이 끝나도 이상하게 남아있네")
     if(was === "film"){ if(fmEl) fmEl.hidden = true; fmKeys.clear(); if(wasG.back) e?.playSet({pos:wasG.back}); }
     if(was === "race"){ e?.playSet({auto:null, camLock:null, camLead:null, cam:{el:0.62, d:5.2}}); if(wasG.phase !== "end" && S.floor === "gym") rcClean(wasG.riv); } }
   /* ================= 새 놀이 셋 (2026-11-28 감독님 "다 만들어"): 범퍼카 쿵쿵 대결 · 학교 피구 · 분식집 알바 ================= */
@@ -2080,7 +2147,7 @@ export function start(api){
   window.__ygRC = {start:m => rcStart(m), tap:() => rcTap(), g:() => G};   // 시험용
   /* 막대 놀이 셋 (2026-12-01): 인형뽑기와 같은 막대. 날아가는 물건은 각 구역 파일이 그림 (tuho · kingyo · hoop) */
   let barKind = "tuho";
-  const BAR_USE = {js_tuho:"tuho", jp_kingyo:"kingyo", us_hoop:"hoop"};
+  const BAR_USE = {js_tuho:"tuho", jp_kingyo:"kingyo", us_hoop:"hoop", us_bat:"bat"};
   const BAR = {
     tuho:{f:"joseon", api:() => AREA_MOD.joseon?.tuho, e:"🏺", t1:"🏺 투호! 화살 다섯 개", t2:"막대가 분홍 칸에 오면 던지기 (버튼·스페이스)", say:"항아리에 쏙 넣어야지! 🏺", btn:["🏹", "던지기!"], lb:g => `남은 화살 ${g.tries} · 넣은 화살 ${g.hit}`,
       go:["얍! 🏹", "들어가라~!", "에잇! 💨"], ok:["쏙! 들어갔다 😆", "명중이오~ 🎯", "나 투호 천재인가 봐 😎"], no:["아깝다~ 빗나갔어 😭", "항아리 입이 너무 작아! 😤", "바람 때문이야 바람 🍃"], npc:["@dol", ["오오~ 솜씨가 보통이 아니오! 👏", "한 번 더! 한 번 더!"]],
@@ -2090,14 +2157,17 @@ export function start(api){
       rec:"kingyo", use:"jp_kingyo", done:"🐟 금붕어 건지기", end:h => [h >= 4 ? `🐟 금붕어 ${h}마리! 건지기 달인` : h ? `🐟 금붕어 ${h}마리 건졌어요` : "😭 한 마리도 못 건졌다", h >= 4 ? "하나가 박수를 쳤어요" : "종이가 젖기 전에 살살 떠요"]},
     hoop:{f:"usa", api:() => AREA_MOD.usa?.hoop, e:"🏀", t1:"🏀 길거리 농구! 슛 다섯 번", t2:"막대가 분홍 칸에 오면 슛 (버튼·스페이스)", say:"무릎 굽히고… 손목으로 톡! 🏀", btn:["🏀", "슛!"], lb:g => `남은 공 ${g.tries} · 넣은 골 ${g.hit}`,
       go:["슛~! 🏀", "들어가라!", "에잇! 💨"], ok:["철썩! 들어갔다 😆", "나이스 슛~ 🏀", "그물 소리 들었어? 😎"], no:["아깝다~ 림 맞고 나왔어 😭", "백보드가 너무 높아! 😤", "한 번만 더! 🔥"], npc:["@ucoach", ["Nice shot! 👏 (잘했어!)", "One more! 🔥 (한 번 더!)"]],
-      rec:"hoop", use:"us_hoop", done:"🏀 길거리 농구 슛", end:h => [h >= 4 ? `🏀 다섯 번 중 ${h}골! 슛 달인` : h ? `🏀 다섯 번 중 ${h}골 성공` : "😭 한 골도 못 넣었다", h >= 4 ? "코치가 하이파이브를 했어요" : "무릎을 굽히고 다시 해 봐요"]}};
+      rec:"hoop", use:"us_hoop", done:"🏀 길거리 농구 슛", end:h => [h >= 4 ? `🏀 다섯 번 중 ${h}골! 슛 달인` : h ? `🏀 다섯 번 중 ${h}골 성공` : "😭 한 골도 못 넣었다", h >= 4 ? "코치가 하이파이브를 했어요" : "무릎을 굽히고 다시 해 봐요"]},
+    bat:{f:"usa", api:() => AREA_MOD.usa?.bat, e:"⚾", t1:"⚾ 야구! 공 다섯 개", t2:"막대가 분홍 칸에 오면 휘두르기 (버튼·스페이스)", say:"공을 끝까지 보고… 딱! ⚾", btn:["⚾", "휘두르기!"], lb:g => `남은 공 ${g.tries} · 안타 ${g.hit}`,
+      go:["에잇! ⚾", "받아라~!", "휘익! 💨"], ok:["딱!! 멀리 날아간다 😆", "안타다~! ⚾", "홈런인가?! 🤩"], no:["헛스윙… 😭", "스트라이크라니! 😤", "공이 너무 빨라 💦"], npc:["@ucoach", ["Home run! 👏 (홈런!)", "Good swing! 🔥 (잘 쳤어!)"]],
+      rec:"bat", use:"us_bat", done:"⚾ 리틀 리그 타격", end:h => [h >= 4 ? `⚾ 다섯 개 중 안타 ${h}개! 강타자` : h ? `⚾ 다섯 개 중 안타 ${h}개` : "😭 안타를 못 쳤다", h >= 4 ? "관중석에서 박수가 터졌어요" : "막대를 끝까지 보고 눌러요"]}};
   function thThrow(){ const e = E(), BC = BAR[G?.kind], T = BC?.api(); if(G?.type !== "tuho" || G.phase !== "aim" || !e || !T) return; const p = G.pos ?? 0, ok = p >= G.zone - 0.01 && p <= G.zone + 0.17;
-    G.phase = "fly"; sfx("jump"); e.playEmote?.("yu", BC.btn[0], 700); T.throw(G.n++, ok); yuSay(pick(BC.go), 800);
+    G.phase = "fly"; sfx("jump"); grillEl.classList.add(ok ? "ok" : "no"); grillEl.querySelector("b").textContent = ok ? "⭕ 딱 맞았다!" : "❌ 분홍 칸 밖이었어요"; e.playEmote?.("yu", BC.btn[0], 700); T.throw(G.n++, ok); yuSay(pick(BC.go), 800);
     later(1000, () => { if(G?.type !== "tuho") return;
       if(ok){ G.hit++; sfx("star"); yuSay(pick(BC.ok), 1500); e.playEmote?.([T.pot[0], T.pot[1], 1.3], "🎯", 1300); if(Math.random() < 0.6) later(500, () => npcSay(BC.npc[0], pick(BC.npc[1]), 1800)); }
       else { sfx("bump"); yuSay(pick(BC.no), 1500); }
       G.tries--; if(G.tries <= 0){ thEnd(); return; }
-      G.zone = 0.08 + Math.random() * 0.74; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; G.t0 = now() + 700; G.spd *= 0.88; G.phase = "aim"; }); }
+      G.zone = 0.08 + Math.random() * 0.74; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; grillEl.classList.remove("ok", "no"); G.t0 = now() + 600; G.spd *= 0.93; G.phase = "aim"; }); }
   function thEnd(){ const BC = BAR[G.kind], r = BC.end(G.hit); G.phase = "end"; grillEl.hidden = true; rec[BC.rec] = Math.max(rec[BC.rec] || 0, G.hit); save();
     toast(r[0], r[1], 2600); firstUse(BC.use, BC.done); later(1800, () => { endGame(); checkBadges(); }); }
   /* 마트: 엄마 심부름 쪽지 (세 가지 외워서 담기) */
@@ -2111,6 +2181,25 @@ export function start(api){
         if(o[2]){ okN++; sfx("star"); yuSay(pick(["맞아 이거였어! 😆", "카트에 쏙 🛒"]), 1200); } else { sfx("bump"); yuSay(`앗… ${good[1]}였는데 😅`, 1500); }
         n++; later0(1500, n < 3 ? ask : fin); }); };
     later0(4200, ask); }
+  /* 미국: 영어 회화 연습 (2026-12-01 감독님 "미국서 영어 회화 연습할 수 있으면 좋겠네 퀴즈같은거"): 선생님이 묻고 맞는 대답 고르기. 소리가 켜져 있으면 영어로 읽어 줌 */
+  const EN_Q = [["Hello! How are you?", "안녕! 잘 지내?", ["I'm fine, thank you!", "Good night!", "I'm a pizza!"], "잘 지내요, 고마워요!"], ["What's your name?", "이름이 뭐야?", ["My name is Yuna.", "I'm ten years old.", "It's Monday."], "제 이름은 ~예요."],
+    ["How old are you?", "몇 살이야?", ["I'm ten years old.", "I'm from Korea.", "I like dogs."], "열 살이에요."], ["Where are you from?", "어디서 왔어?", ["I'm from Korea.", "I'm fine.", "At seven o'clock."], "한국에서 왔어요."],
+    ["Thank you!", "고마워!", ["You're welcome!", "I'm sorry.", "Good morning!"], "천만에요!"], ["Nice to meet you!", "만나서 반가워!", ["Nice to meet you, too!", "See you later!", "No, thank you."], "저도 만나서 반가워요!"],
+    ["What do you want to eat?", "뭐 먹고 싶어?", ["A hamburger, please.", "I'm ten.", "It's rainy."], "햄버거 주세요."], ["Do you like pizza?", "피자 좋아해?", ["Yes, I do!", "It's a pizza.", "I'm Yuna."], "네, 좋아해요!"],
+    ["See you later!", "나중에 봐!", ["Bye! See you!", "Hello!", "Thank you."], "안녕! 또 봐!"], ["What color do you like?", "무슨 색 좋아해?", ["I like pink.", "I like pizza.", "I'm fine."], "분홍색을 좋아해요."],
+    ["Can you help me?", "도와줄 수 있어?", ["Sure!", "I'm ten.", "Good night."], "물론이죠!"], ["What time is it?", "지금 몇 시야?", ["It's three o'clock.", "It's Tuesday.", "It's red."], "세 시예요."]];
+  const enSay = t => { try { if(!AU.on || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.88; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(_){} };
+  function enQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
+    const nm = {yu:"Yuna", mom:"Nora", dad:"Creyong"}[S.char || "yu"] || "Yuna", fix = t => t.replace("Yuna", nm), qs = [...EN_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0;
+    npcSay("@uemily", "Hi! Let's talk in English! 🗣️ (영어로 말해 봐요)", 2200);
+    const fin = () => { rec.enBest = Math.max(rec.enBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 영어 회화 만점! Perfect!" : `🗣️ 네 문장 중 ${okN}개 맞혔어요`, okN === 4 ? "에밀리 선생님이 별 스티커를 줬어요" : "다시 하면 다른 문장이 나와요", 2800);
+      if(okN === 4){ sfx("ding"); if(!carry) setCarry("🌟"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("us_talk", "🗣️ 영어 회화 연습"); later0(2400, checkBadges); };
+    const ask = () => { if(S.floor !== "usa"){ S.busy = false; return; } const q = qs[n]; enSay(q[0]); npcSay("@uemily", `${q[0]} (${q[1]})`, 3400);
+      choose(`🗣️ 에밀리 선생님 ${n + 1}/4`, `${q[0]}  — ${q[1]}`, q[2].map((t, k) => ["💬", fix(t), k === 0]).sort(() => Math.random() - 0.5)).then(o => {
+        if(o[2]){ okN++; sfx("star"); enSay(o[1]); yuSay(`${o[1]} 😆`, 1900); later0(1100, () => npcSay("@uemily", pick(["Great job! 👏 (잘했어!)", "Perfect! 🌟 (완벽해!)", "Good! 😄 (좋아!)"]), 1700)); }
+        else { sfx("bump"); yuSay("어… 😅", 1000); later0(600, () => { enSay(fix(q[2][0])); npcSay("@uemily", `"${fix(q[2][0])}" (${q[3]})`, 3000); }); }
+        n++; later0(o[2] ? 2900 : 3800, n < 4 ? ask : fin); }); };
+    later0(2300, ask); }
   /* 서당: 훈장님 문제 셋 */
   function sdQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const qs = [...JQ].sort(() => Math.random() - 0.5).slice(0, 3); let n = 0, okN = 0; npcSay("@hunjang", "어디, 공부를 얼마나 했는지 물어보겠다 📜", 2000);
@@ -2224,8 +2313,8 @@ export function start(api){
       later(2000, () => { G.phase = "play"; serve(); });
     }
     if(type === "tuho"){   // 막대 놀이 (조선 투호 · 일본 금붕어 건지기 · 미국 농구): 막대가 분홍 칸에 올 때 누르기. 다섯 번
-      G.kind = BAR[barKind] ? barKind : "tuho"; const BC = BAR[G.kind], T = BC.api(); if(!T){ G = null; return; } T.reset(); e.playSet({freeze:true, mark:null, pos:[T.line[0], T.line[1], T.face ?? PI]}); G.tries = 5; G.hit = 0; G.n = 0; G.phase = "aim"; G.t0 = now() + 1300; G.spd = 1; G.zone = 0.1 + Math.random() * 0.7;
-      grillEl.classList.add("claw"); grillEl.querySelector(".m").textContent = BC.e; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; grillEl.hidden = false;
+      G.kind = BAR[barKind] ? barKind : "tuho"; const BC = BAR[G.kind], T = BC.api(); if(!T){ G = null; return; } T.reset(); e.playSet({freeze:true, mark:null, pos:[T.line[0], T.line[1], T.face ?? PI]}); G.tries = 5; G.hit = 0; G.n = 0; G.phase = "aim"; G.t0 = now() + 1300; G.spd = 1.4; G.zone = 0.1 + Math.random() * 0.7;
+      grillEl.classList.remove("ok", "no"); grillEl.classList.add("claw", "big"); grillEl.querySelector(".m").textContent = BC.e; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; grillEl.hidden = false;
       toast(BC.t1, BC.t2, 2600); yuSay(BC.say, 1600);
     }
     if(type === "claw"){   // 인형뽑기
@@ -2265,6 +2354,7 @@ export function start(api){
     hud.hidden = false; gameHud();
   }
   function gameHud(){
+    howTick();
     if(!G){ freeHud(); return; }
     if(G.phase === "found" || G.phase === "end"){ hud.hidden = true; return; }
     hud.hidden = false;
@@ -2676,6 +2766,7 @@ export function start(api){
     if(u.k === "mt_list"){ mtList(u); return; }
     if(BAR_USE[u.k]){ barKind = BAR_USE[u.k]; startGame("tuho"); return; }
     if(u.k === "mt_crab"){ startGame("crab"); return; }
+    if(u.k === "us_talk"){ enQuiz(u); return; }
     if(u.k === "js_seodang"){ sdQuiz(u); return; }
     if(FUN_RIDE[u.k]){ funRide(u); return; }
     if(u.k === "futsal") startGame("futsal");
@@ -2687,7 +2778,7 @@ export function start(api){
     fun:{staff:"fn_carousel", cotton:"fn_cotton", clown:"fn_balloon"}, river:{pastor:"rv_pray", fisher:"rv_fish", boatman:"rv_boat", picnic:"rv_picnic"},
     school:{teach:"sc_board", chef:"sc_lunch", coach:"sc_track", classmate:"sc_board", chaplain:"sc_chapel"}, market:{halmi:"mk_veggie", tteok:"mk_tteokjip", fishm:"mk_fish", hotteok:"mk_hotteok"}, court:{coach:"ct_tennis"}, gym:{coach:"gy_race"},
     mart:{msample:"mt_sample", msample2:"mt_s2", mcash:"mt_scan", mfood:"mt_hotdog"},
-    japan:{jchef:"jp_ramen", jsushi:"jp_sushi", jtako:"jp_tako", jhana:"jp_kingyo", jclerk:"jp_conbini"}, usa:{uwait:"us_burger", uhot:"us_pretzel", ucoach:"us_hoop", usax:"us_busk", ucop:"us_photo"},
+    japan:{jchef:"jp_ramen", jsushi:"jp_sushi", jtako:"jp_tako", jhana:"jp_kingyo", jclerk:"jp_conbini"}, usa:{uemily:"us_talk", upizza:"us_pizza", uwait:"us_burger", uhot:"us_pretzel", ucoach:"us_hoop", usax:"us_busk", ucop:"us_photo"},
     joseon:{jumo:"js_jumak", hunjang:"js_seodang", pojol:"js_drum", yeot:"js_yeot", gat:"js_hat", wang:"js_drum", dol:"js_tuho", soon:"js_neol"}};
   function areaNpcs(f){ const e = E(); if(!e) return; S.npcF = S.npcF || {};
     Object.entries(NPC_AT).forEach(([af, m]) => Object.entries(m).forEach(([k, uk]) => {
@@ -2700,7 +2791,7 @@ export function start(api){
       e.playActor(k, {at, pose:"stand", to:null}); S.npcF[k] = f; S.kidHome = k === "kid" ? at : S.kidHome; }));
   }
   /* 지나다니는 동네 주민 (2026-11-24 감독님 "전체적 동네 사람들… 텅텅 비었어"): 동네마다 몇 명이 놀이 자리 사이를 걸어 다님 */
-  const VIL = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"], VIL_F = {joseon:["jv1", "jv2", "jv3", "jv4", "jv5", "jv6", "jv7"]}, VIL_SAY_F = {japan:["곤니치와~ 👋 (안녕하세요)", "카와이이! 🥰 (귀여워)", "스미마셍~ 🙇 (실례합니다)", "사쿠라가 키레이~ 🌸 (벚꽃이 예뻐요)"], usa:["Hello! 👋 (안녕!)", "Nice to meet you! 😄 (만나서 반가워)", "Have a nice day! ☀️ (좋은 하루!)", "Excuse me~ 🚶 (실례합니다)"]}, VIL_N = {joseon:7, mart:9, japan:8, usa:9, park:9, town:9, fun:10, school:6, market:10, river:9, court:5, gym:6};
+  const VIL = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10"], VIL_F = {joseon:["jv1", "jv2", "jv3", "jv4", "jv5", "jv6", "jv7"]}, VIL_SAY_F = {japan:["곤니치와~ 👋 (안녕하세요)", "카와이이! 🥰 (귀여워)", "스미마셍~ 🙇 (실례합니다)", "사쿠라가 키레이~ 🌸 (벚꽃이 예뻐요)"], usa:["Hello! 👋 (안녕!)", "Nice to meet you! 😄 (만나서 반가워)", "Have a nice day! ☀️ (좋은 하루!)", "Excuse me~ 🚶 (실례합니다)"]}, VIL_N = {joseon:7, mart:9, japan:8, usa:13, park:9, town:9, fun:10, school:6, market:10, river:9, court:5, gym:6};
   const VIL_SAY = {v1:["아이고 날씨 좋다~ 🌤️", "운동 삼아 한 바퀴 🚶‍♀️"], v2:["학원 늦겠다! 🏃", "편의점 들렀다 가야지 🍙"], v3:["오늘 회의 몇 시더라 📱", "커피 한 잔 해야지 ☕"],
     v4:["택배 왔어요~ 📦", "다음 집은 어디더라 🤔"], v5:["뭉치야 천천히 가~ 🐕", "산책 좋다 그치? 🐾"], v6:["엄마 저거 사 줘~ 🍭", "나 잡아 봐라~ 😆"],
     v7:["하나 둘! 하나 둘! 💪", "오늘 만 보 걸었다 👟"], v8:["과제 언제 하지… 📚", "여기 사진 예쁘다 📸"], v9:["우리 아기 잘 잔다 👶", "장 보러 가야지 🛒"], v10:["유나야 안녕~ 👋", "숙제 했어? 😆"],
@@ -3065,6 +3156,7 @@ export function start(api){
     if(dn && !fitP.hidden){ const b = fitP.querySelectorAll(":scope > button")[+dn[1] - 1]; if(b){ b.click(); e.preventDefault(); e.stopPropagation(); return; } }
     if(dn && (S.atElev || !elevP.hidden)){ const f = Object.keys(FL).find(k => FL[k].n === +dn[1]); if(f){ closeElev(); if(f !== S.floor) ride(f); else yuSay("여기가 " + FL[f].n + "층이야! 😆", 1400); e.preventDefault(); e.stopPropagation(); return; } }
     if(e.code === "KeyE" || e.code === "Enter"){ if(!act.hidden){ act.click(); e.preventDefault(); } }
+    if(e.key === "Escape" && !manEl.hidden){ manEl.hidden = true; return; }
     if(e.key === "Escape"){ if(!panel.hidden) panel.hidden = true; else if(!elevP.hidden) closeElev(); else stop(); }
   };
   const ku = e => { if(S.race) return; if(G?.type === "film") fmKey(e, false); if(KM[e.code]){ keys.delete(KM[e.code]); push(); } };
@@ -3077,7 +3169,7 @@ export function start(api){
   joy.addEventListener("pointermove", jmove);
   const jend = e => { if(e.pointerId !== jid) return; jid = null; jOn = false; jx = jy = 0; joy.classList.remove("on"); knob.style.transform = ""; push(); };
   joy.addEventListener("pointerup", jend); joy.addEventListener("pointercancel", jend);
-  $(".yg-x:not(.yg-snd):not(.yg-mapb)").onclick = () => stop();   // (소리 버튼도 yg-x라 첫 번째로 잡히던 것 고침)
+  $(".yg-x:not(.yg-snd):not(.yg-mapb):not(.yg-howb)").onclick = () => stop();   // (소리 버튼도 yg-x라 첫 번째로 잡히던 것 고침)
   function doJump(){ const e = E(); if(!e) return;
     if(G?.type === "grill"){ flipMeat(); return; }
     if(G?.type === "arcade"){ mash(); return; }
@@ -3109,7 +3201,7 @@ export function start(api){
   S.charge = 0.35;
   function charge(st){
     const tn = now(), dt = Math.min(0.1, (tn - (S.lastT || tn)) / 1000); S.lastT = tn;
-    if(!(st.boost > 0) && !st.swim){ const was = S.charge; S.charge = Math.min(1, S.charge + dt / (st.moving ? 9 : 22)); if(was < 1 && S.charge >= 1) sfx("ready"); }
+    if(!(st.boost > 0) && !st.swim){ const was = S.charge; S.charge = Math.min(1, S.charge + dt / (st.moving ? 4 : 10)); if(was < 1 && S.charge >= 1) sfx("ready"); }
     if(G?.type !== "tennis") runB.classList.toggle("full", S.charge >= 1 && !runB.classList.contains("ban"));
     if(G?.type === "tennis"){ const q = 1 - Math.max(0, (S.dashCd || 0) - tn) / 1400; runB.style.setProperty("--p", q.toFixed(3)); runB.classList.toggle("full", q >= 1); runB.classList.toggle("go", st.boost > 0); return; }
     runB.style.setProperty("--p", Math.min(1, st.boost > 0 ? st.boost / 4500 : S.charge).toFixed(3)); runB.classList.toggle("go", st.boost > 0);
@@ -3137,7 +3229,7 @@ export function start(api){
     if(S.st?.swim){ yuSay("물속에선 못 달려~ 🏊‍♀️", 1300); return; }
     if(HOLD[carry]?.spill){ yuSay(pick([`뛰면 ${carry} 쏟아져요~ 천천히!`, "달리면 흘려요 😅 조심조심"]), 1600); return; }
     if(S.charge < 1){ toast(`기 모으는 중… ${Math.round(S.charge * 100)}% 🏃‍♀️`, "걸어 다니면 더 빨리 차요", 1200); return; }
-    S.charge = 0; runB.classList.remove("full"); e.playSet({boost:4500}); sfx("boost"); yuSay(pick(["달려라~! 🏃‍♀️💨", "부스트 온! ⚡", "슝~ 💨"]), 1400);
+    S.charge = 0; runB.classList.remove("full"); e.playSet({boost:9000}); sfx("boost"); yuSay(pick(["달려라~! 🏃‍♀️💨", "부스트 온! ⚡", "슝~ 💨"]), 1400);
   }
   runB.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); doRun(); });
   /* 아이폰은 손가락을 뗄 때(touchend·click)만 소리를 열어 줌 → 그때 무음 한 번 틀어 깨움 (2026-11-23 감독님 "음악이랑 효과음 안들리는데") */

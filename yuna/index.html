@@ -162,6 +162,14 @@ ul.tl form.tdEd{display:grid;gap:6px} ul.tl form.tdEd div{display:flex;gap:6px} 
 .coach li .d{flex:none;min-width:44px;text-align:center;font-size:11.5px;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--line);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .coach li .d.hot{background:var(--warn);color:#fff} .coach li .d.soon{background:var(--amber-soft);color:var(--amber-ink)} .coach li .d.memo{background:var(--amber);color:#fff}
 .coach li small{color:var(--ink-3);font-size:12px;margin-left:4px}
+.coach .bl{display:grid;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.coach .bl p{margin:0;font-size:12px;line-height:1.45;color:var(--ink-3)}
+.coach .bl li{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:4px 8px;padding:7px 0;border-top:1px dashed var(--line)}
+.coach .bl .dd{font-size:12px;font-weight:800;color:var(--warn);font-variant-numeric:tabular-nums}
+.coach .bl .tt{min-width:0;font-size:14.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere} .coach .bl .tt i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--amber-ink)}
+.coach .bl .bt{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.coach .bl .bt button{margin:0;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;cursor:pointer}
+.coach .bl .bt button[data-b="today"]{background:var(--amber);border-color:var(--amber);color:#fff} .coach .bl .bt button[data-b="drop"]{color:var(--warn)}
 .coach li button{flex:none;margin-left:auto;border:1px solid var(--amber);background:none;color:var(--amber-ink);font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap}
 .tadd{display:flex;gap:8px} .tadd input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:15px}
 .tadd button{border:0;background:var(--amber);color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer}
@@ -2947,7 +2955,7 @@ function renderToday(){
   // 주간 줄: 날짜 동그라미 + 점 하나 (주황 = 내 일 남음, 회색 = 클로드 일만 남음, 빨강 = 지난 날 내 일 못 함, ✓ = 다 함)
   document.getElementById("tdWeek").innerHTML = weekDays().map((d, k) => (d === weekDays.next ? '<span class="wsep">다음 주</span>' : k && d === weekDays.mon ? '<span class="wsep">이번 주</span>' : "") + (() => {
     const cd = state.plans[d]?.cal || [], it = [...calOf(d).map(c => ({done: cd.includes(c.id)})), ...(state.plans[d]?.items || [])], dn = it.filter(x => x.done).length;
-    const me = it.some(x => !x.done && x.who !== "claude"), dot = !it.length ? "" : dn === it.length ? "all" : me ? (d < today ? "miss" : "mine") : "his";
+    const me = it.some(x => d < today ? isCarry(x) : !x.done && x.who !== "claude"), dot = !it.length ? "" : dn === it.length ? "all" : me ? (d < today ? "miss" : "mine") : "his";
     return `<button data-d="${d}" class="${d === today ? "now" : d < today ? "old" : ""}" aria-pressed="${d === selDay}" aria-label="${dayHead(d)}${it.length ? ` · ${it.length - dn}개 남음` : ""}">${WD[(new Date(d + "T00:00:00Z").getUTCDay())]}<b>${Number(d.slice(8))}</b><small class="${dot}">${dot === "all" ? "✓" : ""}</small></button>`; })()).join("");
   const nowHM = selDay === today ? new Date().toLocaleTimeString("en-GB", {timeZone:"Asia/Seoul", hour:"2-digit", minute:"2-digit"}) : "";
   const late = (dn, tm) => !dn && nowHM && tm && tm < nowHM ? " late" : "";
@@ -2969,12 +2977,18 @@ function renderToday(){
 /* 스케줄 한마디 (2026-11-03 감독님 요청: "뭐도 해야 한다, 얼마 안 남았다") — 할 일 아래.
    자동: 7일 안 마감·일정 D-day, 지난 날 못 한 일(오늘로 옮기기), 확인 기다리는 PD, 오늘 양. 클로드 메모: db coach/today {items:[{t, until?}]} */
 const shortT = (s, n = 26) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+/* 밀린 일 (2026-12-01 감독님 "지난날 못한일 27개… 27개가 하루에? 말도 안되고… 따로 어떻게 보든가 뭔 방법을 찾아"):
+   지난 7일의 '내 일'만 밀린 일로 셈. 클로드 몫과 고정 약속(풋살·교회처럼 그 시간이 지나면 끝인 것)은 빼고, 한꺼번에 옮기지 않고 하나씩 오늘·내일·끝냄·버림으로 정리 */
+const EVT_RE = /풋살|리더모임|예배|교회|병원|\(~\s*\d{1,2}:\d{2}/;
+const isCarry = x => !!x && !x.done && (x.who || "me") !== "claude" && !EVT_RE.test(x.t || "");
+function pastDue(){ const out = []; for(let k = 1; k <= 7; k++){ const d = kday(-k); (state.plans[d]?.items || []).forEach((x, i) => { if(isCarry(x)) out.push({d, i, x}); }); } return out; }
+let blOpen = false;
 function renderCoach(){
   const el = document.getElementById("tdCoach"), today = kday(0), rows = [];
   if(selDay !== today){ el.hidden = true; return; }
   (state.coach?.items || []).forEach(c => { if(c && c.t && (!c.until || c.until >= today)) rows.push({k:-1, d:"메모", c:"memo", t:esc(c.t)}); });
-  const past = []; for(let k = 1; k <= 7; k++){ const d = kday(-k); (state.plans[d]?.items || []).forEach((x, i) => { if(!x.done) past.push({d, i, x}); }); }
-  if(past.length) rows.push({k:0, d:"밀림", c:"hot", t:`지난 날 못 한 일 ${past.length}개 · ${esc(past.slice(0, 2).map(p => shortT(splitT(p.x).t, 12)).join(", "))}${past.length > 2 ? " 외" : ""}`, act:"pull"});
+  const past = pastDue();
+  if(past.length) rows.push({k:0, d:"밀림", c:"hot", t:`밀린 내 일 ${past.length}개 · ${esc(past.slice(0, 2).map(p => shortT(splitT(p.x).t, 12)).join(", "))}${past.length > 2 ? " 외" : ""}`, act:"sort"});
   const md = at => { const [, m, d] = new Date(at).toLocaleDateString("sv-SE", {timeZone:"Asia/Seoul"}).split("-").map(Number); return `${m}/${d}`; };
   const seen = new Set(), add = (at, title, sub) => { const dd = ddOf(at); if(dd < 0 || dd > 7) return; const key = dd + "|" + title; if(seen.has(key)) return; seen.add(key);
     rows.push({k:dd, d:dLabel(dd), c:dCls(dd), t:`${esc(shortT(title, 28))}<small>${esc(sub)}</small>`}); };
@@ -2987,14 +3001,12 @@ function renderCoach(){
   else if(left >= 6) rows.push({k:9, d:"오늘", c:"", t:`오늘 남은 일 ${left}개 · 급한 것부터 위로 올려 두세요`});
   rows.sort((a, b) => a.k - b.k);
   el.hidden = !rows.length;
-  el.innerHTML = `<div class="chd">클로드 한마디<small>마감 · 밀린 일 · 확인거리</small></div><ul>${rows.slice(0, 7).map(r => `<li><span class="d ${r.c}">${r.d}</span><span>${r.t}</span>${r.act ? `<button data-act="${r.act}">오늘로 옮기기</button>` : ""}</li>`).join("")}</ul>`;
-  const pb = el.querySelector('button[data-act="pull"]');
-  if(pb) pb.onclick = () => {   // 지난 7일 못 한 일을 오늘 판 맨 아래로 (원래 날짜는 from)
-    const byDay = {}; past.forEach(p => (byDay[p.d] = byDay[p.d] || []).push(p.i));
-    const moved = past.map(p => ({...p.x, from: p.x.from || p.d}));
-    Object.entries(byDay).forEach(([d, idx]) => savePlan(d, (state.plans[d]?.items || []).filter((_, i) => !idx.includes(i))));
-    savePlan(today, [...(state.plans[today]?.items || []), ...moved]);
-  };
+  el.innerHTML = `<div class="chd">클로드 한마디<small>마감 · 밀린 일 · 확인거리</small></div><ul>${rows.slice(0, 7).map(r => `<li><span class="d ${r.c}">${r.d}</span><span>${r.t}</span>${r.act ? `<button data-act="${r.act}">${blOpen ? "접기" : "하나씩 정리"}</button>` : ""}</li>`).join("")}</ul>` + (blOpen && past.length ? `<div class="bl"><p>옮긴 일은 그날 비는 시간에 들어가요. 클로드 몫과 풋살·교회 같은 약속은 밀린 일로 안 쳐요.</p><ul>${past.map((p, n) => { const sp = splitT(p.x); return `<li><span class="dd">${+p.d.slice(5, 7)}/${+p.d.slice(8)}</span><span class="tt">${sp.pj ? `<i>${esc(sp.pj)}</i> ` : ""}${esc(sp.t)}</span><span class="bt"><button data-b="today" data-n="${n}">오늘</button><button data-b="tom" data-n="${n}">내일</button><button data-b="done" data-n="${n}">끝냄</button><button data-b="drop" data-n="${n}">버림</button></span></li>`; }).join("")}</ul></div>` : "");
+  const pb = el.querySelector('button[data-act="sort"]'); if(pb) pb.onclick = () => { blOpen = !blOpen; renderCoach(); };
+  el.querySelectorAll(".bl button").forEach(b => b.onclick = () => { const p = past[+b.dataset.n], act = b.dataset.b; if(!p) return; const src = state.plans[p.d]?.items || [];
+    if(act === "done"){ savePlan(p.d, src.map((x, i) => i === p.i ? {...x, done:true, doneAt:new Date().toISOString()} : x)); return; }
+    savePlan(p.d, src.filter((_, i) => i !== p.i));   // 버림 = 그날 판에서 지움 · 오늘/내일 = 그날 비는 시간으로 (원래 날짜는 from)
+    if(act === "today" || act === "tom"){ const to = kday(act === "tom" ? 1 : 0); savePlan(to, insertByTime(state.plans[to]?.items || [], {...p.x, time:freeSlot(to), from:p.x.from || p.d})); } });
 }
 async function savePlan(day, items, cal = state.plans[day]?.cal || []){   // cal = 끝낸 캘린더 일정 id
   state.plans[day] = {...(state.plans[day] || {}), items, cal}; renderToday();
@@ -3409,8 +3421,8 @@ function jvScript(){
   dl.sort((a, b) => a.k - b.k).slice(0, 4).forEach(x => add(`<b>${dLabel(x.k)}</b>${esc(x.nm)}`, `${["오늘", "내일", "모레", "사흘 뒤"][x.k]}, ${x.nm}.`));
   const rv = ROSTER.filter(r => statusOf(r.id) === "review").map(r => r.name), rvN = Math.max(rv.length, Object.values(state.pds || {}).filter(x => x && x.status === "review").length);
   if(rvN) add(`감독님 확인 기다리는 일 ${rvN}개${rv.length ? " · " + esc(rv.slice(0, 4).join(", ")) : ""}`, `감독님 확인을 기다리는 일이 ${rvN}개 있어요.${rv.length ? " " + rv.slice(0, 4).join(", ") + " 쪽이에요." : ""}`);
-  let past = 0; for(let k = 1; k <= 7; k++) past += (state.plans[kday(-k)]?.items || []).filter(x => !x.done && x.who !== "claude").length;
-  if(past) add(`지난 날 못 한 일 ${past}개`, `지난 날 못 한 일이 ${past}개 남아 있어요.`);
+  const past = pastDue().length;
+  if(past) add(`밀린 내 일 ${past}개`, `밀린 일이 ${past}개 남아 있어요.`);
   if(h >= 18){ const tm = jvDay(kday(1)).filter(r => r.me && !r.done);
     if(tm.length) add(`내일 ${tm.length}개 · 처음은 ${esc(`${tm[0].time} ${tm[0].name}`.trim())}`, `내일은 일이 ${tm.length}개 있어요. 처음은 ${tm[0].time ? jvTime(tm[0].time) + ", " : ""}${tm[0].name}.`);
     else add("내일은 아직 비어 있어요"); }
