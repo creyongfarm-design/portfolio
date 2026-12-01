@@ -53,6 +53,8 @@ const myGeo = g => { LG.push(g); return g; };
 const ceil = 3.7;
 
 /* 여러 도형을 정점 색으로 한 덩어리로 (움직이는 물건용. 낮·밤 색 두 벌) */
+const CLAW = {x0:28.2, x1:28.71, y0:1.5, y1:1.98, top:52, low:40.6, bed:34.4, hole:[28.21, 1.96], out:[28.27, 2.3]};
+const CLAW_DOLLS = [[28.36, 1.56, "#FFE066", "🐥"], [28.58, 1.54, "#70C1B3", "🐸"], [28.68, 1.74, "#5E9BEA", "🐳"], [28.46, 1.78, "#F7A1C4", "🐰"], [28.62, 1.93, "#FFA552", "🦊"]];
 function Merge(){
   const parts = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   return {
@@ -306,7 +308,13 @@ function buildGame(){
   // 인형뽑기
   const cc = "#F4A7B9";
   B(28.1, 1.4, 0.7, 0.7, 30, cc, 0, {r:0.03}); B(28.12, 1.42, 0.66, 0.66, 1.5, D("#FFFFFF","#E6DCEB"), 30, {r:0.01});
-  [[28.25,1.6,"#FFE066"],[28.5,1.55,"#70C1B3"],[28.62,1.85,"#5E9BEA"],[28.3,1.9,"#F7A1C4"],[28.48,1.8,"#FFA552"]].forEach(([i,j,col]) => { ball(i, j, 34.5, 0.1, col); ball(i - 0.06, j, 37.5, 0.04, col); ball(i + 0.06, j, 37.5, 0.04, col); });
+  /* 인형은 집게에 들려 나와야 해서 하나씩 따로 움직이는 메시 (2026-12-01 감독님 "뽑는것도 이동하고 내려가고 잡고 확실하게", "인형뽑았으면 나와야지 가져가야지") */
+  W.dolls = CLAW_DOLLS.map(([i, j, col, emo]) => { const M = Merge(), r = 0.085; M.add(new THREE.SphereGeometry(r, 14, 10), col, 0, 0, 0, 0, 0, 0, 1, 0.94, 0.96);
+    [-1, 1].forEach(sd => { M.add(new THREE.SphereGeometry(0.036, 10, 8), col, sd * 0.055, 0.078, 0); M.add(new THREE.SphereGeometry(0.011, 6, 5), "#2A2A28", sd * 0.03, 0.02, 0.078); });
+    M.add(new THREE.SphereGeometry(0.042, 10, 8), "#FFFFFF", 0, -0.02, 0.055, 0, 0, 0, 1, 0.8, 0.6);
+    const m = dynMesh(M.geo(), K.cutaway(new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.75}))); m.position.set(X(i), hz(CLAW.bed), Z(j)); return {m, hx:i, hy:j, x:i, y:j, z:CLAW.bed, emo, st:"bed", t:0}; });
+  B(CLAW.hole[0] - 0.085, CLAW.hole[1] - 0.085, 0.17, 0.17, 0.4, D("#3A2E36","#1E181C"), 31.4, {r:0.02});   // 떨어뜨리는 구멍
+  B(28.15, 2.1, 0.24, 0.02, 7.5, D("#3A2E36","#1E181C"), 5, {r:0.01});   // 인형 나오는 문
   const gl = D("#DCF0FF","#96B4D2");
   K.faceJ(28.1, 28.8, 2.08, 31.5, 64, gl, "glass", 0.02); K.faceJ(28.1, 28.8, 1.4, 31.5, 64, gl, "glass", 0.02); K.faceI(28.78, 1.4, 2.1, 31.5, 64, gl, "glass", 0.02); K.faceI(28.1, 1.4, 2.1, 31.5, 64, gl, "glass", 0.02);
   [[28.1,1.4],[28.77,1.4],[28.1,2.07],[28.77,2.07]].forEach(([a,b]) => B(a, b, 0.03, 0.03, 34, "frame", 30, {cls:"s", r:0}));
@@ -621,8 +629,8 @@ function buildDynamic(){
   const fm = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), K.cutaway(new THREE.MeshStandardMaterial({roughness:0.6})), FXN);
   fm.frustumCulled = false; fm.castShadow = true; scene.add(fm); W.fm = fm; W.fxN = FXN;
   // 상자 (엘리베이터 문짝 · 블록 · 컵 · 슬레이트 막대 · 인형뽑기 집게)
-  const xm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), K.cutaway(new THREE.MeshStandardMaterial({roughness:0.5, metalness:0.1})), 24);
-  xm.frustumCulled = false; xm.castShadow = true; scene.add(xm); W.xm = xm; W.xN = 24;
+  const xm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), K.cutaway(new THREE.MeshStandardMaterial({roughness:0.5, metalness:0.1})), 28);
+  xm.frustumCulled = false; xm.castShadow = true; scene.add(xm); W.xm = xm; W.xN = 28;
   // 파라솔 (8폭)
   { const M = Merge(), pos = [], cols = [];
     for(let k = 0; k < 8; k++){ const a0 = k / 8 * PI * 2, a1 = (k + 1) / 8 * PI * 2; pos.push(0, hz(10), 0, Math.cos(a1), 0, Math.sin(a1), Math.cos(a0), 0, Math.sin(a0)); }
@@ -867,6 +875,25 @@ function syncPeople(S, t, tm, dt){
 const m4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc3 = new THREE.Vector3(), col = new THREE.Color(), e3 = new THREE.Euler();
 function fxSet(k, x, y, z, sx, sy, sz, c){ if(k >= W.fxN) return; if(sx <= 0){ W.fm.setMatrixAt(k, m4.makeScale(0, 0, 0)); return; } m4.compose(v3.set(x, y, z), qn.identity(), sc3.set(sx, sy, sz)); W.fm.setMatrixAt(k, m4); W.fm.setColorAt(k, col.set(c)); }
 function boxSet(k, x, y, z, sx, sy, sz, c, ry = 0, rz = 0){ if(sx <= 0){ W.xm.setMatrixAt(k, m4.makeScale(0, 0, 0)); return; } e3.set(0, ry, rz); qn.setFromEuler(e3); m4.compose(v3.set(x, y, z), qn, sc3.set(sx, sy, sz)); W.xm.setMatrixAt(k, m4); W.xm.setColorAt(k, col.set(c)); }
+/* 인형뽑기 집게 한 판: move(조이스틱) → down → close → up → carry(구멍으로) → release(인형이 문으로 나옴) → wait. 덜 맞게 잡으면 올라가다 미끄러짐 */
+function clawTick(c, dt){
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), fin = res => { c.ph = "wait"; const cb = c.cb; c.cb = null; if(cb) try { cb(res); } catch(e){ console.warn("인형뽑기", e); } };
+  const held = c.hold >= 0 ? W.dolls[c.hold] : null;
+  if(c.ph === "move"){ c.x = cl(c.x + c.vx * dt * 0.34, CLAW.x0, CLAW.x1); c.y = cl(c.y + c.vy * dt * 0.34, CLAW.y0, CLAW.y1); }
+  else if(c.ph === "down"){ c.z -= dt * 20; if(c.z <= CLAW.low){ c.z = CLAW.low; c.ph = "close"; c.t = 0; let best = -1, bd = 9;
+      W.dolls.forEach((d, k) => { if(d.st !== "bed") return; const dd = Math.hypot(d.x - c.x, d.y - c.y); if(dd < bd){ bd = dd; best = k; } }); c.hold = bd < 0.13 ? best : -1; c.firm = bd < 0.088; c.slip = -1; } }
+  else if(c.ph === "close"){ c.t += dt; c.open = Math.max(0, 1 - c.t / 0.3); if(held){ held.x += (c.x - held.x) * Math.min(1, dt * 12); held.y += (c.y - held.y) * Math.min(1, dt * 12); } if(c.t > 0.5){ c.ph = "up"; if(held) held.st = "held"; } }
+  else if(c.ph === "up"){ c.z += dt * 15; if(held && !c.firm && c.z > 45.5){ held.st = "fall"; c.slip = c.hold; c.hold = -1; }
+    if(c.z >= CLAW.top){ c.z = CLAW.top; if(c.hold >= 0) c.ph = "carry"; else fin({kind:c.slip >= 0 ? "slip" : "miss"}); } }
+  else if(c.ph === "carry"){ const dx = CLAW.hole[0] - c.x, dy = CLAW.hole[1] - c.y, m = Math.hypot(dx, dy), st = dt * 0.36; if(m <= st){ c.x = CLAW.hole[0]; c.y = CLAW.hole[1]; c.ph = "release"; c.t = 0; } else { c.x += dx / m * st; c.y += dy / m * st; } }
+  else if(c.ph === "release"){ c.t += dt; c.open = Math.min(1, c.t / 0.2); if(held && c.t > 0.15){ held.st = "drop"; c.got = c.hold; c.hold = -1; }
+    const d = c.got != null ? W.dolls[c.got] : null; if(d && d.st === "gone" && c.t > 1.25){ d.st = "out"; d.t = 0; d.x = CLAW.out[0]; d.y = CLAW.out[1]; d.z = 3.2; d.m.visible = true; const k = c.got; c.got = null; fin({kind:"got", k, emo:d.emo}); } }
+  else if(c.ph === "home"){ const dx = 28.45 - c.x, dy = 1.75 - c.y, m = Math.hypot(dx, dy), st = dt * 0.5; c.open = 1; if(m <= st){ c.x = 28.45; c.y = 1.75; c.ph = "move"; } else { c.x += dx / m * st; c.y += dy / m * st; } }
+  W.dolls.forEach(d => {
+    if(d.st === "held"){ d.x = c.x; d.y = c.y; d.z = c.z - 6.4; }
+    else if(d.st === "fall"){ d.z -= dt * 34; if(d.z <= CLAW.bed){ d.z = CLAW.bed; d.st = "bed"; } }   // 미끄러져 다시 바닥으로
+    else if(d.st === "drop"){ d.z -= dt * 38; if(d.z <= 27){ d.st = "gone"; d.m.visible = false; } } });
+}
 function animate(S, t, tm, dt){
   const dk = !!K.R.dark, red = !S || S.reduce, on = id => !!S?.eggOn(id);
   // 엘리베이터 문 (2D와 같은 조건으로 열림)
@@ -881,10 +908,14 @@ function animate(S, t, tm, dt){
   boxSet(bx++, K.X(8.3), hz(18), K.Z(0.6), on("w_water") ? 0.2 : 0, hz(6), 0.2, "#FFFFFF");
   { const ang = on("w_clap") ? 0.37 : 0, L = 0.36; boxSet(bx++, K.X(18.82) + Math.cos(ang) * L / 2, hz(17.25) + Math.sin(ang) * L / 2, K.Z(6.565), L, hz(1.5), 0.03, "#FFFFFF", 0, ang); }
   // 인형뽑기 집게
-  { const ci = 28.45 + (red ? 0 : Math.sin(tm * 0.0009) * 0.18), cz = 52 - (red ? 0 : Math.max(0, Math.sin(tm * 0.0013)) * 10), top = 64;
-    boxSet(bx++, K.X(ci), hz((top + cz) / 2), K.Z(1.75), 0.012, hz(top - cz), 0.012, "#9EA4AB");
-    boxSet(bx++, K.X(ci), hz(cz), K.Z(1.75), 0.09, hz(2.5), 0.09, "#D2D6DB");
-    [-1, 1].forEach(s => boxSet(bx++, K.X(ci + s * 0.05), hz(cz - 2.5), K.Z(1.75), 0.015, hz(5), 0.05, "#D2D6DB", 0, s * 0.35)); }
+  { const c = W.cw; if(c) clawTick(c, Math.min(0.05, dt || 0.016));
+    const ci = c ? c.x : 28.45 + (red ? 0 : Math.sin(tm * 0.0009) * 0.18), cj = c ? c.y : 1.75, cz = c ? c.z : 52 - (red ? 0 : Math.max(0, Math.sin(tm * 0.0013)) * 10), top = 64, op = c ? c.open : 1;
+    boxSet(bx++, K.X(ci), hz((top + cz) / 2), K.Z(cj), 0.012, hz(top - cz), 0.012, "#9EA4AB");
+    boxSet(bx++, K.X(ci), hz(cz), K.Z(cj), 0.09, hz(2.5), 0.09, "#D2D6DB");
+    [-1, 1].forEach(s => boxSet(bx++, K.X(ci + s * (0.028 + 0.03 * op)), hz(cz - 2.5), K.Z(cj), 0.015, hz(5), 0.05, "#D2D6DB", 0, s * (0.04 + 0.34 * op)));
+    if(c && c.ph === "move") boxSet(bx++, K.X(ci), hz(31.62), K.Z(cj), 0.11, 0.004, 0.11, "#FF6FA8"); else boxSet(bx++, 0, 0, 0, 0);   // 집게 바로 아래 자리 표시
+    W.dolls.forEach(d => { if(d.st === "out"){ d.t += dt || 0.016; d.z = 3.2 + Math.abs(Math.sin(Math.min(1, d.t / 0.7) * Math.PI * 2)) * 6 * Math.max(0, 1 - d.t / 0.7); }
+      d.m.position.set(X(d.x), hz(d.z), Z(d.y)); d.m.rotation.y = d.st === "out" ? 0.3 : 0; }); }
   while(bx < W.xN) boxSet(bx++, 0, 0, 0, 0);
   W.xm.instanceMatrix.needsUpdate = true; if(W.xm.instanceColor) W.xm.instanceColor.needsUpdate = true;
 
@@ -1021,5 +1052,17 @@ const def = {
     if(!W) return; W.lancDraw?.(dark);
     W.recolor.forEach(m => { const u = m.geometry.userData, a = m.geometry.attributes.color; if(u && u.L && a){ a.array.set(dark ? u.D : u.L); a.needsUpdate = true; } });
   },
+};
+/* 유나 게임이 쓰는 3층 기계 (2026-12-01): 인형뽑기 */
+export const WF = {
+  claw:{
+    start(){ if(!W || !W.dolls) return false; W.dolls.forEach(d => { d.x = d.hx; d.y = d.hy; d.z = CLAW.bed; d.st = "bed"; d.t = 0; d.m.visible = true; }); W.cw = {x:28.45, y:1.75, z:CLAW.top, open:1, vx:0, vy:0, ph:"move", hold:-1, slip:-1, firm:false, got:null, cb:null, t:0}; return true; },
+    move(x, y){ const c = W && W.cw; if(c){ c.vx = x || 0; c.vy = -(y || 0); } },
+    drop(cb){ const c = W && W.cw; if(!c || c.ph !== "move") return false; c.vx = c.vy = 0; c.ph = "down"; c.cb = cb; return true; },
+    again(){ const c = W && W.cw; if(c && c.ph === "wait") c.ph = "home"; },
+    take(k){ const d = W && W.dolls && W.dolls[k]; if(d && d.st === "out"){ d.st = "taken"; d.m.visible = false; } },
+    left(){ return W && W.dolls ? W.dolls.filter(d => d.st === "bed").length : 0; },
+    stop(){ if(!W || !W.dolls) return; W.cw = null; W.dolls.forEach(d => { d.x = d.hx; d.y = d.hy; d.z = CLAW.bed; d.st = "bed"; d.m.visible = true; }); },
+    state(){ const c = W && W.cw; return c ? {ph:c.ph, x:c.x, y:c.y, z:c.z, hold:c.hold, dolls:W.dolls.map(d => ({x:d.x, y:d.y, z:d.z, st:d.st, emo:d.emo}))} : null; }},
 };
 export default def;

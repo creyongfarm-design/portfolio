@@ -599,17 +599,17 @@ const CSS = `
 .yg-night{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s;background:radial-gradient(120% 90% at 50% 40%,rgba(30,30,80,.18),rgba(12,12,40,.62));mix-blend-mode:multiply}
 .yg-night.on{opacity:1}
 .yg-grill{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);transform:translateX(-50%);display:grid;gap:8px;justify-items:center;width:min(300px,70vw);background:rgba(42,42,40,.9);color:#FFF;border-radius:18px;padding:12px 16px 14px;font-weight:800;font-size:14px;box-shadow:0 14px 34px -14px rgba(0,0,0,.6)}
-.yg-grill .bar{position:relative;width:100%;height:14px;border-radius:99px;background:linear-gradient(90deg,#F4B6A8 0%,#E58A6A 50%,#7A3A22 100%);overflow:hidden}
+.yg-grill .bar{position:relative;width:100%;height:14px;border-radius:99px;background:linear-gradient(90deg,#F4B6A8 0%,#E58A6A 50%,#7A3A22 100%);overflow:visible}
 .yg-grill .bar em{position:absolute;top:0;bottom:0;left:58%;width:24%;border:2px solid #FFF;border-radius:99px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.yg-grill .bar i{position:absolute;top:-3px;bottom:-3px;left:0;width:4px;margin-left:-2px;border-radius:2px;background:#FFE066;box-shadow:0 0 8px #FFE066}
+.yg-grill .bar i{position:absolute;top:-6px;bottom:-6px;left:0;width:9px;margin-left:-4.5px;border-radius:5px;background:#FFC400;box-shadow:0 0 0 2.5px #2A2A28,0 0 0 4.5px #FFF}   /* 왔다 갔다 하는 표시: 진한 노랑 + 검은 테 + 흰 테 (2026-12-01 감독님 "노란색 잘 안보여 게임할때") */
 .yg-grill.claw .bar{background:linear-gradient(90deg,#CFE3F5,#E2D6EA 50%,#FBD3DC)}
 .yg-grill.claw .bar em{width:17%;border-color:#FF6FA8;box-shadow:0 0 0 2px rgba(255,111,168,.3)}
 .yg-grill .m{font-size:26px;line-height:1}
 .yg-grill.big{width:min(350px,84vw);padding:14px 18px 18px}
 .yg-grill.big .bar{height:24px;overflow:visible;background:linear-gradient(90deg,#DCE9F5,#EDE4F1 50%,#FBDDE4)}
 .yg-grill.big .bar em{width:17%;background:rgba(255,95,168,.55);border:3px solid #FF4F9E;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
-.yg-grill.big .bar i{top:-7px;bottom:-7px;width:9px;margin-left:-4.5px;border-radius:5px;background:#FFE066;box-shadow:0 0 0 2.5px #2A2A28,0 0 12px #FFE066}
-.yg-grill.ok .bar i{background:#5BE08A;box-shadow:0 0 0 2.5px #2A2A28,0 0 16px #5BE08A}.yg-grill.no .bar i{background:#FF6A5A;box-shadow:0 0 0 2.5px #2A2A28,0 0 16px #FF6A5A}
+.yg-grill.big .bar i{top:-9px;bottom:-9px;width:13px;margin-left:-6.5px;border-radius:7px;background:#FFC400;box-shadow:0 0 0 3px #2A2A28,0 0 0 5.5px #FFF}
+.yg-grill.ok .bar i{background:#3FD27A;box-shadow:0 0 0 3px #2A2A28,0 0 0 5.5px #FFF}.yg-grill.no .bar i{background:#FF5A48;box-shadow:0 0 0 3px #2A2A28,0 0 0 5.5px #FFF}
 .yg-cred{pointer-events:auto;position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,12,20,.82);color:#FFF;text-align:center;z-index:5}
 .yg-cred .in{display:grid;gap:6px;justify-items:center;max-width:min(420px,90vw);animation:ygUp .9s ease both}
 .yg-cred small{font:600 11px/1 "Inter Tight",var(--f-body);letter-spacing:.3em;opacity:.7;margin-top:12px}
@@ -762,6 +762,7 @@ TREASURE.river = [["🦆","오리"],["🪨","납작 돌"],["🌸","벚꽃잎"],[
 const isArea = f => f in AREA;
 /* 공원 · 골목 모듈은 따로 불러옴 (없거나 늦어도 게임은 돌아감). 물건 쓰기 키는 앞에 pk_ / tw_ */
 const AREA_MOD = {}, PFX = {park:"pk_", town:"tw_", fun:"fn_", school:"sc_", market:"mk_", river:"rv_", court:"ct_", gym:"gy_", joseon:"js_", mart:"mt_", japan:"jp_", usa:"us_", airport:"ap_"};
+let WFM = null; import("./floor3d_wf.js").then(m => WFM = m.WF).catch(() => {});   // 3층 기계 (인형뽑기). AREA_MOD에 넣으면 동네로 취급돼 3층 놀이 자리가 지워짐
 Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET).catch(() => {}), import("./floor3d_river.js").then(m => AREA_MOD.river = m.RIVER).catch(() => {}), import("./floor3d_school.js").then(m => AREA_MOD.school = m.SCHOOL).catch(() => {}), import("./floor3d_fun.js").then(m => AREA_MOD.fun = m.FUN).catch(() => {}), import("./floor3d_park.js").then(m => AREA_MOD.park = m.PARK).catch(() => {}), import("./floor3d_town.js").then(m => AREA_MOD.town = m.TOWN).catch(() => {}), import("./floor3d_gym.js").then(m => AREA_MOD.gym = m.GYM).catch(() => {}), import("./floor3d_court.js").then(m => AREA_MOD.court = m.COURT).catch(() => {}), import("./floor3d_joseon.js").then(m => AREA_MOD.joseon = m.JOSEON).catch(() => {}), import("./floor3d_mart.js").then(m => AREA_MOD.mart = m.MART).catch(() => {}), import("./floor3d_japan.js").then(m => AREA_MOD.japan = m.JAPAN).catch(() => {}), import("./floor3d_usa.js").then(m => AREA_MOD.usa = m.USA).catch(() => {}), import("./floor3d_airport.js").then(m => AREA_MOD.airport = m.AIRPORT).catch(() => {})]).then(() => {
   Object.entries(AREA_MOD).forEach(([f, M]) => { if(!M) return;
     try {
@@ -1214,7 +1215,7 @@ export function start(api){
     jtalk:["🗣️ 일본어 한마디", "선생님이 물으면 맞는 일본말을 골라요. 네 문제", "숫자 키 1 · 2 · 3 으로도 골라요", "대답을 눌러요"],
     bat:["⚾ 야구 타격", "막대가 분홍 칸에 왔을 때 휘둘러요. 공 다섯 개", BARK, BART],
     talk:["🗣️ 영어 회화", "선생님이 영어로 물으면 맞는 대답을 골라요. 네 문장", "숫자 키 1 · 2 · 3 으로도 골라요", "대답을 눌러요"],
-    claw:["🧸 인형뽑기", "집게가 분홍 칸 위에 왔을 때 내려요. 세 번", BARK, BART],
+    claw:["🧸 인형뽑기", "집게를 인형 바로 위로 옮기고 내려요. 분홍 네모가 집게 자리예요. 세 번", "WASD · 화살표 = 집게 옮기기, E · 스페이스 = 내리기", "동그라미 = 집게 옮기기, 🪝 버튼 = 내리기"],
     grill:["🔥 고기 굽기", "막대가 하얀 칸에 왔을 때 뒤집어요", BARK, BART],
     arcade:["🕹️ 오락기", "시작하면 버튼을 최대한 빨리 연달아 눌러요", "스페이스 · E 연타", "분홍 버튼 연타"],
     pong:["🏓 탁구", "공이 내 앞에 왔을 때 쳐요. 세 번 놓치면 끝", "스페이스 · E = 치기", "분홍 버튼 = 치기"],
@@ -1466,7 +1467,7 @@ export function start(api){
   }
 
   /* ---------- 미니게임 ---------- */
-  function endGame(){ if(!G) return; const was = G.type, wasRv = G.rv, wasG = G; clearInterval(G.iv); G.tm?.forEach(clearTimeout); const e = E(); if(e){ e.playSet({ball:null, freeze:false, act:null}); } G = null; tnPad.classList.remove("go"); act.classList.remove("beat", "rhy"); hud.hidden = true; grillEl.hidden = true; grillEl.classList.remove("claw"); grillEl.querySelector(".bar em").style.left = ""; pickEl.hidden = true;
+  function endGame(){ if(!G) return; const was = G.type, wasRv = G.rv, wasG = G; clearInterval(G.iv); G.tm?.forEach(clearTimeout); const e = E(); if(e){ e.playSet({ball:null, freeze:false, act:null}); } if(was === "claw"){ try { WFM?.claw?.stop(); if(e){ e.playSet({camLock:null}); if(wasG.cam) e.playSet({cam:wasG.cam}); } } catch(_){} } G = null; tnPad.classList.remove("go"); act.classList.remove("beat", "rhy"); hud.hidden = true; grillEl.hidden = true; grillEl.classList.remove("claw"); grillEl.querySelector(".bar em").style.left = ""; pickEl.hidden = true;
     if(was === "ending"){ nightEl.classList.remove("on"); lbOn(false); credEl.hidden = true; fade.classList.remove("on"); }
     if(COL.has(was) || was === "catmeat") refreshItems();
     if(was === "tennis") tnClean(wasRv);
@@ -2304,16 +2305,19 @@ export function start(api){
   window.__ygJS = {tuho:k => { barKind = k || "tuho"; startGame("tuho"); }, crab:k => { catchKind = k || "crab"; startGame("crab"); }, thr:() => thThrow(), quiz:u => sdQuiz(u || {at:[4.7, 5.9], h:PI}), g:() => G, st:() => S.st};   // 시험용
   /* 인형뽑기: 집게가 인형 칸 위에 올 때 뽑기. 3번 */
   const DOLLS = ["🧸", "🐰", "🦄", "🐻", "🐥"];
-  function grab(){ const e = E(); if(G?.type !== "claw" || G.phase !== "aim" || !e) return; const p = G.pos ?? 0, ok = p >= G.zone - 0.01 && p <= G.zone + 0.17;
-    G.phase = "drop"; sfx("jump"); e.playSet({act:{k:"claw"}}); e.playEmote?.([28.45, 1.75, 1.15], "🪝", 1100); yuSay("내려가라~ 🪝", 900);
-    later(1300, () => { if(G?.type !== "claw") return;
-      if(ok){ const d = pick(DOLLS); G.got.push(d); sfx("star"); yuSay(`${d} 뽑았다!! 꺄~ 😆`, 1800); e.playEmote?.([28.45, 2.3, 1.2], d, 1600); }
-      else { sfx("bump"); yuSay(pick(["아깝다~ 미끄러졌어 😭", "집게 힘이 너무 약해!! 😤", "거의 다 왔는데… 🥲"]), 1600); }
-      G.tries--; if(G.tries <= 0){ clawEnd(); return; }
-      G.zone = 0.08 + Math.random() * 0.74; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; G.t0 = now() + 900; G.spd *= 0.85; G.phase = "aim"; }); }
+  /* 인형뽑기 (2026-12-01 감독님 "뽑는것도 이동하고 내려가고 잡고 확실하게", "인형뽑았으면 나와야지 가져가야지"): 동그라미로 집게를 옮기고 버튼으로 내림 → 잡고 올라와 구멍에 떨어뜨림 → 문으로 나온 인형을 유나가 주움 */
+  function grab(){ const e = E(), C = WFM?.claw, g = G; if(g?.type !== "claw" || g.phase !== "aim" || !e || !C) return;
+    if(!C.drop(res => { if(G === g) clawDone(res); })) return;
+    g.phase = "drop"; sfx("jump"); yuSay("내려가라~ 🪝", 900); }
+  function clawDone(res){ const e = E(), C = WFM?.claw, g = G; if(!e || !C) return;
+    if(res.kind === "got"){ g.got.push(res.emo); sfx("star"); yuSay(`${res.emo} 나왔다!! 꺄~ 😆`, 1700);
+      later(650, () => { if(G !== g) return; e.playSet({act:{k:"harvest", lift:1.9}}); });   // 허리 숙여 줍기
+      later(1350, () => { if(G !== g) return; C.take(res.k); if(!carry) setCarry(res.emo); sfx("pick"); e.playEmote?.("yu", res.emo, 1300); e.playSet({act:{k:"claw", lift:1.9}}); }); }
+    else { sfx("bump"); yuSay(res.kind === "slip" ? pick(["아깝다~ 미끄러졌어 😭", "집게 힘이 너무 약해!! 😤", "거의 다 올라왔는데… 🥲"]) : pick(["앗 빗나갔다 🥲", "조금만 옆이었는데… 😭", "인형 바로 위에서 내려야 해 🤔"]), 1600); }
+    g.tries--; later(res.kind === "got" ? 2300 : 1400, () => { if(G !== g) return; if(g.tries <= 0 || !C.left()){ clawEnd(); return; } C.again(); g.phase = "aim"; g.t0 = now(); }); }
   function clawEnd(){ G.phase = "end"; grillEl.hidden = true; rec.dolls = (rec.dolls || []).concat(G.got).slice(-30); save();
     toast(G.got.length ? `🧸 ${G.got.join(" ")} 뽑았다!` : "😭 하나도 못 뽑았다", G.got.length ? "인형 안고 다니기" : "다음엔 꼭!", 2400);
-    if(G.got.length && !carry) setCarry(G.got[0]); firstUse("claw", "🧸 인형뽑기"); later(1600, () => { endGame(); checkBadges(); }); }
+    if(G.got.length && !carry) setCarry(G.got[G.got.length - 1]); firstUse("claw", "🧸 인형뽑기"); later(1600, () => { endGame(); checkBadges(); }); }
   function shoot(){ const e = E(), st = S.st; if(G?.type !== "futsal" || !st?.ball || !e) return; const b = st.ball;
     if(Math.hypot(b.i - st.i, b.j - st.j) > 0.75){ yuSay("공이 멀어요~ 🏃‍♀️", 1000); return; }
     const gj = GOAL.gj + (Math.random() - 0.5) * 1.3, gi = GOAL.i1 + 0.3, dx = gi - b.i, dy = gj - b.j, L = Math.hypot(dx, dy) || 1; e.playKick(dx / L * 8.2, dy / L * 8.2); sfx("jump"); yuSay(pick(["슛~!! ⚽", "받아라~! 💥"]), 1000); }
@@ -2408,9 +2412,10 @@ export function start(api){
       toast(BC.t1, BC.t2, 2600); yuSay(BC.say, 1600);
     }
     if(type === "claw"){   // 인형뽑기
-      e.playSet({freeze:true, mark:null, pos:[28.45, 2.6, PI], act:"claw"}); G.tries = 3; G.got = []; G.phase = "aim"; G.t0 = now() + 1200; G.spd = 1; G.zone = 0.1 + Math.random() * 0.7;
-      grillEl.classList.add("claw"); grillEl.querySelector(".m").textContent = "🧸"; grillEl.querySelector(".bar em").style.left = (G.zone * 100).toFixed(1) + "%"; grillEl.hidden = false;
-      toast("🧸 인형뽑기! 3번", "집게가 분홍 칸에 오면 뽑기 (버튼·스페이스)", 2400); yuSay("저 토끼 꼭 뽑을 거야! 🐰", 1600);
+      { const c = e.playDebug?.() || {}; G.cam = c.d ? {el:c.el, d:c.d} : null; }   // 놀이 동안만 기계를 가까이서 내려다봄
+      e.playSet({freeze:true, mark:null, at:[27.97, 2.42, PI], act:{k:"claw", lift:1.9}, camLock:0.42}); e.playSet({cam:{yaw:0.42, el:0.36, d:2.1}});   // lift: 기계 윗부분(유리 안)이 잘려 안 보이지 않게
+      G.tries = 3; G.got = []; G.phase = "aim"; G.t0 = now() + 1200; if(!WFM?.claw?.start()){ later(50, endGame); return; }
+      toast("🧸 인형뽑기! 3번", "동그라미로 집게를 옮기고 🪝 버튼으로 내려요", 2600); yuSay("저 토끼 꼭 뽑을 거야! 🐰", 1600);
     }
     if(type === "ending"){   // 서프라이즈!
       e.playSet({freeze:true, mark:null}); G.phase = "show"; lbOn(true); setCarry("");
@@ -2466,7 +2471,8 @@ export function start(api){
     if(G.type === "dodge") h = dgHud(tm);
     if(G.type === "tennis") h = G.rv === "wall" ? `🧱 연속 ${G.rally} · 최고 ${Math.max(G.best, G.rally)} · 놓침 ${G.miss}/3 ${tm}` : G.pts ? `🎾 유나 <b>${G.pts[0] >= 3 && G.pts[1] >= 3 ? (G.pts[0] > G.pts[1] ? "AD" : "40") : TN_PT[Math.min(3, G.pts[0])]}</b> : <b>${G.pts[0] >= 3 && G.pts[1] >= 3 ? (G.pts[1] > G.pts[0] ? "AD" : "40") : TN_PT[Math.min(3, G.pts[1])]}</b> ${TN_RIV[G.rv].n} · 게임 ${G.games[0]}:${G.games[1]}${G.rally >= 3 ? ` <i>랠리 ${G.rally}</i>` : ""}` : "🎾";
     if(G.type === "catmeat") h = G.phase === "run" ? `🐈 크레파스 잡기! ${tm}` : "😱 고기 도둑!";
-    if(["grill", "edit", "ending", "claw", "shop", "film", "tuho"].includes(G.type)){ hud.hidden = true; return; }
+    if(G.type === "claw"){ hud.innerHTML = `🧸 남은 기회 ${G.tries} <i>${G.got.join("") || "아직 없음"}</i>`; return; }
+    if(["grill", "edit", "ending", "shop", "film", "tuho"].includes(G.type)){ hud.hidden = true; return; }
     if(S.st?.boost > 0) h += ` <i>⚡${Math.ceil(S.st.boost / 1000)}</i>`;
     h = tx(h); if(hud.innerHTML !== h) hud.innerHTML = h;
   }
@@ -2575,7 +2581,8 @@ export function start(api){
       if(b.dir === "in" && u > 1.2){ G.miss++; sfx("bump"); yuSay(pick(["앗 놓쳤다 😣", "으앗 너무 빨라! 😵", "다시 다시! 😤"]), 1000); G.best = Math.max(G.best, G.rally); G.rally = 0; G.b = null; refreshItems();
         if(G.miss >= 3 || t > G.until) pongEnd(); else later(1000, serve); }
       else if(b.dir === "out" && u >= 1){ if(t > G.until) pongEnd(); else serve(); } }
-    if((G?.type === "claw" || G?.type === "tuho") && G.phase === "aim"){ const v = Math.max(0, t - G.t0) / (1150 * G.spd); G.pos = (1 - Math.cos(v * Math.PI)) / 2; grillEl.querySelector(".bar i").style.left = (G.pos * 100).toFixed(1) + "%";
+    if(G?.type === "claw"){ const C = WFM?.claw; if(G.phase === "aim"){ C?.move(S.jx || 0, S.jy || 0); if(t - G.t0 > 16000) grab(); } else C?.move(0, 0); }   // 오래 안 내리면 알아서 내려감
+    if(G?.type === "tuho" && G.phase === "aim"){ const v = Math.max(0, t - G.t0) / (1150 * G.spd); G.pos = (1 - Math.cos(v * Math.PI)) / 2; grillEl.querySelector(".bar i").style.left = (G.pos * 100).toFixed(1) + "%";
       const lb = G.type === "tuho" ? BAR[G.kind].lb(G) : `남은 기회 ${G.tries} · 뽑은 인형 ${G.got.join("") || "없음"}`; if(grillEl.querySelector("b").textContent !== lb) grillEl.querySelector("b").textContent = lb; }
     if(G?.type === "grill" && G.phase === "cook"){ const p = Math.max(0, (t - G.t0) / 2600); grillEl.querySelector(".bar i").style.left = (Math.min(1, p) * 100).toFixed(1) + "%";
       const lb = `${G.n + 1}번째 고기 · 완벽 ${G.perfect}`; if(grillEl.querySelector("b").textContent !== lb) grillEl.querySelector("b").textContent = lb; if(p >= 1) flipMeat(true); }
@@ -3265,7 +3272,7 @@ export function start(api){
         if(mode === "kick"){ act.querySelector("span").textContent = "💨"; act.querySelector("b").textContent = "물장구!"; }
         if(mode === "swing"){ act.querySelector("span").textContent = "🎾"; act.querySelector("b").textContent = "강타!"; }
         if(mode === "serve"){ act.querySelector("span").textContent = "🎾"; act.querySelector("b").textContent = "서브!"; }
-        if(mode === "grab"){ act.querySelector("span").textContent = "🪝"; act.querySelector("b").textContent = "뽑기!"; }
+        if(mode === "grab"){ act.querySelector("span").textContent = "🪝"; act.querySelector("b").textContent = "내리기!"; }
         if(mode === "tuho"){ act.querySelector("span").textContent = BAR[G.kind].btn[0]; act.querySelector("b").textContent = BAR[G.kind].btn[1]; }
         if(mode === "land"){ act.querySelector("span").textContent = S.bike ? "🚲" : "⚓"; act.querySelector("b").textContent = S.bike?.rv ? "반납" : "내리기"; }
         if(mode === "sgrab"){ act.querySelector("span").textContent = "✋"; act.querySelector("b").textContent = "집기!"; }
@@ -3304,7 +3311,7 @@ export function start(api){
 
   /* ---------- 조종 ---------- */
   const keys = new Set(); let jx = 0, jy = 0, jOn = false;
-  const push = () => { let x = jx, y = jy; if(!jOn){ x = (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0); y = (keys.has("u") ? 1 : 0) - (keys.has("d") ? 1 : 0); const m = Math.hypot(x, y); if(m > 1){ x /= m; y /= m; } } S.jx = x; E()?.playInput(x, y); };
+  const push = () => { let x = jx, y = jy; if(!jOn){ x = (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0); y = (keys.has("u") ? 1 : 0) - (keys.has("d") ? 1 : 0); const m = Math.hypot(x, y); if(m > 1){ x /= m; y /= m; } } S.jx = x; S.jy = y; E()?.playInput(x, y); };
   const KM = {KeyW:"u", ArrowUp:"u", KeyS:"d", ArrowDown:"d", KeyA:"l", ArrowLeft:"l", KeyD:"r", ArrowRight:"r"};
   const kd = e => {
     if(S.race) return;   // 레이싱 중엔 키를 레이싱 화면이 씀
