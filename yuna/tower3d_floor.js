@@ -2009,7 +2009,10 @@ function itemsPost(now, t){
 function playMakeAvatars(){
   const mk = (k, L0, plain) => { const L = L0 || PLAY_LOOKS[k], yu = k === "yu", ha = yu && !plain, s = PARTS.length, p = makePerson(L.look, L.b, {...(L.extra || {}), ...(ha ? {hairAll:1} : {})});   // plain = 유나 자리에 서는 다른 사람 (머리 꾸미기 없음)
     PARTS.slice(s).forEach(pt => { pt.vis = pt.hs ? () => p.root.visible && pt.hs === PL.hair : () => p.root.visible; if(ha && pt.hair) pt.yuHair = 1; });
-    racketParts(p, yu ? "yu" : k); p.root.visible = false; return p; };
+    racketParts(p, yu ? "yu" : k); p.root.visible = false;
+    if(yu){ const big = L.look?.hat === "bucket";   // 갓 (2026-12-01 감독님 "갓써보기했는데 안쓰는데?"): 조종하는 몸 머리에 얹어 두고 playHat("gat")일 때만 보임
+      [[cyl(0.37, 0.37, 0.014, 24), 0.3], [big ? cyl(0.225, 0.25, 0.24, 16) : cyl(0.14, 0.165, 0.2, 16), big ? 0.41 : 0.4], [cyl(big ? 0.255 : 0.17, big ? 0.255 : 0.17, 0.03, 16), 0.315]].forEach(([g, y], n) => { const o = new THREE.Object3D(); o.position.set(0, y, -0.01); p.head.add(o); PARTS.push({o, g, c:n === 2 ? "#3A2A20" : "#1E1B18", cls:"p", vis:() => p.root.visible && PL.hat === "gat"}); }); }
+    return p; };
   const yus = {}; Object.keys(YU_FITS).forEach(k => yus[k] = mk("yu", YU_FITS[k]));
   const A = R.pl = {yus, yu:yus[PL.fit] || yus.base, bub:{}}; ACT_KEYS.forEach(k => A[k] = mk(k));
   /* 노라 · 크레용으로 놀기 (2026-11-29 감독님 "캐릭도 노라 크레용도 만들자 유나모드처럼"): 조종하는 몸을 엄마 · 아빠로 바꾸고, 그 사람 자리(배우)는 유나가 대신 섬 */
@@ -2625,6 +2628,7 @@ function applyChar(){ const A = R && R.pl; if(!A || !A.chars) return; const c = 
   A.yu.root.visible = false; A.yu = c === "yu" ? (A.yus[PL.fit] || A.yus.base) : (A.chars[c][PL.cfit[c]] || A.chars[c].base);
   ["dad", "mom"].forEach(k => { A[k].root.visible = false; A[k] = c === k ? A.swapN[k] : A.orig[k]; }); }
 export function playChar(k){ PL.char = k === "dad" || k === "mom" ? k : "yu"; applyChar(); return PL.char; }
+export function playHat(k){ PL.hat = k || null; return PL.hat; }
 export function playOutfit(k){
   if(PL.char && PL.char !== "yu"){ if(!CHAR_FITS[PL.char]?.[k]) return false; PL.cfit[PL.char] = k; applyChar(); return true; }   // 엄마 · 아빠 옷
   if(!YU_FITS[k]) return false; PL.fit = k;

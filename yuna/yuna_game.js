@@ -1,7 +1,7 @@
 /* 유나 모드 (2026-11-23 감독님 "유나 앞세워서 GTA처럼 돌아다니게. 돌아다니면서 이야기하고 다니면 재밌겠다. 할 게 많으면 좋겠네")
    - 조종: 폰은 왼쪽 아래 조이스틱, 컴퓨터는 WASD·방향키. 화면을 끌면 카메라가 돌아감, 핀치·휠로 멀고 가깝게
    - 오른쪽 아래 버튼: 사람 옆이면 말 걸기, 엘리베이터 앞이면 층 이동
-   - 할 일(별 스티커) + 미니게임: 옥상 골 넣기 · 아빠랑 숨바꼭질 · 엄마랑 수영 시합 · 아빠랑 술래잡기 · 옥상 별똥별 줍기
+   - (2026-12-01 심부름형 할 일은 뺌. 놀이 판 하나로 통일) 미니게임: 옥상 골 넣기 · 아빠랑 숨바꼭질 · 엄마랑 수영 시합 · 아빠랑 술래잡기 · 옥상 별똥별 줍기
    - 모험 (2026-11-23 감독님 "재미난 모험요소 많이"): 층마다 숨은 보물 6개(높은 건 점프), ⚡ 번개 사탕(빨라짐), 길 잃은 고양이 찾기,
      사람들 머리 위 💬 부름(선물·골라 줘·사진·하이파이브), 의자마다 앉아서 하는 놀이, 배지
    - 엔진(tower3d_floor.js)의 play* 함수만 씀. 별 기록은 이 기기에만 (localStorage) */
@@ -357,6 +357,10 @@ const CSS = `
 .yg-row .e{font-size:22px;width:28px;text-align:center}
 .yg-sec{margin:16px 4px 2px;font-size:13px;font-weight:800}.yg-sec small{font-weight:600;font-size:11.5px;color:var(--ink-3);margin-left:6px}
 .yg-plays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.yg-plays button.cur{border-color:#FF6FA8;box-shadow:0 0 0 2px color-mix(in srgb,#FF6FA8 30%,transparent)}
+.yg-grp{display:flex;gap:6px;margin-top:8px}
+.yg-grp button{flex:1;min-height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:13px;font-weight:700;color:var(--ink-2);padding:4px 6px;white-space:nowrap}
+.yg-grp button[aria-pressed="true"]{border-color:#FF8FB8;background:color-mix(in srgb,#FF8FB8 20%,var(--paper));color:var(--ink)}
 .yg-plays button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 12px;min-height:56px}
 .yg-plays button span{grid-row:1/3;font-size:24px;line-height:1}.yg-plays button b{font-size:14px;font-weight:700;align-self:end}.yg-plays button small{font-size:11px;color:var(--ink-3);align-self:start;line-height:1.3}
 .yg-snd.off{opacity:.55}
@@ -527,8 +531,11 @@ const CSS = `
 .yg-how{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 104px);transform:translateX(-50%);z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:max-content;max-width:min(440px,calc(100% - 24px));background:rgba(42,42,40,.86);color:#FFF;border-radius:14px;padding:8px 10px 8px 13px;font-size:12.5px;line-height:1.4;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
 .yg-how b{grid-column:1;font-weight:800;font-size:13px}.yg-how span{grid-column:1;color:rgba(255,255,255,.88)}.yg-how i{grid-column:1;font-style:normal;font-weight:800;color:#FFD98A}
 .yg-how button{grid-column:2;grid-row:1 / span 3;align-self:start;border:0;background:rgba(255,255,255,.14);color:#FFF;border-radius:50%;width:26px;height:26px;font:inherit;font-size:12px;cursor:pointer}
-.yg-manual{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(20,18,16,.5);padding:14px}
-.yg-manual > div{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:16px 16px 14px;display:grid;gap:10px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+.yg-manual{pointer-events:auto;position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,18,16,.5);padding:14px;box-sizing:border-box}
+.yg-manual[hidden]{display:none}
+.yg-how.pop{animation:ygHowPop .55s ease}
+@keyframes ygHowPop{0%,100%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.09)}}
+.yg-manual > div{width:min(480px,100%);max-height:100%;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;align-content:start;background:var(--card);color:var(--ink);border-radius:20px;padding:16px 16px 14px;display:grid;gap:10px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
 .yg-manual h3{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.yg-manual h3 button{margin-left:auto;border:0;background:var(--ink);color:var(--card);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .yg-manual h4{margin:6px 0 0;font-size:13px;font-weight:800;color:var(--ink-2)}
 .yg-manual table{width:100%;border-collapse:collapse;font-size:13px}.yg-manual td{padding:6px 4px;border-top:1px dashed var(--line);vertical-align:top}.yg-manual td:first-child{font-weight:800;white-space:nowrap}.yg-manual td.k{color:var(--amber-ink,#A9601A);font-weight:700}
@@ -762,7 +769,7 @@ Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET)
     } catch(e){ console.warn("동네 연결", f, e); } });
 });
 /* 동네 놀이 (ACTS 형식. give = 끝나면 손에 듦, anim = 도는 동안 소품 움직임) */
-const PLAYS = [["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["joseon", "js_hen", "🐔", "도망간 닭 잡기", "조선 저잣거리 닭전"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["japan", "jp_shuri", "🥷", "닌자 수리검", "일본 도쿄 닌자 수련장"], ["japan", "jp_talk", "🗣️", "일본어 한마디", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["usa", "us_bat", "⚾", "야구 타격", "미국 뉴욕 야구장"], ["usa", "us_talk", "🗣️", "영어 회화 연습", "미국 뉴욕 영어 코너"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
+const PLAYS = [["roof", "futsal", "⚽", "풋살 한 판", "타워 5층 옥상 풋살장"], ["roof", "squirt", "💦", "물총 싸움", "타워 5층 옥상 수영장 옆"], ["wf", "pong", "🏓", "아빠랑 탁구", "타워 3층 게임룸"], ["wf", "claw", "🧸", "인형뽑기", "타워 3층 게임룸"], ["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["joseon", "js_hen", "🐔", "도망간 닭 잡기", "조선 저잣거리 닭전"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["japan", "jp_shuri", "🥷", "닌자 수리검", "일본 도쿄 닌자 수련장"], ["japan", "jp_talk", "🗣️", "일본어 한마디", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["usa", "us_bat", "⚾", "야구 타격", "미국 뉴욕 야구장"], ["usa", "us_talk", "🗣️", "영어 회화 연습", "미국 뉴욕 영어 코너"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
 const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"], ["js_hen", "🐔"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"], ["mt_crab", "🦀"]], japan:[["jp_kingyo", "🐟"], ["jp_shuri", "🥷"], ["jp_talk", "🗣️"]], usa:[["us_hoop", "🏀"], ["us_bat", "⚾"], ["us_talk", "🗣️"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
 const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list", "mt_crab", "jp_kingyo", "us_hoop", "us_bat", "us_talk", "js_hen", "jp_shuri", "jp_talk", "ap_pass", "ap_tokyo", "ap_ny"]);
 const AREA_PLAY = ["tw_gacha", "tw_slime", "tw_tteok", "tw_fishcake", "tw_bungeo", "tw_store", "tw_bell"];
@@ -900,7 +907,7 @@ Object.assign(ACTS, {
   js_jegi:{ms:5600, pose:"play", count:true, lb:["🪶", "제기차기"], say:"제기 찬다~ 🪶", fx:["🪶", "🦶"], done:"🪶 제기차기", end:"여덟 개! 신기록이다 😎"},
   js_neol:{ms:6500, pose:"jump", raw:true, lb:["🎀", "널뛰기"], say:"널뛰기 간다~ 🎀", fx:["🎀", "☁️", "😆"], mid:"담장 너머가 다 보여!! 😆", done:"🎀 널뛰기", end:"구름까지 뛰었다 ☁️", npc:["@soon", "더 높이! 더 높이~ 🎀"],
     anim:t => JS_()?.neol?.set?.(t), fn:sec => { const N = JS_()?.neol; if(!N) return null; const p = (sec % N.T) / N.T; return [N.end[0], N.end[1], N.y + Math.sin(p * Math.PI) * 0.95, Math.PI / 2, 0]; }},
-  js_hat:{ms:3800, pose:"stand", lb:["🎩", "갓 써 보기"], say:"이 모자 써 봐도 돼요? 🎩", fx:["🎩", "✨", "😎"], mid:"에헴~ 이리 오너라! 😎", done:"🎩 갓 써 보기", end:"나 선비 같지? 🤭", npc:["@gat", "허허 꼬마 선비님 납시오~ 😄"]},
+  js_hat:{ms:3800, pose:"stand", lb:["🎩", "갓 써 보기"], say:"이 모자 써 봐도 돼요? 🎩", fx:["🎩", "✨", "😎"], mid:"에헴~ 이리 오너라! 😎", done:"🎩 갓 써 보기", end:"나 선비 같지? 조선에선 쓰고 다녀야지 🤭", npc:["@gat", "허허 꼬마 선비님 납시오~ 😄"]},
   js_brush:{ms:5000, pose:"draw", lb:["🖌️", "붓글씨"], say:"먹을 갈고… 쓱쓱 🖌️", fx:["🖌️", "📜", "⚫"], mid:"하늘 천, 따 지… 📜", done:"🖌️ 서당 붓글씨", end:"얼굴에 먹물 묻었다 🙈", npc:["@hunjang", "허허 글씨에 힘이 있구나 👏"]}});
 Object.assign(ACTS, {   // 한양 저잣거리 (2026-12-01 감독님 "조선도 저자거리도없고")
   js_fruit:{ms:3800, pose:"drink", lb:["🍊", "과일전"], say:"곶감 하나만 맛봐도 돼요? 🍊", fx:["🍊", "🍐", "😋"], mid:"쫀득쫀득… 꿀맛이야 😋", done:"🍊 과일전 곶감 맛보기", end:"호랑이가 왜 곶감을 무서워했을까 🐯", give:["🍊"], npc:["@jfruit", "덤으로 대추도 한 줌 가져가거라 😊"]},
@@ -1059,7 +1066,8 @@ BADGES.push(["town", "🏘️", "동네 놀이 전부", r => AREA_PLAY.every(k =
   ["school", "🏫", "학교 구석구석", r => Object.keys(r.uses || {}).filter(k => k.startsWith("sc_")).length >= 8],
   ["village", "🗺️", "마을 여섯 곳 다 가 보기", r => ["town", "fun", "school", "river", "gym", "joseon"].every(k => r.vis?.[k])],
   ["boat", "🦢", "강변 오리배", r => r.uses?.rv_boat]);
-{ const GONE = new Set(["park", "market"]);   // 지도에서 뺀 곳 (2026-12-01): 거기서 하는 할 일 · 배지도 뺌
+{ const GONE = new Set(["park", "market"]), DROP = new Set(["coffee", "mom", "choco", "snack", "ball", "funday", "schoolday", "sunday", "tteok", "supply"]);   // 2026-12-01 감독님 "의미없는 할일목록은 삭제하고 미니게임으로 통일": 심부름은 빼고 놀이만 남김 (골 넣기는 풋살 한 판으로)
+  for(let k = QUESTS.length - 1; k >= 0; k--) if(DROP.has(QUESTS[k].id)) QUESTS.splice(k, 1);   // 지도에서 뺀 곳 (2026-12-01): 거기서 하는 할 일 · 배지도 뺌
   for(let k = QUESTS.length - 1; k >= 0; k--) if(QUESTS[k].steps?.some(st => GONE.has(st.f))) QUESTS.splice(k, 1);
   for(let k = BADGES.length - 1; k >= 0; k--) if(["market", "bday"].includes(BADGES[k][0])) BADGES.splice(k, 1); }
 Object.assign(SEATS, HOME.seats);
@@ -1127,7 +1135,7 @@ export function start(api){
   if(!document.getElementById("yg-css")){ const st = document.createElement("style"); st.id = "yg-css"; st.textContent = CSS; document.head.append(st); }
   const root = document.createElement("div"); root.className = "yg";
   root.innerHTML = `
-    <div class="yg-top"><button class="yg-card" type="button" aria-label="할 일 고르기"><span class="yg-star">⭐ 0</span><span class="yg-bag" hidden title="들고 있는 것"></span><span class="yg-ct"><b>할 일 고르기</b><span>눌러서 할 일·놀이 고르기</span><span class="yg-steps" hidden></span></span></button>
+    <div class="yg-top"><button class="yg-card" type="button" aria-label="놀이 고르기"><span class="yg-star">⭐ 0</span><span class="yg-bag" hidden title="들고 있는 것"></span><span class="yg-ct"><b>놀이 고르기</b><span>눌러서 놀이 고르기</span><span class="yg-steps" hidden></span></span></button>
       <button class="yg-x yg-howb" type="button" aria-label="하는 법 · 키 설명">❓</button><button class="yg-x yg-mapb" type="button" aria-label="마을 지도">🗺️</button><button class="yg-x yg-snd" type="button" aria-label="소리 켜기·끄기">🔊</button><button class="yg-x" type="button" aria-label="유나 모드 끝내기">✕</button></div>
     <div class="yg-map" hidden></div>
     <div class="yg-hud" hidden></div>
@@ -1222,20 +1230,34 @@ export function start(api){
     stars:["🌠 별똥별 줍기", "시간 안에 별을 다 주워요. 높이 뜬 건 점프", "WASD · 화살표 = 이동, 스페이스 = 점프", "동그라미 = 이동, ⬆️ = 점프"],
     crab:["🏃 도망가는 동물 잡기", "도망가는 꽃게 · 닭한테 바짝 다가가면 잡혀요. 시간 안에 다 잡기", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
     quiz:["📝 퀴즈", "맞는 답을 골라요", "숫자 키 1 · 2 · 3 으로도 골라요", "답을 눌러요"],
-    edit:["🎞️ 몰래 편집", "장면 · 음악 · 자막을 하나씩 골라요", "숫자 키로도 골라요", "눌러서 골라요"]};
+    edit:["🎞️ 몰래 편집", "장면 · 음악 · 자막을 하나씩 골라요", "숫자 키로도 골라요", "눌러서 골라요"],
+    list:["🛒 장보기 쪽지", "쪽지에 적힌 세 가지를 잘 외웠다가, 진열대에서 맞는 걸 골라요", "숫자 키 1 · 2 · 3 으로도 골라요", "눌러서 골라요"],
+    swim:["🏊‍♀️ 수영 시합", "출발하면 수영장 반대쪽 끝까지 먼저 가요", "WASD · 화살표 = 헤엄치기", "동그라미 = 헤엄치기"],
+    boat:["🦢 오리배", "직접 저어서 강을 돌아다녀요. 선착장으로 돌아오면 내려요", "WASD · 화살표 = 젓기, E = 내리기", "동그라미 = 젓기, ⚓ 버튼 = 내리기"]};
+  /* 2026-12-01 감독님 "하는법은 한번에 보여주면 쓸모없어. 그 상황에 맞는게 게임할때 볼수있어야지": 놀이 중엔 그 놀이 한 줄만, 돌아다닐 땐 바로 앞 놀이 · 지금 있는 곳 · 걷는 법만 */
+  const USE_HOW = {js_tuho:"tuho", jp_kingyo:"kingyo", jp_shuri:"shuri", us_hoop:"hoop", us_bat:"bat", mt_crab:"crab", js_hen:"crab", fn_bumper:"bumper", sc_dodge:"dodge", tw_shop:"shop", ct_tennis:"tennis", gy_race:"race", s4_film:"film", us_talk:"talk", jp_talk:"jtalk", mt_list:"list", js_seodang:"quiz", rv_boat:"boat", futsal:"futsal", pong:"pong", claw:"claw", arcade:"arcade", squirt:"squirt"};
+  const GOKEY = "E · 엔터 (분홍 버튼이 뜰 때)", GOTCH = "오른쪽 아래 분홍 버튼";
+  const PLACE_TIP = {airport:["✈️ 비행기 타기", "맨 안쪽 창가에 탑승구가 있어요. 1번은 도쿄, 2번은 뉴욕. 문 앞에 서면 타기 버튼이 떠요", GOKEY, GOTCH],
+    japan:["🛬 돌아가기", "공항버스 정류장으로 걸어가면 공항으로 돌아가요", "W A S D · 화살표로 걸어가기", "분홍 동그라미로 걸어가기"], usa:["🛬 돌아가기", "노란 택시 승강장으로 걸어가면 공항으로 돌아가요", "W A S D · 화살표로 걸어가기", "분홍 동그라미로 걸어가기"],
+    joseon:["⏳ 돌아가기", "빨간 홍살문으로 걸어가면 지금 시대로 돌아가요", "W A S D · 화살표로 걸어가기", "분홍 동그라미로 걸어가기"]};
+  const howKey = () => G ? (G.type === "tuho" ? G.kind : G.type) : S.boat ? "boat" : S.busy && S.howK ? S.howK : "";
+  const howHtml = h => `<b>${h[0]}</b><span>${tx(h[1])}</span><i>${TOUCH ? "👆 " + h[3] : "⌨️ " + h[2]}</i>`;
   const howEl = $(".yg-how"), manEl = $(".yg-manual");
-  function howTick(){ const k = !G ? "" : G.type === "tuho" ? G.kind : G.type, h = HOWTO[k];
-    if(!h || G.phase === "end" || S.howOff === k){ if(!howEl.hidden){ howEl.hidden = true; howEl.dataset.k = ""; } return; }
+  function howTick(){ if(S.howK && !S.busy) S.howK = ""; const k = howKey(), h = HOWTO[k];
+    if(!h || G?.phase === "end" || S.howOff === k){ if(!howEl.hidden){ howEl.hidden = true; howEl.dataset.k = ""; } return; }
     if(howEl.dataset.k !== k){ howEl.dataset.k = k; howEl.innerHTML = "<b></b><span></span><i></i><button type='button' aria-label='설명 닫기'>✕</button>"; howEl.querySelector("b").textContent = h[0]; howEl.querySelector("span").textContent = tx(h[1]); howEl.querySelector("i").textContent = (TOUCH ? "👆 " + h[3] : "⌨️ " + h[2]);
       howEl.querySelector("button").onclick = ev => { ev.stopPropagation(); S.howOff = k; howEl.hidden = true; }; }
     if(howEl.hidden) howEl.hidden = false; }
-  function openManual(){ const cur = !G ? "" : G.type === "tuho" ? G.kind : G.type, row = (a, k, t) => `<tr><td>${a}</td><td class="k">${TOUCH ? t : k}</td></tr>`;
-    manEl.innerHTML = `<div><h3>❓ 하는 법<button type="button">닫기</button></h3><h4>기본 조작 ${TOUCH ? "(폰)" : "(키보드)"}</h4><table>${[
+  function openManual(){ const row = (a, k, t) => `<tr><td>${a}</td><td class="k">${TOUCH ? t : k}</td></tr>`, nearK = USE_HOW[S.nearUse], nh = HOWTO[nearK || USE_HOW[S.goto?.k]], pt = PLACE_TIP[S.floor];
+    manEl.innerHTML = `<div><h3>❓ 하는 법<button type="button">닫기</button></h3>${nh ? `<h4>${nearK ? "바로 앞 놀이" : "지금 가는 놀이"}</h4><ul><li class="on">${howHtml(nh)}</li></ul>` : ""}${pt ? `<h4>여기서는</h4><ul><li class="on">${howHtml(pt)}</li></ul>` : ""}<h4>돌아다닐 때 ${TOUCH ? "(폰)" : "(키보드)"}</h4><table>${[
       ["걷기", "W A S D 또는 화살표", "왼쪽 아래 분홍 동그라미를 끌기"], ["달리기", "Shift", "🏃 달리기 버튼"], ["점프", "스페이스", "⬆️ 점프 버튼"], ["놀이 · 말 걸기 · 타기", "E 또는 엔터 (오른쪽 아래 분홍 버튼이 뜰 때)", "오른쪽 아래 분홍 버튼"],
-      ["둘러보기", "마우스로 화면 끌기 · 휠로 멀리 · 가까이", "화면을 끌기 · 두 손가락으로 벌리기"], ["고르기 창 · 엘리베이터", "숫자 키 1~9", "눌러서 고르기"], ["다른 곳 가기", "🗺️ 지도 버튼", "🗺️ 지도 버튼"], ["창 닫기 · 나가기", "Esc", "✕ 버튼"]].map(r => row(...r)).join("")}</table>
-      <h4>놀이마다</h4><ul>${Object.entries(HOWTO).sort((a, b) => (b[0] === cur) - (a[0] === cur)).map(([k, h]) => `<li class="${k === cur ? "on" : ""}"><b>${h[0]}</b><span>${tx(h[1])}</span><i>${TOUCH ? "👆 " + h[3] : "⌨️ " + h[2]}</i></li>`).join("")}</ul></div>`;
+      ["둘러보기", "마우스로 화면 끌기 · 휠로 멀리 · 가까이", "화면을 끌기 · 두 손가락으로 벌리기"], ["다른 곳 가기", "🗺️ 지도 버튼", "🗺️ 지도 버튼"]].map(r => row(...r)).join("")}</table>
+      <p class="yg-note" style="margin:2px 0 0">놀이를 시작하면 그 놀이 하는 법만 화면 위에 떠요. 닫았다가 다시 보려면 ❓를 눌러요.</p></div>`;
     manEl.hidden = false; manEl.querySelector("h3 button").onclick = ev => { ev.stopPropagation(); manEl.hidden = true; }; manEl.onclick = ev => { if(ev.target === manEl) manEl.hidden = true; }; sfx("blip"); }
-  $(".yg-howb").onclick = ev => { ev.stopPropagation(); if(manEl.hidden) openManual(); else manEl.hidden = true; };
+  ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(k => manEl.addEventListener(k, ev => ev.stopPropagation(), {passive:true}));
+  $(".yg-howb").onclick = ev => { ev.stopPropagation(); if(!manEl.hidden){ manEl.hidden = true; return; } const k = howKey();
+    if(HOWTO[k] && G?.phase !== "end"){ S.howOff = ""; howTick(); howEl.classList.remove("pop"); void howEl.offsetWidth; howEl.classList.add("pop"); sfx("blip"); return; }   // 놀이 중: 화면을 안 가리게 위쪽 한 줄만 다시 띄움
+    openManual(); };
   const nightEl = $(".yg-night"), grillEl = $(".yg-grill"), credEl = $(".yg-cred"), lbEl = $(".yg-lb"), chapEl = $(".yg-chap");
   const card = $(".yg-card"), hud = $(".yg-hud"), arrow = $(".yg-arrow"), joy = $(".yg-joy"), knob = joy.querySelector("i"), act = $(".yg-act"), jumpB = $(".yg-jump"), elevP = $(".yg-elev:not(.yg-fit)"), fitP = $(".yg-fit"), toastEl = $(".yg-toast"), panel = $(".yg-panel"), fade = $(".yg-fade"), help = $(".yg-help"), bagEl = $(".yg-bag"), stepsEl = $(".yg-steps"), makeEl = $(".yg-make");
 
@@ -1295,8 +1317,8 @@ export function start(api){
     if(stepsEl.dataset.k !== sk){ stepsEl.dataset.k = sk; stepsEl.innerHTML = ""; stepsEl.hidden = !Q || Q.steps.length < 2;
       if(Q) Q.steps.forEach((x, k) => { if(k){ const u = document.createElement("u"); u.textContent = "›"; stepsEl.append(u); }
         const i = document.createElement("i"); i.className = k < step ? "ok" : k === step ? "now" : ""; i.textContent = (k < step ? "✓ " : "") + (x.lb || x.hint || ""); stepsEl.append(i); }); }
-    if(!Q && S.goto){ b.textContent = `${S.goto.em} ${S.goto.nm} 하러 가는 중`; const h = `${S.goto.where} · 반짝이는 표시를 따라가요`; if(s.textContent !== h) s.textContent = h; return; }
-    if(!Q){ b.textContent = "할 일 고르기"; const h = S.floor ? `${flS(S.floor)} 보물 ${floorFound(S.floor)}/6 · 눌러서 할 일·놀이` : "눌러서 할 일·놀이 고르기"; if(s.textContent !== h) s.textContent = h; return; }
+    if(!Q && S.goto){ b.textContent = `${S.goto.em} ${S.goto.nm} ${S.goto.verb || "하러"} 가는 중`; const h = `${S.goto.where} · 반짝이는 표시를 따라가요`; if(s.textContent !== h) s.textContent = h; return; }
+    if(!Q){ b.textContent = "놀이 고르기"; const h = S.floor ? `${flS(S.floor)} 보물 ${floorFound(S.floor)}/6 · 눌러서 놀이 고르기` : "눌러서 놀이 고르기"; if(s.textContent !== h) s.textContent = h; return; }
     b.textContent = `${Q.e} ${Q.t}`;
     const fNeed = needFloor(st);
     let h = (Q.story ? `🤫${"❤️".repeat(S.secret ?? 3)}${"🤍".repeat(3 - (S.secret ?? 3))} · ` : "") + (carry ? carry + (carry === "🐈" ? " 데리고 · " : " 들고 · ") : "") + (fNeed && fNeed !== S.floor ? `🛗 엘리베이터 타고 ${ro(FL[fNeed].name)}` : st.find && S.floor === Q.catF ? "🐈 이 층 어딘가에서 야옹 소리가…" : st.hint || "");
@@ -1307,7 +1329,7 @@ export function start(api){
     closeElev(); S.tab = tab;
     panel.innerHTML = `<h3>${CH[S.char || "yu"].full}의 모험 <em>⭐ ${rec.stars}</em></h3><div class="yg-tabs" role="tablist"></div>`;
     const tabs = panel.querySelector(".yg-tabs");
-    [["q", "할 일"], ["t", `보물 ${cnt(rec.tre)}/${TOTAL}`], ["b", `배지 ${cnt(rec.badge)}/${BADGES.length}`]].forEach(([k, l]) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === tab); b.textContent = l; b.onclick = () => openList(k); tabs.append(b); });
+    [["q", "놀이"], ["t", `보물 ${cnt(rec.tre)}/${TOTAL}`], ["b", `배지 ${cnt(rec.badge)}/${BADGES.length}`]].forEach(([k, l]) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === tab); b.textContent = l; b.onclick = () => openList(k); tabs.append(b); });
     if(tab === "t"){
       Object.keys(FL).filter(f => f !== "park" && f !== "market").forEach(f => { const r = document.createElement("div"); r.className = "yg-trow"; const n = floorFound(f);
         r.innerHTML = `<b></b><span class="yg-tset"></span><small class="${n >= 6 ? "all" : ""}">${n >= 6 ? "다 찾음" : n + "/6"}</small>`;
@@ -1325,28 +1347,30 @@ export function start(api){
     { const w = document.createElement("div"); w.className = "yg-chars"; w.setAttribute("role", "group"); w.setAttribute("aria-label", "누구로 놀까");   // 2026-11-29 감독님 "캐릭도 노라 크레용도 만들자"
       ["yu", "mom", "dad"].forEach(k => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", (S.char || "yu") === k); b.innerHTML = "<span></span><b></b>"; b.querySelector("span").textContent = CH[k].e; b.querySelector("b").textContent = CH[k].full; b.onclick = () => setChar(k); w.append(b); }); panel.append(w); }
     { const r = document.createElement("button"); r.type = "button"; r.className = "yg-row yg-roam";   // 2026-11-28 감독님 "그냥 돌아다니기를 맨 위로"
-      r.innerHTML = `<span class="e">🚶‍♀️</span><span><b></b><small></small></span>`; r.querySelector("b").textContent = G ? "이 놀이 그만하고 그냥 돌아다니기" : Q ? "이 할 일 그만하고 그냥 돌아다니기" : "그냥 돌아다니기"; r.querySelector("small").textContent = "마음대로 구경하고 놀기 · 보물 찾기";
+      r.innerHTML = `<span class="e">🚶‍♀️</span><span><b></b><small></small></span>`; r.querySelector("b").textContent = G ? "이 놀이 그만하고 그냥 돌아다니기" : Q ? "이 놀이 그만하고 그냥 돌아다니기" : "그냥 돌아다니기"; r.querySelector("small").textContent = "마음대로 구경하고 놀기 · 보물 찾기";
       r.onclick = () => { panel.hidden = true; if(G && !Q){ endGame(); setup(); renderCard(); } if(Q){ endGame(); E()?.playActor("fr", null); Q = null; setCarry(""); setup(); renderCard(); } }; panel.append(r); }
-    { const r = document.createElement("button"); r.type = "button"; r.className = "yg-row"; const o = rec.race;
-      r.innerHTML = `<span class="e">🏎️</span><span><b>크레용 레이스</b><small></small></span>${o?.wins ? `<span class="ok">🏆 ${o.wins}번</span>` : ""}`;
-      r.querySelector("small").textContent = o?.time > 0 ? `맵 2개 · 낮 · 노을 · 밤 · 내 기록 ${Math.floor(o.time / 60)}:${(o.time % 60).toFixed(2).padStart(5, "0")}` : "맵 2개 · 낮 · 노을 · 밤 · 드리프트와 니트로로 1등 하기";
-      r.onclick = () => { panel.hidden = true; openRace(); }; panel.append(r); }
-    { const h = document.createElement("p"); h.className = "yg-sec"; h.innerHTML = "🎮 놀이 하러 가기 <small>누르면 그 자리까지 데려다줘요</small>"; panel.append(h);   // 2026-11-29 감독님 "피구는 어디서해??"
+    { const TRIP = ["joseon", "japan", "usa"], grp = f => TOWER_F.includes(f) ? "tower" : TRIP.includes(f) ? "trip" : "town", yu = !S.char || S.char === "yu", o = rec.race, T = [];   // 2026-12-01 감독님 "할일목록은 삭제하고 미니게임으로 통일 · 지금 너무 뭐가 많아": 놀이 판 하나, 곳별로 나눠서 한 번에 조금만
+      const QI = {swim:["타워 5층 옥상 수영장"], stars:["타워 5층 옥상"], hide:["타워 2층 사무실"], tag:["타워 2층 사무실"], cat:["타워 1층 안내 데스크부터"], quiz:["학교 앞 골목 선생님", "town"], party:["이야기 다섯 장 · 타워 곳곳", "tower", 1], friend:["이야기 · 지유랑 타워 구경", "tower", 1]};
+      const add = (g, e, t, w, go, n, cur) => T.push({g, e, t, w, go, n, cur}), qs = yu ? QUESTS.filter(q => QI[q.id]) : [], qAdd = q => add(QI[q.id][1] || "tower", q.e, q.t, q.id === "party" && rec.partyCh ? `이어 하기 · ${q.steps[rec.partyCh]?.ch?.join(" ") || ""}` : QI[q.id][0], () => begin(q), rec.done[q.id], Q === q);
+      PLAYS.forEach(pl => { if(!AREA_MOD[pl[0]] && !TOWER_F.includes(pl[0])) return; add(grp(pl[0]), pl[2], pl[3], pl[4], () => goPlay(pl)); });
+      qs.filter(q => !QI[q.id][2]).forEach(qAdd);
+      add("tower", "🏎️", "크레용 레이스", o?.time > 0 ? `내 기록 ${Math.floor(o.time / 60)}:${(o.time % 60).toFixed(2).padStart(5, "0")}` : "드리프트와 니트로로 1등 하기", () => openRace(), o?.wins);
+      qs.filter(q => QI[q.id][2]).forEach(qAdd);
+      const cur = S.ptab && S.ptabF === S.floor ? S.ptab : grp(S.floor);
+      const h = document.createElement("p"); h.className = "yg-sec"; h.innerHTML = "🎮 놀이 <small>누르면 그 자리까지 데려다줘요</small>"; panel.append(h);
+      const c = document.createElement("div"); c.className = "yg-grp"; c.setAttribute("role", "group"); c.setAttribute("aria-label", "어디 놀이");
+      [["tower", "🏢 타워"], ["town", "🏘️ 동네"], ["trip", "✈️ 여행"]].forEach(([k, l]) => { const bt = document.createElement("button"); bt.type = "button"; bt.textContent = l; bt.setAttribute("aria-pressed", cur === k); bt.onclick = () => { S.ptab = k; S.ptabF = S.floor; openList("q"); }; c.append(bt); }); panel.append(c);
       const g = document.createElement("div"); g.className = "yg-plays";
-      PLAYS.forEach(pl => { if(!AREA_MOD[pl[0]] && !TOWER_F.includes(pl[0])) return; const b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span><b></b><small></small>"; b.querySelector("span").textContent = pl[2]; b.querySelector("b").textContent = pl[3]; b.querySelector("small").textContent = pl[4]; b.onclick = () => goPlay(pl); g.append(b); });
-      panel.append(g); const h2 = document.createElement("p"); h2.className = "yg-sec"; h2.textContent = "📋 할 일"; panel.append(h2);
-      if(S.char && S.char !== "yu"){ const n = document.createElement("p"); n.className = "yg-note"; n.textContent = "심부름(할 일)은 유나로 바꾸면 할 수 있어요."; panel.append(n); } }
-    (S.char && S.char !== "yu" ? [] : QUESTS).forEach(q => { const r = document.createElement("button"); r.type = "button"; r.className = "yg-row" + (Q === q ? " cur" : "");
-      r.innerHTML = `<span class="e"></span><span><b></b><small></small></span>${rec.done[q.id] ? `<span class="ok">⭐ ${rec.done[q.id]}번</span>` : ""}`;
-      r.querySelector(".e").textContent = q.e; r.querySelector("b").textContent = q.t; r.querySelector("small").textContent = q.id === "party" && rec.partyCh ? `이어 하기 · ${q.steps[rec.partyCh]?.ch?.join(" ") || ""}` : q.steps.map(s => s.f ? FL[s.f].name.split(" ")[0] : "❓").filter(x => x).filter((x, k, a) => a.indexOf(x) === k).join(" → ");
-      r.onclick = () => { panel.hidden = true; begin(q); }; panel.append(r); });
+      T.filter(x => x.g === cur).forEach(x => { const bt = document.createElement("button"); bt.type = "button"; if(x.cur) bt.className = "cur"; bt.innerHTML = "<span></span><b></b><small></small>"; bt.querySelector("span").textContent = x.e; bt.querySelector("b").textContent = x.t; bt.querySelector("small").textContent = (x.n ? `⭐ ${x.n}번 · ` : "") + x.w; bt.onclick = () => { panel.hidden = true; x.go(); }; g.append(bt); });
+      panel.append(g);
+      if(!yu && cur === "tower"){ const n = document.createElement("p"); n.className = "yg-note"; n.textContent = "유나로 바꾸면 숨바꼭질 · 술래잡기 같은 놀이가 더 나와요."; panel.append(n); } }
     panel.hidden = false;
   }
   card.onclick = () => panel.hidden ? openList() : (panel.hidden = true);
 
   function setChar(k){ if((S.char || "yu") === k) return; if(S.busy || S.boat){ toast("지금 하는 놀이가 끝나면 바꿀 수 있어요", "", 1400); return; }
     endGame(); if(Q){ E()?.playActor("fr", null); Q = null; setCarry(""); } S.goto = null; fitP.hidden = true; S.char = k; rec.char = k; save(); E()?.playChar?.(k); E()?.playOutfit?.(k === "yu" ? (rec.fit || "base") : (rec.cfit?.[k] || "base")); setup(); renderCard(); openList("q"); sfx("star");
-    toast(`${CH[k].e} ${ro(CH[k].full)} 놀아요`, k === "yu" ? "할 일 · 놀이 · 보물 찾기" : "놀이 · 보물 찾기를 할 수 있어요", 2200, true); }
+    toast(`${CH[k].e} ${ro(CH[k].full)} 놀아요`, "놀이 · 보물 찾기를 할 수 있어요", 2200, true); }
   function goPlay(pl){ const [f, k, em, nm, where] = pl; panel.hidden = true; if(S.busy && !S.boat){ toast("지금 하는 놀이가 끝나면 갈 수 있어요", "", 1400); return; } if(S.boat) landBoat();
     endGame(); if(Q){ E()?.playActor("fr", null); Q = null; setCarry(""); } S.goto = {f, k, em, nm, where}; renderCard();
     if(S.floor === f) setup(); else if(AREA[f]){ sfx("blip"); walkTo({f:S.floor, to:f, spawn:AREA[f].spawn}); } else ride(f); }   // 타워 층(4층 세트장)은 엘리베이터로
@@ -1392,7 +1416,7 @@ export function start(api){
       else if(st.use){ const u = (USE[f] || []).find(x => x.k === st.use); mark = u ? {at:u.at} : null; }
       else if(st.talk && st.talk[0] === "@") mark = {actor:st.talk.slice(1)};
       else if(Array.isArray(st.talk)){ const id = st.talk.find(x => e.playWhere(x)); mark = id ? {id} : null; } }
-    if(!mark && !G && S.goto && S.goto.f === f){ const u = (USE[f] || []).find(x => x.k === S.goto.k); if(u){ mark = {at:u.at}; if(!S.goto.told){ S.goto.told = 1; toast(`${S.goto.em} ${S.goto.nm}`, `${S.goto.where} · 반짝이는 표시를 따라가요`, 3000); } } }   // 놀이 하러 가기
+    if(!mark && !G && S.goto && S.goto.f === f){ const u = (USE[f] || []).find(x => x.k === S.goto.k) || (S.goto.k === "futsal" ? {at:[8.6, 4.8]} : null); if(u){ mark = {at:u.at}; if(!S.goto.told){ S.goto.told = 1; toast(`${S.goto.em} ${S.goto.nm}`, `${S.goto.where} · 반짝이는 표시를 따라가요`, 3000); } } }   // 놀이 하러 가기
     if(G?.type === "swim") mark = {at:[28.35, 18.45]};
     e.playSet({water:f === "roof" ? [POOL] : f === "gym" && AREA_MOD.gym?.pool ? [AREA_MOD.gym.pool] : [], hide, mark});
     if(Q?.id === "cat" && curStep()?.find && f === Q.catF && Q.catAtF !== f){ Q.catAt = e.playHideSpot(4) || e.playFree(EXIT[0] + 3, EXIT[1], 0.2); Q.catAtF = f; }
@@ -2219,7 +2243,7 @@ export function start(api){
   function thEnd(){ const BC = BAR[G.kind], r = BC.end(G.hit); G.phase = "end"; grillEl.hidden = true; rec[BC.rec] = Math.max(rec[BC.rec] || 0, G.hit); save();
     toast(r[0], r[1], 2600); firstUse(BC.use, BC.done); later(1800, () => { endGame(); checkBadges(); }); }
   /* 마트: 엄마 심부름 쪽지 (세 가지 외워서 담기) */
-  function mtList(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? 0]});
+  function mtList(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "list"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? 0]});
     const pool = [...MT_ITEMS].sort(() => Math.random() - 0.5), want = pool.slice(0, 3), rest = pool.slice(3); let n = 0, okN = 0; const left = [...want];
     toast("📝 엄마 쪽지 · 잘 외워요!", want.map(x => x[0] + " " + x[1]).join(" · "), 3800); yuSay(`${want[0][1]}… ${want[1][1]}… ${want[2][1]}… 외우자 🧠`, 3200);
     const fin = () => { rec.mtBest = Math.max(rec.mtBest || 0, okN); save(); toast(okN === 3 ? "🛒 장보기 성공! 세 가지 다 담았어요" : `🛒 세 가지 중 ${okN}개만 맞았어요`, okN === 3 ? "엄마가 과자 하나 골라도 된대요" : "쪽지를 다시 보고 도전해요", 2800);
@@ -2237,7 +2261,7 @@ export function start(api){
     ["See you later!", "나중에 봐!", ["Bye! See you!", "Hello!", "Thank you."], "안녕! 또 봐!"], ["What color do you like?", "무슨 색 좋아해?", ["I like pink.", "I like pizza.", "I'm fine."], "분홍색을 좋아해요."],
     ["Can you help me?", "도와줄 수 있어?", ["Sure!", "I'm ten.", "Good night."], "물론이죠!"], ["What time is it?", "지금 몇 시야?", ["It's three o'clock.", "It's Tuesday.", "It's red."], "세 시예요."]];
   const enSay = t => { try { if(!AU.on || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.88; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(_){} };
-  function enQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
+  function enQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "talk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const nm = {yu:"Yuna", mom:"Nora", dad:"Creyong"}[S.char || "yu"] || "Yuna", fix = t => t.replace("Yuna", nm), qs = [...EN_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0;
     npcSay("@uemily", "Hi! Let's talk in English! 🗣️ (영어로 말해 봐요)", 2200);
     const fin = () => { rec.enBest = Math.max(rec.enBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 영어 회화 만점! Perfect!" : `🗣️ 네 문장 중 ${okN}개 맞혔어요`, okN === 4 ? "에밀리 선생님이 별 스티커를 줬어요" : "다시 하면 다른 문장이 나와요", 2800);
@@ -2249,7 +2273,7 @@ export function start(api){
         n++; later0(o[2] ? 2900 : 3800, n < 4 ? ask : fin); }); };
     later0(2300, ask); }
   /* 일본: 일본어 한마디 (네 문제). 맞히면 일본어로 읽어 줌 */
-  function jpQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
+  function jpQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "jtalk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const say = t => { try { if(!AU.on || !window.speechSynthesis) return; const x = new SpeechSynthesisUtterance(t); x.lang = "ja-JP"; x.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(x); } catch(_){} };
     const qs = [...JP_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0; npcSay("@jsensei", "곤니치와! 일본어 한마디 배워 볼까요? 🗣️", 2200);
     const fin = () => { rec.jpBest = Math.max(rec.jpBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 일본어 한마디 만점! 스고이!" : `🗣️ 네 문제 중 ${okN}개 맞혔어요`, okN === 4 ? "선생님이 종이학을 접어 줬어요" : "다시 하면 다른 말이 나와요", 2800);
@@ -2261,7 +2285,7 @@ export function start(api){
         n++; later0(o[2] ? 2800 : 3600, n < 4 ? ask : fin); }); };
     later0(2300, ask); }
   /* 서당: 훈장님 문제 셋 */
-  function sdQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
+  function sdQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "quiz"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const qs = [...JQ].sort(() => Math.random() - 0.5).slice(0, 3); let n = 0, okN = 0; npcSay("@hunjang", "어디, 공부를 얼마나 했는지 물어보겠다 📜", 2000);
     const fin = () => { rec.sdBest = Math.max(rec.sdBest || 0, okN); save(); toast(okN === 3 ? "📜 서당 장원! 세 문제 다 맞혔어요" : `📜 세 문제 중 ${okN}개 정답`, okN === 3 ? "훈장님이 엿을 사 주셨어요" : "다시 도전해 봐요", 2600);
       if(okN === 3){ sfx("ding"); if(!carry) setCarry("🍬"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("js_seodang", "📜 서당 공부"); later0(2400, checkBadges); };
@@ -2515,7 +2539,7 @@ export function start(api){
       if(m && !G.held && Math.hypot(b.i - m.i, b.j - m.j) < 0.5){ G.held = t; e.playKick(0, 0); e.playActor(G.mate, {to:null}); npcSay("@" + G.mate, pick(["받았어! 👍", "나이스 패스~"]), 1200);
         later(900, () => { if(G?.type !== "futsal" || !S.st?.ball) return; const s2 = S.st, fi = s2.i + Math.sin(s2.h) * 1.1, fj = s2.j + Math.cos(s2.h) * 1.1, bb = s2.ball, dx = fi - bb.i, dy = fj - bb.j, L = Math.hypot(dx, dy) || 1, v = Math.min(7, 2.4 + L * 1.1);
           E()?.playKick(dx / L * v, dy / L * v); npcSay("@" + G.mate, "유나 슛해!! ⚽", 1400); later(600, () => { if(G) G.held = null; }); }); }
-      if(t > G.until){ G.phase = "end"; const w = G.goals; if(w > 0){ rec.stars++; save(); renderCard(); } sfx(w ? "star" : "ding"); toast(`⚽ 경기 끝! ${w}골`, w ? "⭐ +1 · 한 판 더 하려면 오른쪽 버튼" : "다음엔 꼭 넣자! 💪", 2600);
+      if(t > G.until){ G.phase = "end"; const w = G.goals; if(w > 0){ rec.stars++; rec.done.ball = (rec.done.ball || 0) + 1; save(); renderCard(); later0(2800, checkBadges); } sfx(w ? "star" : "ding"); toast(`⚽ 경기 끝! ${w}골`, w ? "⭐ +1 · 한 판 더 하려면 오른쪽 버튼" : "다음엔 꼭 넣자! 💪", 2600);
         npcSay("@dad", w >= 3 ? "해트트릭! 우리 딸 국가대표다 😲" : w ? "잘했어~ 다음엔 아빠가 막는다 😆" : "아빠 골키퍼 최고지? 😎", 2600); firstUse("futsal", "⚽ 풋살 한 판"); later(2600, () => { endGame(); setup(); renderCard(); }); }
     }
     if(G?.type === "freeze" && G.phase === "look"){
@@ -2991,6 +3015,7 @@ export function start(api){
     const e = E(), A = ACTS[u.k], back = S.st ? [S.st.i, S.st.j] : null; S.busy = true;
     e.playSet({freeze:true, mark:null, act:{k:A.pose || u.k, y:A.y || 0, seat:A.seat, fn:A.fn}, ...(A.raw ? {at:[u.at[0], u.at[1], u.h ?? 0]} : {pos:[u.at[0], u.at[1], u.h ?? 0]})});
     if(A.go) try { A.go(u, rec); save(); } catch(e){ console.warn("놀이", u.k, e); }
+    if(u.k === "js_hat") later0(1100, () => { if(S.floor === "joseon"){ e.playHat?.("gat"); sfx("star"); } });   // 진짜로 갓을 씀 (조선을 나갈 때까지)
     sfx("go"); yuSay(A.say, 1800); let n = 0; const NUM = ["하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟"];
     const iv = setInterval(() => { if(!live){ clearInterval(iv); return; } n++;
       if(A.count){ if(n >= 2 && n <= 9) yuSay(`${NUM[n - 2]}! ${A.fx[0]}`, 600); }
@@ -3113,11 +3138,15 @@ export function start(api){
       if(G?.type === "tuho" && fid !== BAR[G.kind]?.f) endGame();
       if(G?.type === "crab" && fid !== (CATCH[G.kind]?.f || "mart")) endGame();
       if(FLY[fid]) later0(900, () => { if(S.floor !== fid) return; toast(`${FLY[fid].e} ${FLY[fid].name}에 도착!`, FLY[fid].tip, 3000); later0(3800, () => { if(S.floor === fid && !G && !S.busy) yuSay(FLY[fid].hi, 2400); }); });
+      if(fid === "airport" && !FLY[S.floor] && !Q && !S.goto) later0(1500, () => { if(S.floor !== "airport" || G || S.busy || Q || S.goto || !panel.hidden) return;   // 2026-12-01 감독님 "비행기 어떻게 타는데 공항에서"
+        choose("✈️ 크레용 국제공항", "어디로 갈까?", [["🗼", "일본 도쿄", "ap_tokyo"], ["🗽", "미국 뉴욕", "ap_ny"], ["👀", "공항 구경만 할래", ""]]).then(o => { if(!o[2] || S.floor !== "airport" || G || Q) return; const jp = o[2] === "ap_tokyo";
+          S.goto = {f:"airport", k:o[2], em:o[0], nm:jp ? "도쿄행 비행기" : "뉴욕행 비행기", where:jp ? "맨 안쪽 탑승구 1번" : "맨 안쪽 탑승구 2번", verb:"타러"}; setup(); renderCard(); }); });
       if(fid === "joseon") later0(900, () => { if(S.floor !== "joseon") return; const cur = S.st?.fit || "base";   // 조선에서는 한복 (나오면 원래 옷)
         if(cur !== "hanbok"){ S.tsFit = cur; E()?.playOutfit?.("hanbok"); sfx("star"); E()?.playEmote?.("yu", "✨", 1400); }
         toast("⏳ 여기는 조선 시대!", "한복으로 갈아입었어요 · 홍살문으로 돌아가요", 3000);
         later0(6000, () => { if(S.floor === "joseon" && !G && !S.busy) yuSay(pick(["어… 와이파이가 안 잡혀 📵", "우와 사극 세트장 같다 🎬", "아빠가 보면 여기서 촬영하자고 하겠다 🎥"]), 2400); }); });
       else if(S.tsFit){ const k = S.tsFit; S.tsFit = null; later0(900, () => E()?.playOutfit?.(k)); }
+      if(fid !== "joseon") E()?.playHat?.(null);   // 갓은 조선에서만
       if(S.boat){ clearInterval(S.boat.fx); try { AREA_MOD.river?.boat?.set(null); } catch(_){} S.boat = null; } S.busy = false;
         S.floor = fid; S.st = null; REQ = null; S.npcF = S.npcF || {}; S.frF = null; S.near = null; S.reqNext = now() + 30000; bgmFloor(fid);
       if(!rec.vis[fid]){ rec.vis[fid] = 1; save(); later0(1500, checkBadges); }
@@ -3174,6 +3203,7 @@ export function start(api){
         if(mode === "dcatch"){ act.querySelector("span").textContent = "🙌"; act.querySelector("b").textContent = "받기!"; }
         if(mode === "dthrow"){ act.querySelector("span").textContent = "🔥"; act.querySelector("b").textContent = "던지기!"; }
         if(use && mode.startsWith("use:")){ const L = use.n === "RACER" ? ["🏎️", "레이싱 게임"] : USE_LB[use.k] || ACTS[use.k]?.lb || ["✨", "놀기"]; act.querySelector("span").textContent = L[0]; act.querySelector("b").textContent = L[1]; }
+        S.nearUse = use && mode.startsWith("use:") ? use.k : null;
         if(mode !== "elev") closeElev(); if(mode !== "dress" && mode !== "room") fitP.hidden = true; }
       act.onclick = () => { if(mode === "land") landBoat(); else if(mode === "flip") flipMeat(); else if(mode === "mash") mash(); else if(mode === "hit") hit(); else if(mode === "swing" || mode === "serve") tnPress(); else if(mode === "squirt") sqFire(); else if(mode === "bboost") bpBoost(); else if(mode === "dcatch" || mode === "dthrow") dgPress(); else if(mode === "kick") rcTap(); else if(mode === "grab") grab(); else if(mode === "tuho") thThrow(); else if(mode === "shoot") shoot(); else if(mode.startsWith("use:")) useIt(use); else if(mode === "retry") startGame(sp.game); else if(mode === "elev") elevP.hidden ? openElev() : closeElev(); else if(mode === "dress" || mode === "room") fitP.hidden ? openFit() : (fitP.hidden = true); else if(mode === "place") decoPlace(); else if(mode === "hide") hideNow(hideAt); else if(mode === "tidy") tidyUp(); else if(mode === "talk") talk(n); };
       // 목표 화살표 (화면 밖일 때만)

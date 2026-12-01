@@ -122,8 +122,8 @@ export const AIRPORT = {
     {at:[27.8, 8.6], k:"duty", h:PI, r:0.8},
     {at:[27.2, 17.0], k:"bag", h:PI, r:0.9},
     {at:[17, 2.0], k:"window", h:PI, r:1.2},
-    {at:[G1[0], 4.2], k:"tokyo", h:PI, r:0.9},
-    {at:[G2[0], 4.2], k:"ny", h:PI, r:0.9}],
+    {at:[G1[0], 4.2], k:"tokyo", h:PI, r:1.5},
+    {at:[G2[0], 4.2], k:"ny", h:PI, r:1.5}],
   npc:{acheck:[4.3, 5.4, 0], asec:[19.6, 8.6, -PI / 2], aduty:[30.4, 6.0, 0.3], apilot:[9.4, 3.0, 0.6], acrew:[25.0, 2.6, -0.5]},
 };
 
