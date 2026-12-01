@@ -1098,7 +1098,7 @@ function makePerson(look, b = {}, extra = {}){
         if(rib){ mesh(sph(0.04, 8, 6), rib, s * 0.245, -0.3, 0.065, head); PARTS[PARTS.length - 1].rib = 1; } }); }
     for(let k = k0; k < PARTS.length; k++){ if(!PARTS[k].rib) PARTS[k].hair = 1; if(extra.hairAll) PARTS[k].hs = st; } };
   if(extra.hairAll) HAIR_STYLES.forEach(hairStyle); else hairStyle(look.style);
-  if(look.hat === "bucket"){ mesh(cyl(0.205, 0.235, 0.17, 20), look.hatC || "#CDBB9A", 0, 0.36, -0.01, head); mesh(cyl(0.34, 0.36, 0.025, 22), look.hatC || "#CDBB9A", 0, 0.275, -0.01, head).rotation.x = -0.08; }
+  if(look.hat === "bucket"){ mesh(cyl(0.205, 0.235, 0.17, 20), look.hatC || "#CDBB9A", 0, 0.36, -0.01, head); mesh(cyl(0.34, 0.36, 0.025, 22), look.hatC || "#CDBB9A", 0, 0.275, -0.01, head).rotation.x = -0.08; PARTS[PARTS.length - 1].bk = PARTS[PARTS.length - 2].bk = 1; }
   if(look.hat === "gat"){ const hc = look.hatC || "#1E1B18"; mesh(cyl(0.37, 0.37, 0.014, 24), hc, 0, 0.3, -0.01, head); mesh(cyl(0.14, 0.165, 0.2, 16), hc, 0, 0.4, -0.01, head); }   // 갓 (조선 마을)
   if(look.hat === "ikseon"){ const hc = "#1E1B18"; mesh(cyl(0.2, 0.225, 0.13, 18), hc, 0, 0.34, -0.01, head); mesh(sph(0.15, 12, 8), hc, 0, 0.42, -0.09, head); [-1, 1].forEach(s => mesh(rbox(0.05, 0.16, 0.02, 0.008), hc, s * 0.07, 0.55, -0.16, head)); }   // 익선관
   if(look.hat === "crown"){ mesh(cyl(0.1, 0.09, 0.07, 12), "#F2C94C", 0, 0.425, -0.03, head);
@@ -2051,10 +2051,17 @@ function itemsPost(now, t){
 }
 function playMakeAvatars(){
   const mk = (k, L0, plain) => { const L = L0 || PLAY_LOOKS[k], yu = k === "yu", ha = yu && !plain, s = PARTS.length, p = makePerson(L.look, L.b, {...(L.extra || {}), ...(ha ? {hairAll:1} : {})});   // plain = 유나 자리에 서는 다른 사람 (머리 꾸미기 없음)
-    PARTS.slice(s).forEach(pt => { pt.vis = pt.hs ? () => p.root.visible && pt.hs === PL.hair : () => p.root.visible; if(ha && pt.hair) pt.yuHair = 1; });
+    PARTS.slice(s).forEach(pt => { pt.vis = pt.hs ? () => p.root.visible && pt.hs === PL.hair : pt.bk ? () => p.root.visible && PL.hat !== "helmet" : () => p.root.visible;   // 벙거지는 헬멧 쓸 때 벗음
+      if(ha && pt.hair) pt.yuHair = 1; });
     racketParts(p, yu ? "yu" : k); p.root.visible = false;
     if(yu){ const big = L.look?.hat === "bucket";   // 갓 (2026-12-01 감독님 "갓써보기했는데 안쓰는데?"): 조종하는 몸 머리에 얹어 두고 playHat("gat")일 때만 보임
       [[cyl(0.37, 0.37, 0.014, 24), 0.3], [big ? cyl(0.225, 0.25, 0.24, 16) : cyl(0.14, 0.165, 0.2, 16), big ? 0.41 : 0.4], [cyl(big ? 0.255 : 0.17, big ? 0.255 : 0.17, 0.03, 16), 0.315]].forEach(([g, y], n) => { const o = new THREE.Object3D(); o.position.set(0, y, -0.01); p.head.add(o); PARTS.push({o, g, c:n === 2 ? "#3A2A20" : "#1E1B18", cls:"p", vis:() => p.root.visible && PL.hat === "gat"}); }); }
+    if(yu){ const s = 1, vis = () => p.root.visible && PL.hat === "helmet";   // 자전거 헬멧 (2026-12-01 강변 대여소 "헬멧 꼭!"): playHat("helmet")일 때만 보임
+      const H = (g, c, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Object3D(); o.position.set(x * s, 0.19 + (y - 0.19) * s, z * s); o.rotation.set(rx, ry, rz); o.scale.setScalar(s); p.head.add(o); PARTS.push({o, g, c, cls:"p", vis}); return o; };
+      H(geo("helmDome", () => new THREE.SphereGeometry(0.252, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)), "#FF7FB0", 0, 0.212, 0.0, -0.3).scale.multiply(new THREE.Vector3(1, 1.02, 1.08));
+      [-0.1, 0, 0.1].forEach(x => { const r = Math.sqrt(0.258 * 0.258 - x * x); H(geo("helmStripe" + (x ? 1 : 0), () => new THREE.TorusGeometry(r, 0.013, 5, 14, Math.PI * 0.86)), "#FFFFFF", x, 0.212, 0.0, -0.3, -Math.PI / 2, 0).scale.multiply(new THREE.Vector3(1.08, 1.02, 1)); });
+      H(rbox(0.22, 0.016, 0.085, 0.006), "#FF5C98", 0, 0.293, 0.285, 0.12);   // 챙
+      H(geo("helmStrap", () => new THREE.TorusGeometry(0.216, 0.007, 4, 18, Math.PI)), "#FFFFFF", 0, 0.2, 0.03, 0, 0, Math.PI); }   // 턱끈
     if(yu){ const el = p.arms[1].el; p.food = [];   // 시식 음식 (2026-12-01 감독님 "시식하는거 좀 리얼하게 먹자"): 오른손에 든 한 입. act.food 종류만 보이고 act.fk(0~1)만큼 남음
       /* 먹는 자세(어깨 -0.6 · -1.0, 팔꿈치 -1.6)일 때 팔뚝 기준으로 위 · 앞이 어느 쪽인지 (재서 넣은 값). 컵은 똑바로 서고, 수박은 넓은 면이 앞을 봄 */
       const UP = new THREE.Vector3(-0.69, -0.58, 0.43).normalize(), FW = new THREE.Vector3(0.48, -0.82, -0.33).normalize(), HAND = new THREE.Vector3(0, -0.27, 0.01);

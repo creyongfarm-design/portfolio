@@ -195,6 +195,25 @@ function bikeStatic(ci, cj, h, col){
   K.sm(K.rbox(0.22, 0.13, 0.16, 0.02), WHITE, 0, 0.5, 0.35, g, "s");
 }
 
+/* 빌려 타는 핑크 자전거 (2026-12-01 감독님 "네, 만들어 줘": 대여소도 빌려서 직접 타게). 거치대 첫 칸에 서 있다가 RIVER.bike.set 으로 옮김 — floor3d_home.js buildBike 와 같은 모양 */
+const RBIKE_PARK = [31.45, 9.05, PI];
+function buildRideBike(){
+  const M = Merge(), fr = D("#F06BA8", "#B5607E"), wh = D("#FFFFFF", "#9A949C"), pk = D("#FF8FB8", "#8A5A6C");
+  const rodG = (a, b, r) => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), d = vb.clone().sub(va), g = new THREE.CylinderGeometry(r, r, d.length(), 8);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate(...va.clone().add(vb).multiplyScalar(0.5).toArray()); return g; };
+  const wr = 0.2, wy = 0.21, zf = 0.33, zb = -0.33, bb = [0, 0.25, -0.02], st = [0, 0.5, -0.12], hd = [0, 0.56, 0.22];
+  [zf, zb].forEach(z => { const t = new THREE.TorusGeometry(wr, 0.032, 8, 26); t.rotateY(PI / 2); t.translate(0, wy, z); M.add(t, INK);
+    [0, PI / 3, 2 * PI / 3].forEach(a => { const sp = new THREE.BoxGeometry(0.01, wr * 2 - 0.04, 0.01); sp.rotateX(a); sp.translate(0, wy, z); M.add(sp, wh); });
+    const hub = new THREE.CylinderGeometry(0.035, 0.035, 0.07, 10); hub.rotateZ(PI / 2); hub.translate(0, wy, z); M.add(hub, wh); });
+  [[[0, wy, zb], bb], [[0, wy, zb], st], [bb, st], [bb, hd], [st, [0, 0.53, 0.2]], [[0, wy, zf], hd], [hd, [0, 0.64, 0.2]]].forEach(([a, b]) => M.add(rodG(a, b, 0.022), fr));
+  M.add(rodG([0, 0.5, -0.12], [0, 0.56, -0.14], 0.016), INK); M.add(new THREE.BoxGeometry(0.13, 0.045, 0.2).translate(0, 0.58, -0.15), wh);   // 안장
+  M.add(rodG([-0.18, 0.66, 0.19], [0.18, 0.66, 0.19], 0.016), INK); [-0.18, 0.18].forEach(x => M.add(rodG([x, 0.66, 0.19], [x * 1.05, 0.66, 0.12], 0.022), pk));   // 핸들 · 손잡이
+  M.add(new THREE.BoxGeometry(0.24, 0.15, 0.17).translate(0, 0.52, 0.38), wh); M.add(new THREE.BoxGeometry(0.2, 0.02, 0.13).translate(0, 0.6, 0.38), pk);   // 앞 바구니
+  M.add(new THREE.BoxGeometry(0.22, 0.025, 0.06).translate(0, 0.25, -0.02), INK);   // 페달
+  M.add(rodG([0.03, 0.2, -0.08], [0.13, 0.0, -0.14], 0.012), INK);   // 받침대
+  const m = dynMesh(M.geo()); m.position.set(X(RBIKE_PARK[0]), 0, Z(RBIKE_PARK[1])); m.rotation.y = RBIKE_PARK[2]; return m;
+}
+
 /* ---------- 강 · 둑 · 건너편 ---------- */
 function buildBanks(){
   // 강가 돌 둑 (물굽이 · 데크 자리는 비움)
@@ -525,7 +544,7 @@ function buildRental(){
   B(30.95, 9.72, 0.05, 0.05, 1, WHITE, 0, {r:0});
   ball(30.6, 9.0, 47.5, 0.11, D("#F6E39A", "#8A7A3A"), "m", 10).scale.y = 0.6;
   // 자전거 거치대 · 자전거 넷
-  B(31.3, 9.35, 2.6, 0.06, 1.2, POST, 12, {r:0, cls:"s"}); [31.45, 32.1, 32.75, 33.4].forEach((i, k) => { B(i - 0.025, 9.32, 0.05, 0.12, 12, POST, 0, {r:0, cls:"s"}); bikeStatic(i, 9.05, PI, [D("#F06BA8", "#B5607E"), D("#4DAA97", "#2F6E62"), D("#E8A04A", "#9A6A2E"), D("#A9CBEA", "#4E6A88")][k]); });
+  B(31.3, 9.35, 2.6, 0.06, 1.2, POST, 12, {r:0, cls:"s"}); [31.45, 32.1, 32.75, 33.4].forEach((i, k) => { B(i - 0.025, 9.32, 0.05, 0.12, 12, POST, 0, {r:0, cls:"s"}); if(k) bikeStatic(i, 9.05, PI, [D("#F06BA8", "#B5607E"), D("#4DAA97", "#2F6E62"), D("#E8A04A", "#9A6A2E"), D("#A9CBEA", "#4E6A88")][k]); });
   // 헬멧 진열 · 화분
   [[29.55, 10.05, PINK], [29.85, 10.05, LEAF]].forEach(([i, j, col]) => { B(i - 0.12, j - 0.1, 0.24, 0.2, 14, WHITE, 0, {r:0.03}); K.sm(myGeo(new THREE.SphereGeometry(0.11, 12, 8, 0, PI * 2, 0, PI / 2)), col, X(i), hz(14), Z(j), null, "s"); });
   flowerPot(31.2, 10.2, "#F6E39A", 0.8);
@@ -815,6 +834,8 @@ export const RIVER = {
       if(i > PIER.ti0 - 0.55 && i < PIER.ti1 + 0.55 && j > PIER.tj0 - 0.5) return false;
       for(const m of (W && W.mooredAt) || []) if(Math.hypot(i - m[0], j - m[1]) < 1.0) return false;
       return true; }},
+  /* 빌려 타는 자전거: park = 거치대 자리, set(i, j, h) = 옮김, set(null) = 거치대로 */
+  bike:{park:RBIKE_PARK, set(i, j, h){ if(!W || !W.rbike) return; if(i == null) [i, j, h] = RBIKE_PARK; W.rbike.position.set(X(i), 0, Z(j)); W.rbike.rotation.y = h; }},
   /* 연: set(t) t 0 = 안 보임, 0~1 = 유나 손에서 하늘로 올라감, 1 넘으면 계속 날림 */
   kite:{at:KITE_AT, set(t){ if(W && W.yk) W.yk.t = +t || 0; }},
   bell:{ring(ms = 3200){ if(W && K) W.ring = K.clock() + ms; }},   // 종 흔들기 (소리는 게임 쪽)
@@ -866,7 +887,7 @@ const def = {
     [[10.0, 12.2], [14.6, 19.4], [19.6, 19.0], [25.4, 21.5], [31.8, 21.3], [33.9, 10.6], [26.0, 13.0], [8.2, 8.95]].forEach(([i, j], k) => flowerPot(i, j, RB[k % 6], 0.85, [PINK, LILAC, WHITE][k % 3]));
     for(let k = 0; k < 18; k++){ const i = 9.9 + k * 0.6; if(i > 15.9 && i < 18.2) continue; bush(i, 21.95 + (k % 2) * 0.1, 0.55, k % 2 ? "plant" : D("#8CC478", "#34502E")); }
     WATER_BLOCK.forEach(([i0, j0, i1, j1]) => W.extraBoxes.push([X(i0), Z(j0), X(i1), Z(j1), 0.0, 0.7]));
-    buildWater(); buildBoats(); buildDucks(); buildKites(); buildBell(); buildSail(); buildFx();
+    buildWater(); buildBoats(); W.rbike = buildRideBike(); buildDucks(); buildKites(); buildBell(); buildSail(); buildFx();
   },
   init(KIT){ LG.forEach(g => g.dispose()); LG.length = 0; },
   tick(KIT, now, t, dt){

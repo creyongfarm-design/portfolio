@@ -773,9 +773,9 @@ Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET)
     } catch(e){ console.warn("동네 연결", f, e); } });
 });
 /* 동네 놀이 (ACTS 형식. give = 끝나면 손에 듦, anim = 도는 동안 소품 움직임) */
-const PLAYS = [["roof", "futsal", "⚽", "풋살 한 판", "타워 5층 옥상 풋살장"], ["roof", "squirt", "💦", "물총 싸움", "타워 5층 옥상 수영장 옆"], ["wf", "pong", "🏓", "아빠랑 탁구", "타워 3층 게임룸"], ["wf", "claw", "🧸", "인형뽑기", "타워 3층 게임룸"], ["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["joseon", "js_hen", "🐔", "도망간 닭 잡기", "조선 저잣거리 닭전"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["japan", "jp_shuri", "🥷", "닌자 수리검", "일본 도쿄 닌자 수련장"], ["japan", "jp_talk", "🗣️", "일본어 한마디", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["usa", "us_bat", "⚾", "야구 타격", "미국 뉴욕 야구장"], ["usa", "us_talk", "🗣️", "영어 회화 연습", "미국 뉴욕 영어 코너"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
+const PLAYS = [["roof", "futsal", "⚽", "풋살 한 판", "타워 5층 옥상 풋살장"], ["roof", "squirt", "💦", "물총 싸움", "타워 5층 옥상 수영장 옆"], ["wf", "pong", "🏓", "아빠랑 탁구", "타워 3층 게임룸"], ["wf", "claw", "🧸", "인형뽑기", "타워 3층 게임룸"], ["s4", "s4_film", "🎬", "영화 촬영 체험", "타워 4층 백록당 세트장"], ["joseon", "js_tuho", "🏺", "투호 던지기", "조선 시대 놀이마당"], ["mart", "mt_list", "🛒", "엄마 심부름 장보기", "크레용마트 쪽지 책상"], ["mart", "mt_crab", "🦀", "꽃게 대탈출", "크레용마트 수산 코너"], ["joseon", "js_hen", "🐔", "도망간 닭 잡기", "조선 저잣거리 닭전"], ["japan", "jp_kingyo", "🐟", "금붕어 건지기", "일본 도쿄 벚꽃 마당"], ["japan", "jp_shuri", "🥷", "닌자 수리검", "일본 도쿄 닌자 수련장"], ["japan", "jp_talk", "🗣️", "일본어 한마디", "일본 도쿄 벚꽃 마당"], ["usa", "us_hoop", "🏀", "길거리 농구", "미국 뉴욕 농구장"], ["usa", "us_bat", "⚾", "야구 타격", "미국 뉴욕 야구장"], ["usa", "us_talk", "🗣️", "영어 회화 연습", "미국 뉴욕 영어 코너"], ["fun", "fn_bumper", "🚗", "범퍼카 대결", "놀이공원 범퍼카장"], ["school", "sc_dodge", "🤾", "피구", "학교 운동장 노란 코트"], ["town", "tw_shop", "🍢", "분식집 알바", "학교 앞 골목 분식집"], ["court", "ct_tennis", "🎾", "테니스", "스포츠센터 테니스장"], ["gym", "gy_race", "🏊", "수영 시합", "스포츠센터 수영장"], ["river", "rv_boat", "🦢", "오리배", "강변 선착장"], ["river", "rv_rent", "🚲", "자전거 타기", "강변 자전거 대여소"]];   // 할 일 판 "놀이 하러 가기": 동네 · 놀이 자리 · 이름 · 어디
 const PLAY_SIGN = {school:[["sc_dodge", "🤾"]], town:[["tw_shop", "🍢"]], s4:[["s4_film", "🎬"]], joseon:[["js_tuho", "🏺"], ["js_seodang", "📜"], ["js_hen", "🐔"]], mart:[["mt_list", "📝"], ["mt_cart", "🛒"], ["mt_crab", "🦀"]], japan:[["jp_kingyo", "🐟"], ["jp_shuri", "🥷"], ["jp_talk", "🗣️"]], usa:[["us_hoop", "🏀"], ["us_bat", "⚾"], ["us_talk", "🗣️"]]};   // 표시가 없는 놀이 자리 위에 떠 있는 그림
-const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list", "mt_crab", "jp_kingyo", "us_hoop", "us_bat", "us_talk", "js_hen", "jp_shuri", "jp_talk", "ap_pass", "ap_tokyo", "ap_ny"]);
+const AREA_SPECIAL = new Set(["gy_race", "ct_tennis", "ct_wall", "pk_slide", "pk_merry", "tw_gacha", "tw_bell", "tw_bus", "rv_boat", "rv_rent", "fn_carousel", "fn_wheel", "fn_coaster", "fn_bumper", "fn_viking", "tw_shop", "sc_dodge", "js_tuho", "js_seodang", "mt_list", "mt_crab", "jp_kingyo", "us_hoop", "us_bat", "us_talk", "js_hen", "jp_shuri", "jp_talk", "ap_pass", "ap_tokyo", "ap_ny"]);
 const AREA_PLAY = ["tw_gacha", "tw_slime", "tw_tteok", "tw_fishcake", "tw_bungeo", "tw_store", "tw_bell"];
 const GACHA = [["🦖", "공룡 피규어"], ["🦄", "유니콘 키링"], ["🐰", "토끼 지우개"], ["💍", "반짝 반지"], ["🚀", "로켓 팽이"], ["🧸", "곰돌이 자석"], ["🌈", "무지개 스티커"], ["👑", "황금 왕관 캡슐", 1]];
 const QUIZ = [["사과는 영어로?", ["🍎 애플", "🍌 바나나", "🍇 그레이프"], 0], ["3 + 4 = ?", ["6", "7", "8"], 1], ["무지개는 몇 가지 색?", ["5가지", "6가지", "7가지"], 2],
@@ -811,7 +811,7 @@ Object.assign(ACTS, {
   rv_fish:{ms:5200, pose:"water", lb:["🎣", "낚시 구경"], say:"할아버지 뭐 잡혀요? 🎣", fx:["🎣", "💧", "🐟"], mid:"할아버지 찌가 움직여요! 😲", done:"🎣 강변 낚시 구경", end:"와 붕어다 🐟", go:() => setTimeout(() => AREA_MOD.river?.fish?.bite?.(2500), 2400), npc:["@fisher", "쉿~ 물고기 도망간다 😄"]},
   rv_kite:{ms:7000, pose:"water", lb:["🪁", "연날리기"], say:"바람아 불어라~ 🪁", fx:["🪁", "🌬️", "☁️"], mid:"제일 높이 날아라! 🪁", done:"🪁 강변 연날리기", end:"연이 구름까지 갔어 😆", anim:t => AREA_MOD.river?.kite?.set?.(Math.min(1, t / 2.5))},
   rv_picnic:{ms:3400, pose:"drink", lb:["🍙", "김밥"], say:"김밥 냠냠 🍙", fx:["🍙", "🍓"], done:"🧺 강변 소풍 김밥", end:"딸기도 먹어야지 🍓", give:["🍙", "🍓"], npc:["@picnic", "많이 먹어~ 😊"]},
-  rv_rent:{ms:2600, pose:"stand", lb:["🚲", "자전거 대여"], say:"핑크 자전거 빌려 주세요 🚲", fx:["🚲", "⛑️"], done:"🚲 강변 자전거 대여소", end:"헬멧 꼭 쓰기! ⛑️"},
+  rv_rent:{ms:2600, pose:"stand", lb:["🚲", "자전거 빌려 타기"], say:"핑크 자전거 빌려 주세요 🚲", fx:["🚲", "⛑️"], done:"🚲 강변 자전거 대여소", end:"헬멧 꼭 쓰기! ⛑️"},
   rv_ramen:{ms:3800, pose:"drink", lb:["🍜", "강변 라면"], say:"라면 하나요! 🍜", fx:["🍜", "♨️"], mid:"후~ 후~ 🥵", done:"🍜 강변 라면", end:"강변 라면 최고 😋"},
   rv_duck:{ms:5000, pose:"water", lb:["🦆", "오리 밥 주기"], say:"꽥꽥 이리 와~ 🦆", fx:["🦆", "🍞"], done:"🦆 강변 오리 연못", end:"오리 가족이다 🐥", go:() => AREA_MOD.river?.duck?.feed?.(9000)},
   rv_stones:{ms:3000, pose:"water", lb:["🪨", "물수제비"], say:"납작한 돌 찾았다! 🪨", fx:["🪨", "💦"], mid:"통통통! 다섯 번 😆", done:"🪨 강물 물수제비", end:"아빠보다 잘했지? 😎", go:() => setTimeout(() => AREA_MOD.river?.stones?.skip?.(), 900)},
@@ -1238,9 +1238,9 @@ export function start(api){
     list:["🛒 장보기 쪽지", "쪽지에 적힌 세 가지를 잘 외웠다가, 진열대에서 맞는 걸 골라요", "숫자 키 1 · 2 · 3 으로도 골라요", "눌러서 골라요"],
     swim:["🏊‍♀️ 수영 시합", "출발하면 수영장 반대쪽 끝까지 먼저 가요", "WASD · 화살표 = 헤엄치기", "동그라미 = 헤엄치기"],
     boat:["🦢 오리배", "직접 저어서 강을 돌아다녀요. 선착장으로 돌아오면 내려요", "WASD · 화살표 = 젓기, E = 내리기", "동그라미 = 젓기, ⚓ 버튼 = 내리기"],
-    bike:["🚲 자전거", "직접 몰아서 마당을 달려요. 다 타면 내리기 버튼", "WASD · 화살표 = 달리기, E = 내리기", "동그라미 = 달리기, 🚲 버튼 = 내리기"]};
+    bike:["🚲 자전거", "직접 몰아서 달려요. 다 타면 🚲 버튼으로 내려요", "WASD · 화살표 = 달리기, E = 내리기", "동그라미 = 달리기, 🚲 버튼 = 내리기"]};
   /* 2026-12-01 감독님 "하는법은 한번에 보여주면 쓸모없어. 그 상황에 맞는게 게임할때 볼수있어야지": 놀이 중엔 그 놀이 한 줄만, 돌아다닐 땐 바로 앞 놀이 · 지금 있는 곳 · 걷는 법만 */
-  const USE_HOW = {js_tuho:"tuho", jp_kingyo:"kingyo", jp_shuri:"shuri", us_hoop:"hoop", us_bat:"bat", mt_crab:"crab", js_hen:"crab", fn_bumper:"bumper", sc_dodge:"dodge", tw_shop:"shop", ct_tennis:"tennis", gy_race:"race", s4_film:"film", us_talk:"talk", jp_talk:"jtalk", mt_list:"list", js_seodang:"quiz", rv_boat:"boat", futsal:"futsal", pong:"pong", claw:"claw", arcade:"arcade", squirt:"squirt"};
+  const USE_HOW = {js_tuho:"tuho", jp_kingyo:"kingyo", jp_shuri:"shuri", us_hoop:"hoop", us_bat:"bat", mt_crab:"crab", js_hen:"crab", fn_bumper:"bumper", sc_dodge:"dodge", tw_shop:"shop", ct_tennis:"tennis", gy_race:"race", s4_film:"film", us_talk:"talk", jp_talk:"jtalk", mt_list:"list", js_seodang:"quiz", rv_boat:"boat", rv_rent:"bike", futsal:"futsal", pong:"pong", claw:"claw", arcade:"arcade", squirt:"squirt"};
   const GOKEY = "E · 엔터 (분홍 버튼이 뜰 때)", GOTCH = "오른쪽 아래 분홍 버튼";
   const PLACE_TIP = {airport:["✈️ 비행기 타기", "맨 안쪽 창가에 탑승구가 있어요. 1번은 도쿄, 2번은 뉴욕. 문 앞에 서면 타기 버튼이 떠요", GOKEY, GOTCH],
     japan:["🛬 돌아가기", "공항버스 정류장으로 걸어가면 공항으로 돌아가요", "W A S D · 화살표로 걸어가기", "분홍 동그라미로 걸어가기"], usa:["🛬 돌아가기", "노란 택시 승강장으로 걸어가면 공항으로 돌아가요", "W A S D · 화살표로 걸어가기", "분홍 동그라미로 걸어가기"],
@@ -2851,6 +2851,7 @@ export function start(api){
     if(u.k === "tw_gacha"){ gacha(u); return; }
     if(u.k === "tw_bell"){ ringBell(u); return; }
     if(u.k === "rv_boat"){ rideBoat(u); return; }
+    if(u.k === "rv_rent"){ rentBike(u); return; }
     if(u.k === "tw_bus"){ yuSay("크레용랜드행 버스 탄다~ 🚌", 1400); sfx("ding"); walkTo({f:"town", to:"fun", spawn:AREA.fun.spawn}); fade.textContent = "🚌 크레용랜드행 버스"; firstUse("tw_bus", "🚌 버스 타고 놀이공원"); return; }
     if(u.k === "fn_bumper"){ bpStart(u); return; }
     if(u.k === "sc_dodge"){ dgStart(); return; }
@@ -3011,20 +3012,31 @@ export function start(api){
     later0(3200, () => { e.playSet({act:null, freeze:false}); S.busy = false; npcSay("@teach", pick(["유나야~ 지금 쉬는 시간 아니야 😆", "종 치니까 진짜 수업 시작하는 줄 알았네 😂"]), 2800); firstUse("tw_bell", "🔔 학교 종 치기"); later0(2400, checkBadges); });
   }
   /* 자전거: 조이스틱으로 직접 몰기 (2026-12-01 감독님 "자전거도 제어가 되야 재밌지"). 오리배와 같은 방식. 분홍 버튼으로 내리면 자전거는 제자리에 세워 둠 */
-  function rideBike(){
-    const e = E(), B = HOME.bike; if(!e || S.bike) return; S.busy = true;
+  const bikeOf = rv => rv ? AREA_MOD.river?.bike : HOME.bike;
+  /* 강변 대여소 (2026-12-01 감독님 "네, 만들어 줘"): 빌린다고 말하고 → 헬멧 쓰고 → 핑크 자전거가 옆에 나오면 올라타 직접 몲. 🚲 버튼으로 반납하면 자전거는 거치대로 */
+  function rentBike(u){
+    const e = E(), B = bikeOf(1); if(!e || !B || S.bike) return; S.busy = true;
+    e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI], wave:1200}); sfx("blip"); yuSay("핑크 자전거 빌려 주세요 🚲", 1500);
+    let s0 = [u.at[0] - 0.7, u.at[1] + 1.2];   // 가로등(i 26, j 10.8~11.4)에 바로 안 부딪히게 트인 길 쪽에서 출발 if(!e.playFreeAt(s0[0], s0[1], 0.3)) s0 = e.playSnap(s0[0], s0[1]);
+    later0(1000, () => { if(S.floor !== "river" || !S.busy) return; e.playHat?.("helmet"); sfx("star"); e.playEmote?.("yu", "⛑️", 1100); try { B.set(s0[0], s0[1], -PI / 2); } catch(_){} });
+    later0(2000, () => { if(S.floor !== "river" || !S.busy || S.bike){ return; } rideBike({rv:1, start:[s0[0], s0[1], -PI / 2]}); });
+  }
+  function rideBike(o){
+    const rv = !!o?.rv, e = E(), B = bikeOf(rv); if(!e || !B || S.bike) return; S.busy = true; const st = o?.start || B.park;
     const fx = setInterval(() => { if(!live || !S.bike){ clearInterval(fx); return; } if((S.st?.dv ?? 0) > 1.2) e.playEmote?.("yu", pick(["💨", "🎶", "😆", "🌸"]), 1000); }, 2400);
-    S.bike = {t0:now(), fx, say:0};
-    e.playSet({freeze:false, mark:null, act:{k:"bike", seat:0.47, cam:1.15, drive:{start:[B.park[0], B.park[1], B.park[2]], seat:0.47, speed:3.4, turn:3.6,
+    S.bike = {t0:now(), fx, say:0, rv};
+    e.playSet({freeze:false, mark:null, act:{k:"bike", seat:0.47, cam:rv ? 1.3 : 1.15, drive:{start:[st[0], st[1], st[2]], seat:0.47, speed:rv ? 3.9 : 3.4, turn:3.6,
       ok:(i, j) => e.playFreeAt(i, j, 0.3), set:(i, j, h) => { try { B.set(i, j, h); } catch(_){} },
       bump:() => { sfx("bump"); if(now() - S.bike.say > 5000){ S.bike.say = now(); yuSay(pick(["앗 부딪혔다 😅", "브레이크 브레이크! 😆", "따르릉~ 비켜 주세요 🔔"]), 1400); } }}}});
-    sfx("go"); yuSay(pick(["자전거 출발~ 🚲", "따르릉 따르릉 비켜나세요~ 🚲"]), 1800); toast("🚲 자전거", "조이스틱으로 달려요 · 분홍 버튼으로 내리기", 2600);
-    later0(9000, () => { if(S.bike) yuSay(pick(["두발자전거 이제 완전 잘 타지? 😎", "바람 시원하다~ 🍃"]), 2000); });
+    sfx("go"); yuSay(pick(rv ? ["헬멧 썼고~ 출발! 🚲", "강변 한 바퀴 돌고 올게요~ 🚲"] : ["자전거 출발~ 🚲", "따르릉 따르릉 비켜나세요~ 🚲"]), 1800); toast("🚲 자전거", rv ? "조이스틱으로 달려요 · 분홍 버튼으로 반납" : "조이스틱으로 달려요 · 분홍 버튼으로 내리기", 2600);
+    later0(9000, () => { if(S.bike) yuSay(pick(rv ? ["강바람 진짜 시원하다~ 🍃", "오리배보다 훨씬 빠르지? 😎", "벚꽃길 달리는 기분 🌸"] : ["두발자전거 이제 완전 잘 타지? 😎", "바람 시원하다~ 🍃"]), 2000); });
   }
   function offBike(){
-    const e = E(), B = HOME.bike, b = S.bike; if(!b) return; S.bike = null; clearInterval(b.fx); const st = S.st, at = st ? e.playSnap(st.i, st.j) : [B.park[0], B.park[1] - 0.8];
+    const e = E(), b = S.bike; if(!b) return; const B = bikeOf(b.rv); S.bike = null; clearInterval(b.fx); const st = S.st, at = st ? e.playSnap(st.i, st.j) : [B.park[0], B.park[1] - 0.8];
     e?.playSet({act:null, freeze:false, wave:1200, pos:[at[0], at[1], st?.h ?? PI]}); try { B.set(...B.park); } catch(_){} S.busy = false; sfx("pick");
-    yuSay("재밌었다! 자전거는 제자리에 🚲", 1800); firstUse("bike", "🚲 마당에서 자전거 타기"); later0(2400, checkBadges);
+    if(b.rv){ e?.playHat?.(null); yuSay("잘 탔습니다~ 자전거 반납! 🚲", 1800); firstUse("rv_rent", "🚲 강변 자전거 타기"); }
+    else { yuSay("재밌었다! 자전거는 제자리에 🚲", 1800); firstUse("bike", "🚲 마당에서 자전거 타기"); }
+    later0(2400, checkBadges);
   }
   function doAct(u){
     const e = E(), A = ACTS[u.k], back = S.st ? [S.st.i, S.st.j] : null; S.busy = true;
@@ -3170,7 +3182,7 @@ export function start(api){
         later0(6000, () => { if(S.floor === "joseon" && !G && !S.busy) yuSay(pick(["어… 와이파이가 안 잡혀 📵", "우와 사극 세트장 같다 🎬", "아빠가 보면 여기서 촬영하자고 하겠다 🎥"]), 2400); }); });
       else if(S.tsFit){ const k = S.tsFit; S.tsFit = null; later0(900, () => E()?.playOutfit?.(k)); }
       if(fid !== "joseon") E()?.playHat?.(null);   // 갓은 조선에서만
-      if(S.boat){ clearInterval(S.boat.fx); try { AREA_MOD.river?.boat?.set(null); } catch(_){} S.boat = null; } if(S.bike){ clearInterval(S.bike.fx); S.bike = null; } S.busy = false;
+      if(S.boat){ clearInterval(S.boat.fx); try { AREA_MOD.river?.boat?.set(null); } catch(_){} S.boat = null; } if(S.bike){ clearInterval(S.bike.fx); try { const B = bikeOf(S.bike.rv); B?.set(...B.park); } catch(_){} S.bike = null; } S.busy = false;
         S.floor = fid; S.st = null; REQ = null; S.npcF = S.npcF || {}; S.frF = null; S.near = null; S.reqNext = now() + 30000; bgmFloor(fid);
       if(!rec.vis[fid]){ rec.vis[fid] = 1; save(); later0(1500, checkBadges); }
       E()?.playSet({water:fid === "roof" ? [POOL] : fid === "gym" && AREA_MOD.gym?.pool ? [AREA_MOD.gym.pool] : []}); setCarry(carry); spotsFor(fid); boltFor();
@@ -3221,7 +3233,7 @@ export function start(api){
         if(mode === "serve"){ act.querySelector("span").textContent = "🎾"; act.querySelector("b").textContent = "서브!"; }
         if(mode === "grab"){ act.querySelector("span").textContent = "🪝"; act.querySelector("b").textContent = "뽑기!"; }
         if(mode === "tuho"){ act.querySelector("span").textContent = BAR[G.kind].btn[0]; act.querySelector("b").textContent = BAR[G.kind].btn[1]; }
-        if(mode === "land"){ act.querySelector("span").textContent = S.bike ? "🚲" : "⚓"; act.querySelector("b").textContent = "내리기"; }
+        if(mode === "land"){ act.querySelector("span").textContent = S.bike ? "🚲" : "⚓"; act.querySelector("b").textContent = S.bike?.rv ? "반납" : "내리기"; }
         if(mode === "bboost"){ act.querySelector("span").textContent = "💨"; act.querySelector("b").textContent = "부스터!"; }
         if(mode === "dcatch"){ act.querySelector("span").textContent = "🙌"; act.querySelector("b").textContent = "받기!"; }
         if(mode === "dthrow"){ act.querySelector("span").textContent = "🔥"; act.querySelector("b").textContent = "던지기!"; }
