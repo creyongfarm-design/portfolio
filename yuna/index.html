@@ -7754,12 +7754,17 @@ document.fonts?.ready.then(redraw);
     const w = setInterval(() => {   // 3D가 다 뜨고 유나 모드가 켜지면 걷어냄 (20초 넘으면 그냥 걷음)
       const up = !document.getElementById("f3msg") && document.querySelector(".mapwrap.play");
       if(up || Date.now() - t0 > 20000){ clearInterval(w); setTimeout(done, up ? 700 : 0); } }, 150); };
-  let ok = false; try { ok = localStorage.getItem(KEY) === H; } catch(e) {}
-  if(ok) return go();
+  const XB = "", XV = XB ? XB.slice(0, 12) : "";
+  const xiOpen = async pw => { if(!XB) return; try { const [sa, iv, ct] = XB.split(".").map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+      const bk = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+      const k = await crypto.subtle.deriveKey({name:"PBKDF2", salt:sa, iterations:150000, hash:"SHA-256"}, bk, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+      const pt = new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv}, k, ct)); localStorage.setItem("crayon-yuna-xi", pt); localStorage.setItem("crayon-yuna-xiv", XV); } catch(e) {} };
+  let ok = false, xiOk = !XB; try { ok = localStorage.getItem(KEY) === H; xiOk = xiOk || localStorage.getItem("crayon-yuna-xiv") === XV; } catch(e) {}
+  if(ok && xiOk) return go();   // 일레븐랩스가 새로 생기면 비번을 한 번 더 물음
   ld.hidden = true; g.hidden = false;
   g.querySelector("form").onsubmit = async e => { e.preventDefault();
     const v = document.getElementById("yg-pw").value.trim();
-    if(await sha("crayon-yuna:" + v) === H){ try { localStorage.setItem(KEY, H); } catch(e) {} go(); }
+    if(await sha("crayon-yuna:" + v) === H){ try { localStorage.setItem(KEY, H); } catch(e) {} await xiOpen(v); go(); }
     else { document.getElementById("yg-err").hidden = false; document.getElementById("yg-pw").select(); } };
 })();
 </script>

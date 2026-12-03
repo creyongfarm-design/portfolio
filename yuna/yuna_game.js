@@ -1482,7 +1482,7 @@ export function start(api){
     if(id[0] === "s" && COL.has(G?.type)){ const it = G.items.find(x => x.id === id); if(it) it.got = true; G.n++;
       if(G.type === "crab"){ sfx("pick"); if(it) E()?.playEmote?.([it.i, it.j, 0.7], "✌️", 600);   // 꽃게 대탈출 (2026-12-01 감독님 "참게가 탈출해서 그거 가져다모으기 미션")
         const CC = CATCH[G.kind] || CATCH.crab;
-        if(G.n >= G.total){ G.phase = "end"; rec[CC.rec] = 1; save(); yuSay(CC.end[0]); toast(CC.end[1], CC.end[2], 2400); firstUse(CC.use, CC.done); if(G.kind === "hen" && !carry) setCarry("🥚"); later(1600, () => { endGame(); checkBadges(); }); }
+        if(G.n >= G.total){ G.phase = "end"; rec[CC.rec] = 1; save(); yuSay(CC.end[0]); toast(CC.end[1], CC.end[2], 2400); firstUse(CC.use, CC.done); if(G.kind === "hen" && !carry) carryFor("🥚", 12000, "달걀은 바구니에 쏙~ 🧺"); later(1600, () => { endGame(); checkBadges(); }); }
         else yuSay(pick([...CC.got, `${G.total - G.n}마리 남았다!`]), 1100); return; }
       if(G.type === "bubble"){ sfx("blip"); E()?.playEmote?.([it.i, it.j, it.y + 0.2], "💥", 500); }
       if(G.n >= G.total){ G.phase = "end"; yuSay(G.type === "bubble" ? "비눗방울 다 터뜨렸다!! 🫧" : "별똥별 다 모았다!! 🌠"); toast(G.type === "bubble" ? "🫧 비눗방울 다 터뜨렸다!" : "🌠 별똥별 다 모았다!", "", 1800); later(1500, () => { endGame(); advance(); }); }
@@ -2292,7 +2292,7 @@ export function start(api){
     const pool = [...MT_ITEMS].sort(() => Math.random() - 0.5), want = pool.slice(0, 3), rest = pool.slice(3); let n = 0, okN = 0; const left = [...want];
     toast("📝 엄마 쪽지 · 잘 외워요!", want.map(x => x[0] + " " + x[1]).join(" · "), 3800); yuSay(`${want[0][1]}… ${want[1][1]}… ${want[2][1]}… 외우자 🧠`, 3200);
     const fin = () => { rec.mtBest = Math.max(rec.mtBest || 0, okN); save(); toast(okN === 3 ? "🛒 장보기 성공! 세 가지 다 담았어요" : `🛒 세 가지 중 ${okN}개만 맞았어요`, okN === 3 ? "엄마가 과자 하나 골라도 된대요" : "쪽지를 다시 보고 도전해요", 2800);
-      if(okN === 3){ sfx("ding"); if(!carry) setCarry("🍪"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("mt_list", "📝 엄마 심부름 장보기"); later0(2400, checkBadges); };
+      if(okN === 3){ sfx("ding"); if(!carry) carryFor("🍪", 12000, "냠냠 쿠키 다 먹었다 😋"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("mt_list", "📝 엄마 심부름 장보기"); later0(2400, checkBadges); };
     const ask = () => { if(S.floor !== "mart"){ S.busy = false; return; } const good = left.splice((Math.random() * left.length) | 0, 1)[0], bad = rest.splice(0, 2);
       choose(`🛒 카트에 담기 ${n + 1}/3`, "쪽지에 있던 것은?", [[good[0], good[1], true], ...bad.map(x => [x[0], x[1], false])].sort(() => Math.random() - 0.5)).then(o => {
         if(o[2]){ okN++; sfx("star"); yuSay(pick(["맞아 이거였어! 😆", "카트에 쏙 🛒"]), 1200); } else { sfx("bump"); yuSay(`앗… ${good[1]}였는데 😅`, 1500); }
@@ -2307,16 +2307,24 @@ export function start(api){
     ["Can you help me?", "도와줄 수 있어?", ["Sure!", "I'm ten.", "Good night."], "물론이죠!"], ["What time is it?", "지금 몇 시야?", ["It's three o'clock.", "It's Tuesday.", "It's red."], "세 시예요."]];
   /* 회화 목소리 (2026-12-03 감독님 "영어회화때 일레븐 랩스 목소리 못쓰나? 지금 너무 이상해"): 타워 안에서는 클로드 목소리(tts), 안 되면(사이트 사본·거절) 기기 목소리 */
   const synthSay = (t, lang, rate) => { try { if(!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(_){} };
-  const voiceSay = (t, lang, synthLang, rate) => { if(!AU.on) return; if(TTSV){ TTSV.speak(t, {voice:"airy", language:lang, rate:0.92}).catch(er => { if(er?.code === "not_granted" || er?.code === "unavailable") TTSV = null; if(er?.code !== "viewer_stopped") synthSay(t, synthLang, rate); }); return; } synthSay(t, synthLang, rate); };
-  const enSay = t => voiceSay(t, "en", "en-US", 0.88);
+  /* 일레븐랩스 (2026-12-04 감독님 "녹음 싫다고 · 입장때 비번 넣으면 되잖아"): 사이트 사본에서 입장 비번으로 풀린 키가 localStorage에 있을 때만. 키는 코드에 없고 비번으로 잠긴 채로만 올라감 */
+  let XI = null; const XI_BUF = new Map(); let xiSrc = null, xiOff = false; const xiGet = () => { if(!XI){ try { const o = JSON.parse(localStorage.getItem("crayon-yuna-xi") || "null"); if(o?.key) XI = o; } catch(_){} } return XI; };
+  async function xiSpeak(t, voice){ const c = auInit(); if(!c) throw new Error("no audio"); const k = voice + "|" + t; let b = XI_BUF.get(k);
+    if(!b){ const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {method:"POST", headers:{"xi-api-key":XI.key, "content-type":"application/json"}, body:JSON.stringify({text:t, model_id:XI.model || "eleven_multilingual_v2"})});
+      if(r.status === 401 || r.status === 402){ xiOff = true; throw new Error("xi " + r.status); } if(!r.ok) throw new Error("xi " + r.status); b = await c.decodeAudioData(await r.arrayBuffer()); XI_BUF.set(k, b); }
+    try { xiSrc?.stop(); } catch(_){} const s0 = xiSrc = c.createBufferSource(), g = c.createGain(); g.gain.value = 1.6; s0.buffer = b; s0.connect(g); g.connect(AU.m); s0.start(); }
+  const voiceSay = (t, lang, synthLang, rate, who) => { if(!AU.on) return;
+    if(xiGet() && !xiOff){ const v = lang === "ja" ? XI.ja : who === "kid" ? XI.kid : XI.en; if(v){ xiSpeak(t, v).catch(() => synthSay(t, synthLang, rate)); return; } }
+    if(TTSV){ TTSV.speak(t, {voice:"airy", language:lang, rate:0.92}).catch(er => { if(er?.code === "not_granted" || er?.code === "unavailable") TTSV = null; if(er?.code !== "viewer_stopped") synthSay(t, synthLang, rate); }); return; } synthSay(t, synthLang, rate); };
+  const enSay = (t, who) => voiceSay(t, "en", "en-US", 0.88, who);
   function enQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "talk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const nm = {yu:"Yuna", mom:"Nora", dad:"Creyong"}[S.char || "yu"] || "Yuna", fix = t => t.replace("Yuna", nm), qs = [...EN_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0;
     npcSay("@uemily", "Hi! Let's talk in English! 🗣️ (영어로 말해 봐요)", 2200);
     const fin = () => { rec.enBest = Math.max(rec.enBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 영어 회화 만점! Perfect!" : `🗣️ 네 문장 중 ${okN}개 맞혔어요`, okN === 4 ? "에밀리 선생님이 별 스티커를 줬어요" : "다시 하면 다른 문장이 나와요", 2800);
-      if(okN === 4){ sfx("ding"); if(!carry) setCarry("🌟"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("us_talk", "🗣️ 영어 회화 연습"); later0(2400, checkBadges); };
+      if(okN === 4){ sfx("ding"); if(!carry) carryFor("🌟", 12000, "별 스티커 가방에 쏙 넣었다 🎒"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("us_talk", "🗣️ 영어 회화 연습"); later0(2400, checkBadges); };
     const ask = () => { if(S.floor !== "usa"){ S.busy = false; return; } const q = qs[n]; enSay(q[0]); npcSay("@uemily", `${q[0]} (${q[1]})`, 3400);
       choose(`🗣️ 에밀리 선생님 ${n + 1}/4`, `${q[0]}  — ${q[1]}`, q[2].map((t, k) => ["💬", fix(t), k === 0]).sort(() => Math.random() - 0.5)).then(o => {
-        if(o[2]){ okN++; sfx("star"); enSay(o[1]); yuSay(`${o[1]} 😆`, 1900); later0(1100, () => npcSay("@uemily", pick(["Great job! 👏 (잘했어!)", "Perfect! 🌟 (완벽해!)", "Good! 😄 (좋아!)"]), 1700)); }
+        if(o[2]){ okN++; sfx("star"); enSay(o[1], "kid"); yuSay(`${o[1]} 😆`, 1900); later0(1100, () => npcSay("@uemily", pick(["Great job! 👏 (잘했어!)", "Perfect! 🌟 (완벽해!)", "Good! 😄 (좋아!)"]), 1700)); }
         else { sfx("bump"); yuSay("어… 😅", 1000); later0(600, () => { enSay(fix(q[2][0])); npcSay("@uemily", `"${fix(q[2][0])}" (${q[3]})`, 3000); }); }
         n++; later0(o[2] ? 2900 : 3800, n < 4 ? ask : fin); }); };
     later0(2300, ask); }
@@ -2325,7 +2333,7 @@ export function start(api){
     const say = t => voiceSay(t, "ja", "ja-JP", 0.9);
     const qs = [...JP_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0; npcSay("@jsensei", "곤니치와! 일본어 한마디 배워 볼까요? 🗣️", 2200);
     const fin = () => { rec.jpBest = Math.max(rec.jpBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 일본어 한마디 만점! 스고이!" : `🗣️ 네 문제 중 ${okN}개 맞혔어요`, okN === 4 ? "선생님이 종이학을 접어 줬어요" : "다시 하면 다른 말이 나와요", 2800);
-      if(okN === 4){ sfx("ding"); if(!carry) setCarry("🕊️"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("jp_talk", "🗣️ 일본어 한마디"); later0(2400, checkBadges); };
+      if(okN === 4){ sfx("ding"); if(!carry) carryFor("🕊️", 12000, "종이학 가방에 쏙 넣었다 🎒"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("jp_talk", "🗣️ 일본어 한마디"); later0(2400, checkBadges); };
     const ask = () => { if(S.floor !== "japan"){ S.busy = false; return; } const q = qs[n];
       choose(`🗣️ 일본어 선생님 ${n + 1}/4`, q[0], q[2].map((t, k) => ["💬", t, k === 0]).sort(() => Math.random() - 0.5)).then(o => {
         if(o[2]){ okN++; sfx("star"); say(q[1]); yuSay(`${q[2][0]}! 😆`, 1700); later0(1000, () => npcSay("@jsensei", pick(["세이카이! ⭕ (정답!)", "스고이~ 👏 (대단해요)", "요쿠 데키마시타! 🌸 (참 잘했어요)"]), 1700)); }
@@ -2336,7 +2344,7 @@ export function start(api){
   function sdQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "quiz"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const qs = [...JQ].sort(() => Math.random() - 0.5).slice(0, 3); let n = 0, okN = 0; npcSay("@hunjang", "어디, 공부를 얼마나 했는지 물어보겠다 📜", 2000);
     const fin = () => { rec.sdBest = Math.max(rec.sdBest || 0, okN); save(); toast(okN === 3 ? "📜 서당 장원! 세 문제 다 맞혔어요" : `📜 세 문제 중 ${okN}개 정답`, okN === 3 ? "훈장님이 엿을 사 주셨어요" : "다시 도전해 봐요", 2600);
-      if(okN === 3){ sfx("ding"); if(!carry) setCarry("🍬"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("js_seodang", "📜 서당 공부"); later0(2400, checkBadges); };
+      if(okN === 3){ sfx("ding"); if(!carry) carryFor("🍬", 12000, "냠냠 사탕 다 먹었다 😋"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("js_seodang", "📜 서당 공부"); later0(2400, checkBadges); };
     const ask = () => { if(S.floor !== "joseon"){ S.busy = false; return; } const q = qs[n];
       choose(`👴 훈장님 문제 ${n + 1}/3`, q[0], q[1].map((t, k) => ["📜", t, k === q[2]]).sort(() => Math.random() - 0.5)).then(o => {
         if(o[2]){ okN++; sfx("star"); yuSay(pick(["정답! 😆", "이건 쉽지~ 😎"]), 1200); later0(500, () => npcSay("@hunjang", pick(["옳거니! 👏", "허허 총명하구나 😊", "정답이로다!"]), 1500)); }
@@ -2356,8 +2364,8 @@ export function start(api){
       later(1350, () => { if(G !== g) return; C.take(res.k); if(!carry) setCarry(res.emo); sfx("pick"); e.playEmote?.("yu", res.emo, 1300); e.playSet({act:{k:"claw", lift:1.9}}); }); }
     else { sfx("bump"); yuSay(res.kind === "slip" ? pick(["아깝다~ 미끄러졌어 😭", "집게 힘이 너무 약해!! 😤", "거의 다 올라왔는데… 🥲"]) : pick(["앗 빗나갔다 🥲", "조금만 옆이었는데… 😭", "인형 바로 위에서 내려야 해 🤔"]), 1600); }
     g.tries--; later(res.kind === "got" ? 2300 : 1400, () => { if(G !== g) return; if(g.tries <= 0 || !C.left()){ clawEnd(); return; } C.again(); g.phase = "aim"; g.t0 = now(); }); }
-  function clawEnd(){ G.phase = "end"; grillEl.hidden = true; rec.dolls = (rec.dolls || []).concat(G.got).slice(-30); save();
-    toast(G.got.length ? `🧸 ${G.got.join(" ")} 뽑았다!` : "😭 하나도 못 뽑았다", G.got.length ? "인형 안고 다니기" : "다음엔 꼭!", 2400);
+  function clawEnd(){ G.phase = "end"; grillEl.hidden = true; rec.dolls = (rec.dolls || []).concat(G.got).slice(-30); rec.toRoom = (rec.toRoom || []).concat(G.got).slice(-12); save();
+    toast(G.got.length ? `🧸 ${G.got.join(" ")} 뽑았다!` : "😭 하나도 못 뽑았다", G.got.length ? "집 3층 내 방 인형 선반에 갖다 놓자 🎀" : "다음엔 꼭!", 2800);
     if(G.got.length && !carry) setCarry(G.got[G.got.length - 1]); firstUse("claw", "🧸 인형뽑기"); later(1600, () => { endGame(); checkBadges(); }); }
   function shoot(){ const e = E(), st = S.st; if(G?.type !== "futsal" || !st?.ball || !e) return; const b = st.ball;
     if(Math.hypot(b.i - st.i, b.j - st.j) > 0.75){ yuSay("공이 멀어요~ 🏃‍♀️", 1000); return; }
@@ -2873,6 +2881,12 @@ export function start(api){
     if(i < R0[0] || i > R0[2] || j < R0[1] || j > R0[3] || !e.playFreeAt(i, j, 0.26) || r.deco.some(d => Math.hypot(d.i - i, d.j - j) < 0.45)){ sfx("bump"); toast("여긴 자리가 없어요", "조금 옮겨서 놓아 봐요", 1500); return; }
     r.deco.push({k:D[0], i:+i.toFixed(2), j:+j.toFixed(2), h:+(st.h + PI).toFixed(2)}); roomPush(); save(); sfx("pick"); e.playEmote?.([i, j, 0.9], "✨", 1000); yuSay(pick([`${D[2]} 여기 딱이야! ${D[1]}`, "짠~ 놓았다 ✨"]), 1700); firstUse("room", "🎀 방 꾸미기"); later0(2400, checkBadges);
   }
+  /* 경품 인형은 방 선반에 (2026-12-04 감독님 "인형같은 경품은 계속 들고다녀? 방에 두러가야하는거 아님?"): 뽑은 인형은 rec.toRoom에 모였다가 유나가 자기 방에 들어가면 뒷벽 선반에 올라감 */
+  function shelfPut(){ const r = roomSt(), L = rec.toRoom || []; if(!L.length) return; rec.toRoom = []; r.shelf = (r.shelf || []).concat(L).slice(-12); roomPush(); save();
+    if(DOLLS.includes(carry)) setCarry(""); const e = E(); sfx("pick"); e?.playSet?.({act:{k:"harvest", lift:1.9}}); later0(700, () => e?.playSet?.({act:null}));
+    e?.playEmote?.([5.78, 0.6, 1.6], L[L.length - 1], 1600); later0(500, () => e?.playEmote?.([5.78, 0.6, 2.1], "✨", 1200));
+    yuSay(pick([`${L.join("")} 선반에 쏙! 내 인형 친구들 🎀`, "인형 선반 꽉꽉 채워야지~ 🧸", "여기가 너네 집이야 💕"]), 2200); toast(`🎀 인형 선반 ${r.shelf.length}개`, "뽑은 인형이 내 방에 모여요", 2000); }
+  function carryFor(it, ms, line){ setCarry(it); later0(ms, () => { if(carry === it && !Q){ setCarry(""); yuSay(line, 1500); } }); }   // 잠깐 들었다가 없어지는 것 (먹거나 가방에 넣음)
   function decoRemove(){
     const st = S.st, r = roomSt(); if(!r.deco.length){ toast("치울 장식이 없어요", "", 1200); return; } let k = r.deco.length - 1, bd = 1e9;
     if(st) r.deco.forEach((d, q) => { const dd = Math.hypot(d.i - st.i, d.j - st.j); if(dd < bd){ bd = dd; k = q; } });
@@ -3291,6 +3305,7 @@ export function start(api){
       const retry = sp && sp.game && sp.f === st.floor && !G;
       const booth = !G && nearBooth(st), hideAt = !G && nearHide(st), myRoom = !G && !S.busy && !PR.chase && inRoom(st);
       if(PR.place && !myRoom) PR.place = null;
+      if(myRoom && rec.toRoom?.length) shelfPut();
       const use = !G && !S.busy ? (nearUse(st) || (inCourt(st) && !(sp?.game === "ball") ? {k:"futsal"} : null)) : null;
       const qn = n && sp && sp.f === st.floor && (sp.talk === n.id || Array.isArray(sp.talk) && sp.talk.includes(n.id));   // 할 일 상대가 엘베 앞에 있어도 말 걸기 먼저
       const land = S.boat && st.floor === "river" && now() - S.boat.t0 > 2500 && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) < 1.7;   // 오리배: 선착장 앞이면 내리기
@@ -3327,7 +3342,7 @@ export function start(api){
         if(use && mode.startsWith("use:")){ const L = use.n === "RACER" ? ["🏎️", "레이싱 게임"] : USE_LB[use.k] || ACTS[use.k]?.lb || ["✨", "놀기"]; act.querySelector("span").textContent = L[0]; act.querySelector("b").textContent = L[1]; }
         S.nearUse = use && mode.startsWith("use:") ? use.k : null;
         if(mode !== "elev") closeElev(); if(mode !== "dress" && mode !== "room") fitP.hidden = true; }
-      act.onclick = () => { if(mode === "sgrab") sushiGrab(); else if(mode === "land"){ if(S.bike) offBike(); else landBoat(); } else if(mode === "flip") flipMeat(); else if(mode === "mash") mash(); else if(mode === "hit") hit(); else if(mode === "swing" || mode === "serve") tnPress(); else if(mode === "squirt") sqFire(); else if(mode === "bboost") bpBoost(); else if(mode === "dcatch" || mode === "dthrow") dgPress(); else if(mode === "kick") rcTap(); else if(mode === "grab") grab(); else if(mode === "tuho") thThrow(); else if(mode === "shoot") shoot(); else if(mode.startsWith("use:")) useIt(use); else if(mode === "retry") startGame(sp.game); else if(mode === "elev") elevP.hidden ? openElev() : closeElev(); else if(mode === "dress" || mode === "room") fitP.hidden ? openFit() : (fitP.hidden = true); else if(mode === "place") decoPlace(); else if(mode === "hide") hideNow(hideAt); else if(mode === "tidy") tidyUp(); else if(mode === "talk") talk(n); };
+      act.onclick = ev => { if(ev?.type === "click" && now() - (act._pd || -1e9) < 800) return; if(mode === "sgrab") sushiGrab(); else if(mode === "land"){ if(S.bike) offBike(); else landBoat(); } else if(mode === "flip") flipMeat(); else if(mode === "mash") mash(); else if(mode === "hit") hit(); else if(mode === "swing" || mode === "serve") tnPress(); else if(mode === "squirt") sqFire(); else if(mode === "bboost") bpBoost(); else if(mode === "dcatch" || mode === "dthrow") dgPress(); else if(mode === "kick") rcTap(); else if(mode === "grab") grab(); else if(mode === "tuho") thThrow(); else if(mode === "shoot") shoot(); else if(mode.startsWith("use:")) useIt(use); else if(mode === "retry") startGame(sp.game); else if(mode === "elev") elevP.hidden ? openElev() : closeElev(); else if(mode === "dress" || mode === "room") fitP.hidden ? openFit() : (fitP.hidden = true); else if(mode === "place") decoPlace(); else if(mode === "hide") hideNow(hideAt); else if(mode === "tidy") tidyUp(); else if(mode === "talk") talk(n); };
       // 목표 화살표 (화면 밖일 때만)
       const m = st.mark, W = st.w, H = st.hgt, pad = 34;
       if(m && (!m.front || m.x < 6 || m.x > W - 6 || m.y < 6 || m.y > H - 6)){
@@ -3426,6 +3441,9 @@ export function start(api){
     if(HOLD[carry]?.spill && !S.st?.swim){ spill(); return; }   // 음료 들고는 점프 대신 찰랑
     if(S.st?.swim){ e.playSplash?.(); sfx("splash"); yuSay(pick(["첨벙! 💦", "물보라 공격! 🌊", "푸하~ 🐬"]), 1200); return; }
     if(e.playJump()){ sfx("jump"); rec.jumps++; if(rec.jumps % 10 === 0){ save(); checkBadges(); } } }
+  // 게임 버튼은 닿는 순간 (2026-12-04 감독님 "부스터 폰에서 안 눌러지네": 왼손으로 방향 동그라미를 잡은 채 누르면 click이 안 생김)
+  const ACT_FAST = new Set(["sgrab", "flip", "mash", "hit", "swing", "serve", "squirt", "bboost", "dcatch", "dthrow", "kick", "grab", "tuho", "shoot"]);
+  act.addEventListener("pointerdown", ev => { if(!ACT_FAST.has(act.dataset.m)) return; ev.preventDefault(); ev.stopPropagation(); act._pd = now(); act.onclick?.(); });
   jumpB.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); S.st?.swim ? nextStroke() : doJump(); });
   S.stroke = rec.stroke || "free";
   function nextStroke(){ const e = E(); if(!e) return; const k = (STROKES.findIndex(x => x[0] === S.stroke) + 1) % STROKES.length, sk = STROKES[k];

@@ -740,6 +740,8 @@ function yunaRoom(){
   const doll = (i, j, z, dress, hair) => { K.sm(myGeo(new THREE.ConeGeometry(0.1, hz(7), 12)), dress, X(i), hz(z + 3.5), Z(j), null, "m"); ball(i, j, z + 8.6, 0.065, D("#F6DCC8", "#B8A090"), "m", 10); ball(i, j - 0.01, z + 9.4, 0.068, hair, "m", 10).scale.y = 0.7; };
   doll(0.25, 2.95, 24, PINK, "#E8C36A"); doll(0.25, 3.3, 24, LILAC, "#3A2A20");
   { const bi = 0.25, bj = 3.65, z = 24; ball(bi, bj, z + 3.5, 0.11, WHITE, "m", 12); ball(bi, bj, z + 8.5, 0.08, WHITE, "m", 12); [-0.035, 0.035].forEach(d => { const e = ball(bi, bj + d, z + 13, 0.03, WHITE, "m", 8); e.scale.y = 2.6; }); ball(bi + 0.08, bj, z + 8.5, 0.015, "#F06BA8", "m", 6); }
+  // 인형 선반 (뒷벽 오른쪽 · 2026-12-04 감독님 "경품은 방에 두러 가야"): 뽑은 인형이 여기 쌓임 (roomApply의 shelf)
+  SHELF_Z.forEach(z => { B(5.3, 0.012, 0.98, 0.3, 1.2, PINK, z, {r:0.01}); [5.33, 6.21].forEach(i => B(i, 0.012, 0.04, 0.24, 4, WHITE, z - 4, {r:0.005})); });
   // 인형집 · 유니콘 인형 · 블록
   B(5.1, 2.55, 0.55, 0.85, 22, D("#FFF6F8", "#8A7A80"), 0, {r:0.02}); { const roof = K.sm(K.rbox(0.48, 0.05, 0.92, 0), PINK, X(5.24), hz(26), Z(2.975), null, "m"); roof.rotation.z = 0.55; const r2 = K.sm(K.rbox(0.48, 0.05, 0.92, 0), PINK, X(5.51), hz(26), Z(2.975), null, "m"); r2.rotation.z = -0.55; }
   [2.75, 3.15].forEach(j => [6, 14].forEach(z => K.faceI(5.088, j - 0.08, j + 0.08, z, z + 5, D("#F6E39A", "#C8B060"), "m", 0.012)));
@@ -1086,6 +1088,16 @@ const ROOM_WALL = [["base", "🌸", "분홍 벽"], ["cloud", "☁️", "구름 �
   ROOM_RUG = [["base", "🌈", "무지개 러그"], ["cloud", "☁️", "구름 러그"], ["berry", "🍓", "딸기 러그"], ["pitch", "⚽", "풋살장 러그"], ["heart", "💗", "하트 러그"], ["moon", "🌙", "달님 러그"]],
   ROOM_DECO = [["teddy", "🧸", "큰 곰인형"], ["balloon", "🎈", "풍선 다발"], ["plant", "🪴", "화분"], ["lamp", "⭐", "별 무드등"], ["unicorn", "🦄", "유니콘"], ["castle", "🏰", "블록 성"], ["gift", "🎁", "선물 상자"], ["tent", "🏕️", "인디언 텐트"]];
 const ROOM_RECT = [0.35, 0.35, 6.05, 4.25], ROOM_MAX = 10;
+const SHELF_Z = [30, 44, 58], SHELF_I = [5.45, 5.67, 5.89, 6.11], SHELF_MAX = 12;   // 인형 선반 칸 (3단 × 4)
+function prizeGeo(e){   // 뽑은 인형 (작게): 🧸 🐻 🐰 🦄 🐥
+  const M = Merge(), cone = (r, h, seg = 10) => myGeo(new THREE.ConeGeometry(r, h, seg)), eg = (r, sy) => { const g = myGeo(new THREE.SphereGeometry(r, 10, 8)); g.scale(1, sy, 1); return g; }, ink = "#2A211D";
+  const eyes = (y, z, w = 0.03) => [-1, 1].forEach(s => M.add(K.sph(0.011, 6, 5), ink, s * w, y, z));
+  if(e === "🐰"){ const w = D("#FFFFFF", "#B8B0B4"); M.add(K.sph(0.1, 12, 10), w, 0, 0.1, 0); M.add(K.sph(0.075, 12, 10), w, 0, 0.23, 0.01); [-1, 1].forEach(s => { M.add(eg(0.024, 2.9), w, s * 0.032, 0.36, -0.005); M.add(eg(0.012, 2.4), "#F4A7B9", s * 0.032, 0.36, 0.012); }); M.add(K.sph(0.012, 6, 5), "#F06BA8", 0, 0.225, 0.08); eyes(0.25, 0.065); }
+  else if(e === "🦄"){ const w = D("#FFFFFF", "#B8B0B4"); M.add(K.sph(0.1, 12, 10), w, 0, 0.1, 0); M.add(K.sph(0.075, 12, 10), w, 0, 0.23, 0.01); M.add(cone(0.016, 0.09), "#F2C14E", 0, 0.33, 0.03); [["#FF8FB8", 0.29], ["#C8B4D0", 0.24], ["#8FC8F0", 0.19]].forEach(([c, y]) => M.add(K.sph(0.03, 8, 6), c, 0, y, -0.06)); eyes(0.24, 0.066); }
+  else if(e === "🐥"){ const y = "#FFD84D"; M.add(K.sph(0.105, 12, 10), y, 0, 0.1, 0); M.add(K.sph(0.072, 12, 10), y, 0, 0.23, 0.01); M.add(cone(0.018, 0.045, 8), "#F59A3A", 0, 0.225, 0.09, PI / 2); eyes(0.25, 0.062); }
+  else { const br = e === "🐻" ? D("#8A5A3A", "#4A3020") : D("#C99A6B", "#6B4E38"), cr = D("#EAD3B6", "#8A7056"); M.add(K.sph(0.105, 12, 10), br, 0, 0.1, 0); M.add(K.sph(0.08, 12, 10), br, 0, 0.24, 0.01); [-1, 1].forEach(s => M.add(K.sph(0.03, 8, 6), br, s * 0.062, 0.31, 0)); M.add(K.sph(0.032, 8, 6), cr, 0, 0.225, 0.075); M.add(K.sph(0.011, 6, 5), ink, 0, 0.235, 0.105); eyes(0.26, 0.07, 0.028); M.add(K.sph(0.06, 10, 8), cr, 0, 0.1, 0.06); }
+  return M.geo();
+}
 function roomHeart(c, x, y, r){ c.beginPath(); c.moveTo(x, y + r * 0.9); c.bezierCurveTo(x - r * 1.5, y - r * 0.2, x - r * 0.6, y - r * 1.1, x, y - r * 0.35); c.bezierCurveTo(x + r * 0.6, y - r * 1.1, x + r * 1.5, y - r * 0.2, x, y + r * 0.9); c.fill(); }
 function roomStar(c, x, y, r){ c.beginPath(); for(let k = 0; k < 10; k++){ const a = -PI / 2 + k * PI / 5, q = k % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
 function roomCloud(c, x, y, r){ c.beginPath(); [[-0.9, 0.15, 0.55], [-0.3, -0.2, 0.75], [0.45, -0.1, 0.65], [1.0, 0.2, 0.45]].forEach(([a, b, q]) => { c.moveTo(x + a * r + q * r, y + b * r); c.arc(x + a * r, y + b * r, q * r, 0, 7); }); c.rect(x - r * 1.1, y + r * 0.15, r * 2.3, r * 0.45); c.fill(); }
@@ -1152,7 +1164,7 @@ function roomDecoGeo(k){
 }
 function roomBuild(){
   const R = K.R, mk = (w, h) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4; return {cv, c:cv.getContext("2d"), tx}; };
-  const A = W.room = {wall:mk(256, 256), bed:mk(256, 256), rug:mk(512, 420), deco:[], st:{wall:"base", bed:"base", rug:"base", deco:[]}, sig:""};
+  const A = W.room = {wall:mk(256, 256), bed:mk(256, 256), rug:mk(512, 420), deco:[], shelf:[], st:{wall:"base", bed:"base", rug:"base", deco:[]}, sig:"", ssig:""};
   const tile = (g, u, v) => { const a = g.attributes.uv; for(let k = 0; k < a.count; k++) a.setXY(k, a.getX(k) * u, a.getY(k) * v); return g; }, Hh = hz(TALL), T2 = 1.45;
   const wm = K.cutaway(new THREE.MeshStandardMaterial({map:A.wall.tx, roughness:0.92}));
   const gb = tile(new THREE.PlaneGeometry(6.4, Hh), 6.4 / T2, Hh / T2), gl2 = tile(new THREE.PlaneGeometry(RJ, Hh), RJ / T2, Hh / T2);
@@ -1172,6 +1184,10 @@ function roomApply(st, force){
   if(sig !== A.sig){ A.sig = sig; A.deco.forEach(m => { m.removeFromParent(); m.geometry.dispose(); const q = W.recolor.indexOf(m); if(q >= 0) W.recolor.splice(q, 1); }); A.deco = [];
     n.deco.forEach(d => { if(!ROOM_DECO.some(x => x[0] === d.k)) return; const m = dynMesh(roomDecoGeo(d.k)); m.position.set(X(d.i), 0, Z(d.j)); m.rotation.y = d.h || 0; m.receiveShadow = true;
       if(dk){ const u = m.geometry.userData; m.geometry.attributes.color.array.set(u.D); m.geometry.attributes.color.needsUpdate = true; } A.deco.push(m); }); }
+  const sh = (st?.shelf || []).slice(-SHELF_MAX), ssig = sh.join("") + dk;
+  if(ssig !== A.ssig){ A.ssig = ssig; A.shelf.forEach(m => { m.removeFromParent(); m.geometry.dispose(); const q = W.recolor.indexOf(m); if(q >= 0) W.recolor.splice(q, 1); }); A.shelf = [];
+    sh.forEach((e, k) => { const m = dynMesh(prizeGeo(e)); m.position.set(X(SHELF_I[k % 4]), hz(SHELF_Z[k / 4 | 0] + 1.2), Z(0.17)); m.rotation.y = (k % 2 ? -0.18 : 0.18);
+      if(dk){ const u = m.geometry.userData; if(u.D){ m.geometry.attributes.color.array.set(u.D); m.geometry.attributes.color.needsUpdate = true; } } A.shelf.push(m); }); }
   A.st = n; A.dk = dk; return true;
 }
 
