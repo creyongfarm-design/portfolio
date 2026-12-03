@@ -199,7 +199,7 @@ function build(){
 
 function bind(){
   const {root, $} = R, T = R.touch, wheel = $(".ngp-wheel"), knob = wheel.querySelector("i");
-  const kd = e => { if(!R) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; R.keys[k] = true; R.usedKeys = true; R.au.resume(); if(k === "Escape") exit(); if(k === "r" && R.state === "race") rescue(); if(k === "Enter" && R.state === "done") restart(); if([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) e.preventDefault(); };
+  const kd = e => { if(!R) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; R.keys[k] = true; R.usedKeys = true; R.au.resume(); if(k === "Escape"){ e.preventDefault(); e.stopPropagation(); exit(); }   /* 레이싱만 나가고 타워 3D까지 닫히지 않게 (2026-12-03) */ if(k === "r" && R.state === "race") rescue(); if(k === "Enter" && R.state === "done") restart(); if([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(k)) e.preventDefault(); };
   const ku = e => { if(!R) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; R.keys[k] = false; };
   addEventListener("keydown", kd, true); addEventListener("keyup", ku, true); addEventListener("resize", resize);
   const vis = () => { if(!R) return; if(document.hidden){ R.live = false; cancelAnimationFrame(R.raf); R.au.update({rpm:0, gas:0, speed:0, slip:0, nitro:false, live:false}); R.au.music(false); } else if(!R.live){ R.live = true; R.last = 0; R.raf = requestAnimationFrame(frame); if(R.state === "race") R.au.music(true); } };

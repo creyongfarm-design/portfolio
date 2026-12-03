@@ -2138,9 +2138,12 @@ function playTick(now, t, dt){
     const fx = -Math.sin(PL.yaw), fz = -Math.cos(PL.yaw), rx = Math.cos(PL.yaw), rz = -Math.sin(PL.yaw);
     if(AU){ mi = Math.sin(AU.h); mj = Math.cos(AU.h); } else { mi = (fx * iy + rx * ix) / Math.hypot(ix, iy); mj = (fz * iy + rz * ix) / Math.hypot(ix, iy); }
     const st = sp * dt, ni = PL.i + mi * st, nj = PL.j + mj * st;
-    const ob = playObs(), ok = (a, b) => freeAt(a, b) && pplOk(ob, a, b); PL.bump = null; let mv = true;   // 사람은 통과 못 함 (2026-11-23 감독님 "사람 통과하는거 고치면")
+    const gh = PL.ghost || (PL.ghost = {}), ob = playObs().filter(o => !(gh[o[2]] > clock())), ok = (a, b) => freeAt(a, b) && pplOk(ob, a, b); PL.bump = null; let mv = true;   // 사람은 통과 못 함 (2026-11-23 감독님 "사람 통과하는거 고치면")
     if(ok(ni, nj)){ PL.i = ni; PL.j = nj; } else if(ok(ni, PL.j)) PL.i = ni; else if(ok(PL.i, nj)) PL.j = nj; else mv = false;
     if(!mv && PL.bump && clock() - PL.bumpAt > 2600){ PL.bumpAt = clock(); PL.cb?.onBump?.(PL.bump); }
+    /* 갇힘 풀기 (2026-12-03 감독님 "갇혔다;; 이런일 있으면 안돼"): 좁은 길에서 따라오던 지유·직원이 입구를 막으면 못 나가던 것
+       → 같은 사람한테 0.7초 넘게 막히면 그 사람은 2.5초 동안 지나갈 수 있게 */
+    if(!mv && PL.bump){ if(PL.stuckBy !== PL.bump){ PL.stuckBy = PL.bump; PL.stuckT = clock(); } else if(clock() - PL.stuckT > 700){ gh[PL.bump] = clock() + 2500; PL.stuckBy = null; } } else if(mv) PL.stuckBy = null;
     if(PL.face == null) PL.h += wrapA(Math.atan2(mi, mj) - PL.h) * Math.min(1, dt * 12);
     PL.lat = mi * Math.cos(PL.h) - mj * Math.sin(PL.h); PL.fwd = mi * Math.sin(PL.h) + mj * Math.cos(PL.h);   // 옆걸음 · 앞뒤 (테니스)
     PL.step += dt * sp * (PL.face == null ? 6.4 : 8.2);
