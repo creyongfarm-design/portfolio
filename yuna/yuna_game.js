@@ -48,6 +48,7 @@ const FRIEND = {id:"friend", e:"👭", t:"친구 지유 놀러 온 날", steps:[
   {f:"roof", go:[22.4, 16.95], r:1.2, lb:"수영장", hint:"5층 옥상 수영장으로", yu:"지유야 수영 시합 하자! 🏊‍♀️"},
   {f:"roof", game:"swim", lb:"지유랑 시합", hint:"끝까지 먼저 가기"},
   {f:"lobby", talk:"@fr", lb:"배웅", hint:"1층에서 지유 배웅하기", yu:"오늘 재밌었지? 또 놀러 와! 👋", re:"응! 다음엔 우리 집에 놀러 와 💕"}]};
+const FR_NEXT = {1:"유나야 배고파~ 3층 식당 가자! 🍪", 2:"너네 엄마 4층에 계신다며? 인사드리고 싶어 😊", 3:"옥상에 수영장 있다며? 가 보자! 🏊‍♀️", 5:"이제 집에 가야 돼~ 1층까지 데려다줘 👋"};
 const FR_TALK = {lobby:["카페 냄새 좋다 ☕", "여기가 너네 아빠 회사야? 😲"], main:["우와 컴퓨터 엄청 많다 💻", "너네 아빠 진짜 감독님이야? 멋지다 🎬"], wf:["여기 게임도 있어? 대박 🎮", "간식 또 먹고 싶다 🍪"],
   s4:["핑크 구름이다!! ☁️", "여기서 드라마 찍는 거야? 😍"], roof:["옥상에 수영장이 있어?! 😲", "바람 시원하다~ 🍃"]};
 const EDIT_Q = [["첫 장면은 뭐로 할까?", [["💒", "결혼식 사진"], ["👶", "내 아기 때 영상"]]], ["음악은?", [["🎹", "잔잔한 피아노"], ["🎺", "신나는 빵빠레"]]], ["마지막 자막은?", [["💕", "엄마 아빠 사랑해요"], ["😎", "감독 유나 올림"]]]];
@@ -410,6 +411,11 @@ const CSS = `
 .yg-run.ban b::after{content:" 🚫"}
 .yg-run.go span{filter:none;opacity:1;background:radial-gradient(closest-side,#FFF3D1 80%,transparent 82%),conic-gradient(#FF6FA8 calc(var(--p) * 360deg),transparent 0)}
 .yg-run b{font-size:11px;font-weight:700;color:var(--ink-2)}
+.yg-butt{pointer-events:auto;position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 13px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 192px);display:grid;justify-items:center;gap:3px;border:0;background:none;padding:0;--p:1}
+.yg-butt span{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;font-size:22px;line-height:1;background:radial-gradient(closest-side,color-mix(in srgb,var(--card) 92%,transparent) 80%,transparent 82%),conic-gradient(#FF8FB8 calc(var(--p) * 360deg),color-mix(in srgb,var(--ink) 16%,transparent) 0);box-shadow:0 8px 20px -10px rgba(200,40,110,.5);filter:grayscale(.8);opacity:.7}
+.yg-butt.full span{filter:none;opacity:1}
+.yg-butt b{font-size:11px;font-weight:700;color:var(--ink-2)}
+.yg-butt[hidden]{display:none}
 .yg-run:active span{transform:scale(.92)}
 .yg-tn{position:absolute;inset:0;pointer-events:none}.yg-tn[hidden]{display:none}
 .yg-tn button{pointer-events:auto;position:absolute;display:grid;justify-items:center;gap:4px;border:0;background:none;padding:0;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -435,6 +441,7 @@ const CSS = `
 .yg-shop .tr{display:flex;align-items:center;gap:8px;min-height:52px;border:1.5px dashed color-mix(in srgb,#E8A04A 60%,var(--line));border-radius:18px;padding:6px 8px 6px 14px;background:color-mix(in srgb,#E8A04A 8%,var(--paper))}
 .yg-shop .tr small{font-size:12px;font-weight:700;opacity:.55}.yg-shop .tr .t{display:flex;gap:2px;flex:1;min-height:34px;align-items:center}.yg-shop .tr .t button{font-size:26px;line-height:1;border:0;background:none;padding:0 3px}
 .yg-shop .tr .x{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
+.yg-shop .mn button{position:relative}.yg-shop .ky{position:absolute;top:4px;left:6px;font:700 10px/1 system-ui;color:#8B5A3C;opacity:.75;font-style:normal}.yg-shop .mn button.kp{transform:scale(.93);background:color-mix(in srgb,#E8A04A 22%,var(--paper))}@media (hover:none){.yg-shop .ky,.yg-shop .kt{display:none}}
 .yg-shop .mn{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .yg-shop .mn button{display:grid;justify-items:center;gap:3px;border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:9px 0 7px;min-height:62px;transition:transform .08s}
 .yg-shop .mn button span{font-size:26px;line-height:1}.yg-shop .mn button b{font-size:11px;font-weight:700}.yg-shop .mn button:active{transform:scale(.93);background:color-mix(in srgb,#E8A04A 22%,var(--paper))}
@@ -764,6 +771,7 @@ TREASURE.river = [["🦆","오리"],["🪨","납작 돌"],["🌸","벚꽃잎"],[
 const isArea = f => f in AREA;
 /* 공원 · 골목 모듈은 따로 불러옴 (없거나 늦어도 게임은 돌아감). 물건 쓰기 키는 앞에 pk_ / tw_ */
 const AREA_MOD = {}, PFX = {park:"pk_", town:"tw_", fun:"fn_", school:"sc_", market:"mk_", river:"rv_", court:"ct_", gym:"gy_", joseon:"js_", mart:"mt_", japan:"jp_", usa:"us_", airport:"ap_"};
+let TTSV = null; try { window.claude?.use?.("tts")?.then?.(t => { TTSV = t || null; }, () => {}); } catch(_){}   // 클로드 목소리 (타워 안에서만)
 let WFM = null; import("./floor3d_wf.js").then(m => WFM = m.WF).catch(() => {});   // 3층 기계 (인형뽑기). AREA_MOD에 넣으면 동네로 취급돼 3층 놀이 자리가 지워짐
 Promise.all([import("./floor3d_market.js").then(m => AREA_MOD.market = m.MARKET).catch(() => {}), import("./floor3d_river.js").then(m => AREA_MOD.river = m.RIVER).catch(() => {}), import("./floor3d_school.js").then(m => AREA_MOD.school = m.SCHOOL).catch(() => {}), import("./floor3d_fun.js").then(m => AREA_MOD.fun = m.FUN).catch(() => {}), import("./floor3d_park.js").then(m => AREA_MOD.park = m.PARK).catch(() => {}), import("./floor3d_town.js").then(m => AREA_MOD.town = m.TOWN).catch(() => {}), import("./floor3d_gym.js").then(m => AREA_MOD.gym = m.GYM).catch(() => {}), import("./floor3d_court.js").then(m => AREA_MOD.court = m.COURT).catch(() => {}), import("./floor3d_joseon.js").then(m => AREA_MOD.joseon = m.JOSEON).catch(() => {}), import("./floor3d_mart.js").then(m => AREA_MOD.mart = m.MART).catch(() => {}), import("./floor3d_japan.js").then(m => AREA_MOD.japan = m.JAPAN).catch(() => {}), import("./floor3d_usa.js").then(m => AREA_MOD.usa = m.USA).catch(() => {}), import("./floor3d_airport.js").then(m => AREA_MOD.airport = m.AIRPORT).catch(() => {})]).then(() => {
   Object.entries(AREA_MOD).forEach(([f, M]) => { if(!M) return;
@@ -1152,7 +1160,7 @@ export function start(api){
     <div class="yg-how" hidden></div><div class="yg-manual" hidden></div>
     <div class="yg-joy" aria-label="걷기"><i></i></div>
     <button class="yg-jump" type="button" aria-label="점프"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg></span><b>점프</b></button>
-    <button class="yg-run" type="button" aria-label="달리기"><span>🏃‍♀️</span><b>달리기</b></button>
+    <button class="yg-run" type="button" aria-label="달리기"><span>🏃‍♀️</span><b>달리기</b></button><button class="yg-butt" type="button" aria-label="엉덩이춤"><span>🍑</span><b>엉덩이춤</b></button>
     <button class="yg-act" type="button" hidden><span>💬</span><b>말 걸기</b></button>
     <div class="yg-tn" hidden><button class="d" type="button" data-s="drive" aria-label="강타"><span>🔥</span><b>강타</b></button><button class="l" type="button" data-s="lob" aria-label="로브"><span>🌙</span><b>로브</b></button><button class="p" type="button" data-s="drop" aria-label="드롭"><span>🪶</span><b>드롭</b></button></div>
     <div class="yg-tm" aria-hidden="true"></div>
@@ -1169,7 +1177,7 @@ export function start(api){
     <div class="yg-fade on">유나 모드 준비 중… 🎀</div>`;
   api.host.append(root);
   const $ = s => root.querySelector(s);
-  const runB = $(".yg-run"), sndB = $(".yg-snd"); sndB.textContent = AU.on ? "🔊" : "🔇";
+  const runB = $(".yg-run"), buttB = $(".yg-butt"), sndB = $(".yg-snd"); sndB.textContent = AU.on ? "🔊" : "🔇";
   /* 테니스 샷 버튼 (2026-11-28 감독님 "기술같은게 없네… 치는방향도 못 정하고"): 누르고 옆으로 끌면 그쪽으로, 떼면 침 */
   const tnPad = $(".yg-tn"); let tnPtr = null;
   tnPad.querySelectorAll("button").forEach(bt => {
@@ -1226,8 +1234,8 @@ export function start(api){
     tennis:["🎾 테니스", "공 쪽으로 가서 공이 오기 직전에 쳐요. 서브는 한 번 누르고 공이 맨 위일 때 또 한 번", "화살표 = 이동 · J 강타 · K 로브 · L 드롭 · 스페이스 = 강타", "동그라미 = 이동 · 🔥 강타 🌙 로브 🪶 드롭 버튼"],
     squirt:["🔫 물총 싸움", "움직이며 물총을 쏴서 상대를 맞혀요", "WASD · 화살표 = 이동, 스페이스 · E = 쏘기", "동그라미 = 이동, 분홍 버튼 = 쏘기"],
     bumper:["🚗 범퍼카", "60초 동안 다른 차를 많이 박아요. 뒤에서 박으면 2점", "WASD · 화살표 = 운전, 스페이스 · E = 부스터", "동그라미 = 운전, 💨 버튼 = 부스터"],
-    dodge:["🤾 피구", "날아오는 공은 피하고, 닿기 직전에 누르면 받아요. 받은 공은 던져서 맞혀요", "WASD · 화살표 = 이동, 스페이스 · E = 받기 · 던지기", "동그라미 = 이동, 분홍 버튼 = 받기 · 던지기"],
-    shop:["🍢 분식집 알바", "손님이 말한 음식을 눌러 쟁반에 담고 내 줘요", "마우스로 음식 누르기", "손가락으로 음식 누르기"],
+    dodge:["🤾 피구", "가운데 줄 왼쪽이 우리 팀. 날아오는 공은 피하고, 닿기 직전에 누르면 받아요. 받은 공은 상대 팀에게 던져 맞혀요", "WASD · 화살표 = 이동, 스페이스 · E = 받기 · 던지기", "동그라미 = 이동, 분홍 버튼 = 받기 · 던지기"],
+    shop:["🍢 분식집 알바", "손님이 말한 음식을 눌러 쟁반에 담고 내 줘요", "숫자 1~5 = 음식 담기 · Q W E = 손님에게 내주기 · ⌫ = 비우기", "손가락으로 음식 누르기"],
     film:["🎬 영화 촬영", "감독: NG가 보이면 컷, 깨끗하면 OK · 촬영감독: 틀을 움직여 배우 따라가기 · 배우: 맞는 표정 고르기", "스페이스 = 큰 버튼 · 숫자 1~4 = 고르기 · 화살표 = 카메라 틀", "화면 버튼 누르기 · 화면 끌어서 카메라 틀"],
     race:["🏊 수영 시합", "삐 소리에 출발! 노란 원이 버튼에 닿을 때마다 박자 맞춰 눌러요. 마구 누르면 느려져요", "스페이스 · E = 출발 · 박자", "💨 버튼 = 출발 · 박자"],
     hide:["🙈 숨바꼭질", "숨은 사람을 찾아다녀요. 가까워지면 뜨거워져요", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
@@ -1359,7 +1367,7 @@ export function start(api){
       r.innerHTML = `<span class="e">🚶‍♀️</span><span><b></b><small></small></span>`; r.querySelector("b").textContent = G ? "이 놀이 그만하고 그냥 돌아다니기" : Q ? "이 놀이 그만하고 그냥 돌아다니기" : "그냥 돌아다니기"; r.querySelector("small").textContent = "마음대로 구경하고 놀기 · 보물 찾기";
       r.onclick = () => { panel.hidden = true; if(G && !Q){ endGame(); setup(); renderCard(); } if(Q){ endGame(); E()?.playActor("fr", null); Q = null; setCarry(""); setup(); renderCard(); } }; panel.append(r); }
     { const TRIP = ["joseon", "japan", "usa"], grp = f => TOWER_F.includes(f) ? "tower" : TRIP.includes(f) ? "trip" : "town", yu = !S.char || S.char === "yu", o = rec.race, T = [];   // 2026-12-01 감독님 "할일목록은 삭제하고 미니게임으로 통일 · 지금 너무 뭐가 많아": 놀이 판 하나, 곳별로 나눠서 한 번에 조금만
-      const QI = {swim:["타워 5층 옥상 수영장"], stars:["타워 5층 옥상"], hide:["타워 2층 사무실"], tag:["타워 2층 사무실"], cat:["타워 1층 안내 데스크부터"], quiz:["학교 앞 골목 선생님", "town"], party:["이야기 다섯 장 · 타워 곳곳", "tower", 1], friend:["이야기 · 지유랑 타워 구경", "tower", 1]};
+      const QI = {swim:["타워 5층 옥상 수영장"], stars:["타워 5층 옥상"], hide:["타워 2층 사무실"], tag:["타워 2층 사무실"], cat:["타워 1층 안내 데스크부터"], quiz:["학교 앞 골목 선생님", "town"], party:["이야기 다섯 장 · 타워 곳곳", "tower", 1], friend:["지유 타워 구경시켜 주기 · 간식 → 엄마 → 수영 → 배웅", "tower", 1]};
       const add = (g, e, t, w, go, n, cur) => T.push({g, e, t, w, go, n, cur}), qs = yu ? QUESTS.filter(q => QI[q.id]) : [], qAdd = q => add(QI[q.id][1] || "tower", q.e, q.t, q.id === "party" && rec.partyCh ? `이어 하기 · ${q.steps[rec.partyCh]?.ch?.join(" ") || ""}` : QI[q.id][0], () => begin(q), rec.done[q.id], Q === q);
       PLAYS.forEach(pl => { if(!AREA_MOD[pl[0]] && !TOWER_F.includes(pl[0])) return; add(grp(pl[0]), pl[2], pl[3], pl[4], () => goPlay(pl)); });
       qs.filter(q => !QI[q.id][2]).forEach(qAdd);
@@ -1401,13 +1409,14 @@ export function start(api){
     if(q.id === "cat"){ q.catF = pick(CAT_FLOORS); q.known = false; q.catAt = null; q.catAtF = null; q.cat = "lost"; S.catPos = null; }
     setup(); renderCard(); const st = curStep();
     if(st.ch){ rec.partyCh = step; save(); chapter(st.ch, st.f && st.f !== S.floor ? `${ro(FL[st.f].name)} 가요` : st.hint); }
-    else toast(`${q.e} ${q.t}`, st.f && st.f !== S.floor ? `${ro(FL[st.f].name)} 가요` : st.hint);
+    else toast(`${q.e} ${q.t}`, q.id === "friend" ? "지유한테 타워 구경시켜 주기 · 1층에서 만나기 → 3층 간식 → 4층 엄마 → 5층 수영 → 배웅" : st.f && st.f !== S.floor ? `${ro(FL[st.f].name)} 가요` : st.hint, q.id === "friend" ? 4200 : undefined);
     if(st.game && st.f === S.floor) later0(900, () => { if(Q === q && curStep() === st && !G) startGame(st.game); }); }
   function advance(){
     step++;
     if(step >= Q.steps.length){ const q = Q; Q = null; setCarry(""); rec.stars++; rec.done[q.id] = (rec.done[q.id] || 0) + 1; if(q.id === "req") rec.req++; if(q.id === "party"){ rec.partyCh = 0; delete rec.partySecret; } if(q.id === "friend") frBye(); save(); endGame(); renderCard(); E()?.playSet({mark:null}); later0(3800, () => { if(!Q) setup(); }); later0(2800, checkBadges);
       E()?.playSet({wave:2200}); sfx("star"); toast(`⭐ +1  ${q.e} 완료!`, `별 ${rec.stars}개 모았어요`, 2600); if(q.id !== "req" && q.id !== "party") setTimeout(() => { if(live && !Q && panel.hidden) openList("q"); }, 2900); return; }
     setup(); renderCard();
+    if(Q.id === "friend" && FR_NEXT[step]) later0(1500, () => { if(Q?.id === "friend") npcSay("@fr", FR_NEXT[step], 3200); });   // 지유가 다음에 뭐 할지 말해 줌 (2026-12-03 감독님 "지유안내는 뭘하려는지 불분명해")
     const st = curStep(); if(st.ch){ rec.partyCh = step; rec.partySecret = S.secret; save(); chapter(st.ch, st.f && st.f !== S.floor ? `${ro(FL[st.f].name)} 가요` : st.hint); }
     if(st.game && (!st.f || st.f === S.floor)) startGame(st.game);
   }
@@ -1558,20 +1567,29 @@ export function start(api){
   /* ---------- 피구 (학교 운동장 안쪽): 코트 안에서 공 피하기. 🙌 받기는 공이 닿기 직전에 눌러야 잡힘 → 🔥 던지기로 바깥 친구 맞히면 아웃.
      ❤️ 셋 다 잃으면 짐, 친구 셋 다 아웃시키면 이김 ---------- */
   const DG = {i0:13.4, i1:18.6, j0:14.3, j1:18.9};   // floor3d_school.js 바닥에 그린 피구 코트와 같은 자리
-  const DG_TH = [["classmate", "서연", 0], ["fr", "지유", 1], ["kid", "연재", 2]];   // 배우 · 이름 · 서는 쪽 (0 왼쪽 · 1 오른쪽 · 2 뒤쪽)
-  const dgAt = (side, s) => side === 0 ? [DG.i0 - 0.9, clampN(s, DG.j0 + 0.2, DG.j1 - 0.2)] : side === 1 ? [DG.i1 + 0.9, clampN(s, DG.j0 + 0.2, DG.j1 - 0.2)] : [clampN(s, DG.i0 + 0.2, DG.i1 - 0.2), DG.j0 - 0.9];
+  /* 2026-12-03 감독님 "피구는 피구코트가 있어야지.. 편도 없고 밖에만 사람이 있잖아 반갈라서 있어야지": 가운데 줄(DG.mid)로 반을 나눠
+     왼쪽 반 = 유나 팀(유나 · 지유 · 연재), 오른쪽 반 = 상대 팀(서아 · 민준 · 하린). 상대가 던진 공이 빗나가면 우리 팀이 주워 유나한테 패스 */
+  DG.mid = (DG.i0 + DG.i1) / 2;
+  const DG_TH = [["classmate", "서아", 0], ["dg1", "민준", 1], ["dg2", "하린", 2]];   // 상대 팀: 배우 · 이름 · 자리
+  const DG_MATE = ["fr", "kid"];   // 우리 팀
+  const dgAt = (slot, s) => { const w = DG.j1 - DG.j0, bj = DG.j0 + w * (slot + 0.5) / 3, j = clampN(bj * 0.65 + s * 0.35 + (slot - 1) * 0.15, DG.j0 + 0.35, DG.j1 - 0.35); return [clampN(DG.mid + 1.05 + (slot === 1 ? 0.75 : 0) + Math.sin(now() / 900 + slot * 2) * 0.25, DG.mid + 0.4, DG.i1 - 0.3), j]; };
+  const dgMateAt = (n, st) => { const j = n ? DG.j1 - 0.85 : DG.j0 + 0.85; return [clampN(DG.i0 + 0.8 + Math.sin(now() / 1100 + n * 3) * 0.35, DG.i0 + 0.3, DG.mid - 0.4), clampN(j + (st ? (st.j - (DG.j0 + DG.j1) / 2) * -0.3 : 0), DG.j0 + 0.35, DG.j1 - 0.35)]; };
   function dgStart(){ const e = E(); if(!e) return; startGame("dodge"); const tall = innerHeight > innerWidth * 1.1, ci = (DG.i0 + DG.i1) / 2, cj = (DG.j0 + DG.j1) / 2;
     Object.assign(G, {phase:"ready", lives:3, outs:0, th:DG_TH.map(([k, n, side]) => ({k, n, side, alive:true})), holder:"kid", actAt:0, ball:null, aim:false, passN:0, catchAt:0, inv:0, heldAt:0, lt:now(), prev:null, vel:[0, 0], until:0, t1:0, catches:0, mv:0});
-    e.playSet({pos:[ci, cj + 0.8, PI], mark:null, freeze:true, camLock:0, camLead:tall ? -0.2 : 0.4, cam:{el:tall ? 1.0 : 0.86, d:tall ? 10.4 : 7.6}});
-    G.th.forEach(T => { const p = dgAt(T.side, T.side === 2 ? ci : cj); e.playActor(T.k, {at:[p[0], p[1], T.side === 0 ? PI / 2 : T.side === 1 ? -PI / 2 : 0], pose:"stand", to:null}); }); S.npcF = S.npcF || {}; S.npcF.classmate = null;
+    e.playSet({pos:[DG.i0 + 1.5, cj, PI / 2], mark:null, freeze:true, camLock:-PI / 2, camLead:tall ? 1.2 : 0.9, cam:{el:tall ? 0.95 : 0.8, d:tall ? 9.6 : 7.2}});   // 유나는 왼쪽 반에서 오른쪽(상대 팀)을 봄
+    G.th.forEach(T => { const p = dgAt(T.side, cj); e.playActor(T.k, {at:[p[0], p[1], -PI / 2], pose:"stand", to:null}); });
+    DG_MATE.forEach((k, n) => { const p = dgMateAt(n); e.playActor(k, {at:[p[0], p[1], PI / 2], pose:"stand", to:null}); }); S.npcF = S.npcF || {}; S.npcF.classmate = null;
     Object.keys(S.vil || {}).forEach(k => { const a = S.st?.actors?.[k]; if(a && a.i > DG.i0 - 2 && a.i < DG.i1 + 2 && a.j > DG.j0 - 2 && a.j < DG.j1 + 1) e.playActor(k, {at:[DG.i0 + Math.random() * (DG.i1 - DG.i0), DG.j1 + 1.1 + Math.random() * 0.5, PI], to:null}); });   // 코트 안 사람은 구경 자리로
-    npcSay("@coach", "피구 시작한다~ 삐익! 📣", 2200); toast("🤾 피구!", "공 피하기 · 닿기 직전에 🙌 받기 → 🔥 던져서 셋 다 아웃시키기", 3600); yuSay("다 덤벼라~ 💪", 1500);
+    npcSay("@coach", "피구 시작한다~ 삐익! 📣", 2200); toast("🤾 피구! 유나 팀 vs 서아 팀", "가운데 줄은 못 넘어요 · 공 피하기 · 닿기 직전에 🙌 받기 → 🔥 던져서 상대 셋 다 아웃", 3600); yuSay("우리 팀 이기자~ 💪", 1500); later(900, () => npcSay("@fr", "유나야 공 오면 나한테도 줘! 😆", 1800));
     ["3", "2", "1"].forEach((n, k) => later(1500 + k * 800, () => { toast(n, "", 600); sfx("blip"); }));
     later(1500 + 3 * 800, () => { toast("시작! 🏐", "", 800); sfx("go"); e.playSet({freeze:false}); G.phase = "play"; G.t1 = now(); G.until = G.t1 + 80000; G.actAt = G.t1 + 1300; G.lt = G.t1; }); }
   const dgLv = t => G.outs + Math.min(2, (t - G.t1) / 30000);
   const dgHand = (st, k) => { if(k === "yu") return [st.i + Math.sin(st.h) * 0.28, st.j + Math.cos(st.h) * 0.28, 0.55]; const a = st.actors?.[k]; return a ? [a.i, a.j, 0.62] : null; };
   function dgHud(tm){ return G.phase === "play" ? `🤾 ${"❤️".repeat(G.lives)}${"🤍".repeat(3 - G.lives)} · 아웃 <b>${G.outs}</b>/3 ${tm}` : "🤾 준비…"; }
-  function dgPickup(p, t, not){ const st = S.st, al = G.th.filter(T => T.alive && T.k !== not), L = al.length ? al : G.th.filter(T => T.alive); if(!L.length || !st) return; let best = L[0], bd = 1e9;
+  function dgPickup(p, t, not){ const st = S.st;
+    if(st && p[0] < DG.mid){ let mk = DG_MATE[0], md = 1e9; DG_MATE.forEach(k => { const a = st.actors?.[k]; if(a){ const d = Math.hypot(a.i - p[0], a.j - p[1]); if(d < md){ md = d; mk = k; } } });   // 우리 쪽에 떨어진 공 → 우리 팀이 주워서 유나한테
+      G.ball = null; G.aim = false; G.holder = mk; G.actAt = t + 650 + Math.random() * 300; return; }
+    const al = G.th.filter(T => T.alive && T.k !== not), L = al.length ? al : G.th.filter(T => T.alive); if(!L.length || !st) return; let best = L[0], bd = 1e9;
     L.forEach(T => { const a = st.actors?.[T.k]; if(!a) return; const d = Math.hypot(a.i - p[0], a.j - p[1]); if(d < bd){ bd = d; best = T; } });
     G.ball = null; G.aim = false; G.holder = best.k; G.actAt = t + Math.max(600, 1500 - dgLv(t) * 220) + Math.random() * 500; }   // 처음엔 천천히, 갈수록 빨리
   function dgRvAct(st, t){ const e = E(), T = G.th.find(x => x.k === G.holder), a = st.actors?.[G.holder]; if(!e || !T || !a) return; const lv = dgLv(t), oth = G.th.filter(x => x.alive && x !== T);
@@ -1588,18 +1606,22 @@ export function start(api){
     al.forEach(T => { const a = st.actors?.[T.k]; if(!a) return; const d = Math.hypot(a.i - st.i, a.j - st.j) || 1, dot = (Math.sin(st.h) * (a.i - st.i) + Math.cos(st.h) * (a.j - st.j)) / d, sc = dot - d * 0.04; if(sc > bs){ bs = sc; best = T; } }); if(!best) return;
     const a = st.actors[best.k], d = Math.hypot(a.i - st.i, a.j - st.j) || 1, sp = 7.8, lv = dgLv(t);
     G.ball = {p:[st.i, st.j, 0.7], v:[(a.i - st.i) / d * sp, (a.j - st.j) / d * sp, -0.1], by:"yu", to:best.k, dist:0, sp}; G.holder = null; e.playSet({hold:null, wave:420}); sfx("boost"); yuSay(pick(["받아라~!! 🔥", "얍!! 🏐", "간다~!"]), 800);
-    if(Math.random() < (0.42 + lv * 0.1) * (d < 2.6 ? 0.45 : 1)){ /* 가까이서 던질수록 못 피함 */ const cur = best.side === 2 ? a.i : a.j, lo = best.side === 2 ? DG.i0 : DG.j0, hi = best.side === 2 ? DG.i1 : DG.j1, dir = cur - lo < 1.5 ? 1 : hi - cur < 1.5 ? -1 : Math.random() < 0.5 ? -1 : 1, p = dgAt(best.side, cur + dir * 1.5);
+    if(Math.random() < (0.42 + lv * 0.1) * (d < 2.6 ? 0.45 : 1)){ /* 가까이서 던질수록 못 피함 */ const cur = a.j, lo = DG.j0, hi = DG.j1, dir = cur - lo < 1.5 ? 1 : hi - cur < 1.5 ? -1 : Math.random() < 0.5 ? -1 : 1, p = [a.i, clampN(cur + dir * 1.4, DG.j0 + 0.3, DG.j1 - 0.3)];
       later(110, () => { if(G?.type === "dodge") E()?.playActor(best.k, {to:p, spd:3.2}); }); } }
   function dgTick(st, t){ const e = E(); if(!e || !G.th) return; const dt = clampN((t - G.lt) / 1000, 0.001, 0.05); G.lt = t;
     if(G.prev){ const d2 = Math.max(0.016, (t - G.prev[2]) / 1000); G.vel = [G.vel[0] * 0.6 + (st.i - G.prev[0]) / d2 * 0.4, G.vel[1] * 0.6 + (st.j - G.prev[1]) / d2 * 0.4]; } G.prev = [st.i, st.j, t];
     if(G.phase !== "play"){ if(G.phase === "ready"){ const h = dgHand(st, G.holder); if(h) e.playTBall([h[0], h[1], h[2], 0.17]); } return; }
-    { const ci = clampN(st.i, DG.i0 + 0.25, DG.i1 - 0.25), cj = clampN(st.j, DG.j0 + 0.25, DG.j1 - 0.25); if(ci !== st.i || cj !== st.j) e.playSet({at:[ci, cj]}); }   // 코트 밖으로는 못 나감
+    { const ci = clampN(st.i, DG.i0 + 0.25, DG.mid - 0.2), cj = clampN(st.j, DG.j0 + 0.25, DG.j1 - 0.25); if(ci !== st.i || cj !== st.j) e.playSet({at:[ci, cj]}); }   // 우리 반 밖으로는 못 나감 (가운데 줄 못 넘음)
     if(t > G.until){ dgEnd(G.outs >= 2 ? "time" : "draw"); return; }
-    if(t - G.mv > 320){ G.mv = t; G.th.forEach(T => { if(!T.alive || (G.aim && G.holder === T.k) || (G.ball?.by === "yu" && G.ball.to === T.k)) return; const p = dgAt(T.side, T.side === 2 ? st.i : st.j), a = st.actors?.[T.k]; if(a && Math.hypot(a.i - p[0], a.j - p[1]) > 0.5) e.playActor(T.k, {to:p, spd:G.holder === T.k ? 1.5 : 1.0}); }); }   // 바깥 친구들은 유나를 따라 줄 위에서 움직임
+    if(t - G.mv > 320){ G.mv = t; G.th.forEach(T => { if(!T.alive || (G.aim && G.holder === T.k) || (G.ball?.by === "yu" && G.ball.to === T.k)) return; const p = dgAt(T.side, st.j), a = st.actors?.[T.k]; if(a && Math.hypot(a.i - p[0], a.j - p[1]) > 0.45) e.playActor(T.k, {to:p, spd:G.holder === T.k ? 1.5 : 1.0}); });   // 상대 팀은 자기 반 안에서 유나를 보며 움직임
+      DG_MATE.forEach((k, n) => { if(G.holder === k) return; const p = dgMateAt(n, st), a = st.actors?.[k]; if(a && Math.hypot(a.i - p[0], a.j - p[1]) > 0.45) e.playActor(k, {to:p, spd:1.1}); }); }   // 우리 팀은 유나 뒤쪽에서
     const b = G.ball;
     if(!b){ const h = dgHand(st, G.holder); if(h) e.playTBall([h[0], h[1], h[2], 0.17]);
-      if(G.holder === "yu"){ if(t - G.heldAt > 5000) dgThrow(st, t); } else if(!G.aim && t > G.actAt) dgRvAct(st, t); return; }
+      if(G.holder === "yu"){ if(t - G.heldAt > 5000) dgThrow(st, t); }
+      else if(DG_MATE.includes(G.holder)){ if(t > G.actAt){ const a = st.actors?.[G.holder]; if(a){ const TT = 0.55; G.ball = {p:[a.i, a.j, 0.7], v:[(st.i - a.i) / TT, (st.j - a.j) / TT, 3 * TT], by:"pass", to:"yu", tEnd:t + TT * 1000}; e.playActor(G.holder, {wave:350}); if(Math.random() < 0.4) npcSay("@" + G.holder, pick(["유나야 받아! 🏐", "던져 던져~! 🔥"]), 900); G.holder = null; sfx("blip"); } } }
+      else if(!G.aim && t > G.actAt) dgRvAct(st, t); return; }
     b.p[0] += b.v[0] * dt; b.p[1] += b.v[1] * dt; b.p[2] = Math.max(0.05, b.p[2] + b.v[2] * dt); if(b.by === "pass") b.v[2] -= 6 * dt; else b.dist += b.sp * dt; e.playTBall([b.p[0], b.p[1], b.p[2], 0.17]);
+    if(b.by === "pass" && b.to === "yu"){ b.v[0] = (st.i - b.p[0]) / Math.max(0.05, (b.tEnd - t) / 1000); b.v[1] = (st.j - b.p[1]) / Math.max(0.05, (b.tEnd - t) / 1000); if(t >= b.tEnd){ G.ball = null; G.holder = "yu"; G.heldAt = t; e.playEmote?.("yu", "🙌", 600); } return; }   // 우리 팀 패스는 유나 손으로
     if(b.by === "pass"){ if(t >= b.tEnd){ G.ball = null; G.holder = b.to; G.actAt = t + Math.max(300, 520 - dgLv(t) * 50) + Math.random() * 450; } return; }
     const out = b.dist > 12 || b.p[0] < DG.i0 - 2.6 || b.p[0] > DG.i1 + 2.6 || b.p[1] < DG.j0 - 2.6 || b.p[1] > DG.j1 + 2.4;
     if(b.by === "rv"){
@@ -1611,14 +1633,14 @@ export function start(api){
       if(out) dgPickup(b.p, t); return; }
     if(b.by === "yu"){ const T = G.th.find(x => x.k === b.to), a = st.actors?.[b.to];
       if(T && a && Math.hypot(b.p[0] - a.i, b.p[1] - a.j) < 0.56){ T.alive = false; G.outs++; sfx("goal"); tmShow("perfect", `${T.n} 아웃! 🎯`); e.playEmote?.("@" + T.k, "😵", 900); npcSay("@" + T.k, pick(["으악 아웃이다~ 😵", "유나 공 진짜 세다! 😮"]), 1500);
-        e.playActor(T.k, {to:[DG.i1 + 0.6 - G.outs * 1.0, DG.j1 + 0.85], spd:1.8, pose:"crouch"}); if(G.outs >= 3){ G.ball = null; e.playTBall(null); dgEnd("win"); return; } dgPickup(b.p, t); return; }
+        e.playActor(T.k, {to:[DG.i1 + 0.7, DG.j0 + 0.8 + (G.outs - 1) * 1.3], spd:1.8, pose:"crouch"}); if(G.outs >= 3){ G.ball = null; e.playTBall(null); dgEnd("win"); return; } dgPickup(b.p, t); return; }
       if(out){ if(Math.random() < 0.5) npcSay("@" + b.to, pick(["안 맞았지롱~ 😜", "피했다! 😝"]), 1000); dgPickup(b.p, t); } } }
   function dgEnd(w){ const e = E(); if(G?.type !== "dodge" || G.phase === "end") return; G.phase = "end"; G.ball = null; e?.playTBall(null); e?.playSet({hold:null}); const ok = w === "win" || w === "time";
     const T = rec.dodge = rec.dodge || {play:0, win:0, best:0}; T.play++; T.best = Math.max(T.best || 0, G.outs); if(w === "win") T.win++; if(ok){ rec.stars++; sfx("star"); } else sfx("ding"); save();
     toast(w === "win" ? "🏆 피구왕 유나! 셋 다 아웃" : w === "time" ? `🤾 시간 끝! 아웃 ${G.outs}명 · 판정승` : w === "draw" ? `🤾 시간 끝! 아웃 ${G.outs}명` : "🏐 아웃! 하트를 다 잃었어요", ok ? `⭐ +1 · 잡은 공 ${G.catches}개` : "닿기 직전에 🙌 받기를 눌러 봐요", 3200, true);
     npcSay("@coach", w === "win" ? "유나 피구왕이다! 👏" : ok ? "끝까지 잘 버텼다! 👍" : "괜찮아~ 다음 체육 시간에 또 하자 😊", 2600); e?.playEmote?.("yu", ok ? "🏆" : "😤", 1500);
     firstUse("sc_dodge", "🤾 운동장 피구"); renderCard(); later0(1200, checkBadges); later(3300, () => endGame()); }
-  function dgClean(){ const e = E(); if(!e) return; e.playTBall(null); e.playSet({hold:null, camLock:null, camLead:null, cam:{el:0.62, d:5.2}}); ["fr", "kid", "classmate"].forEach(k => e.playActor(k, null));
+  function dgClean(){ const e = E(); if(!e) return; e.playTBall(null); e.playSet({hold:null, camLock:null, camLead:null, cam:{el:0.62, d:5.2}}); ["fr", "kid", "classmate", "dg1", "dg2"].forEach(k => e.playActor(k, null));
     S.npcF = S.npcF || {}; S.npcF.classmate = null; if(Q?.id === "friend") S.frF = null; later0(250, () => { if(live && !G) setup(); }); }
   window.__ygDG = {start:() => dgStart(), press:() => dgPress(), g:() => G, rect:DG};   // 시험용
 
@@ -1628,8 +1650,8 @@ export function start(api){
   const SH_GOAL = 10, shWon = n => n.toLocaleString("ko-KR") + "원";
   let shEl = null;
   function shBuild(){ if(shEl) return shEl; shEl = document.createElement("div"); shEl.className = "yg-shop"; shEl.hidden = true;
-    shEl.innerHTML = `<div class="hd"><b>🍢 크레용분식 알바</b><span class="n"></span><span class="w"></span><span class="t"></span></div><div class="cs"></div><div class="tr"><small>쟁반</small><div class="t"></div><button class="x" type="button">비우기</button></div><div class="mn"></div><p class="tip">음식을 쟁반에 담고, 주문한 손님을 누르면 드려요</p>`;
-    SH_MENU.forEach(([k, em, nm]) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span><b></b>"; b.querySelector("span").textContent = em; b.querySelector("b").textContent = nm; b.setAttribute("aria-label", nm + " 담기");
+    shEl.innerHTML = `<div class="hd"><b>🍢 크레용분식 알바</b><span class="n"></span><span class="w"></span><span class="t"></span></div><div class="cs"></div><div class="tr"><small>쟁반</small><div class="t"></div><button class="x" type="button">비우기</button></div><div class="mn"></div><p class="tip">음식을 쟁반에 담고, 주문한 손님을 누르면 드려요<span class="kt"> · 키보드 1~5 담기 · Q W E 내주기</span></p>`;
+    SH_MENU.forEach(([k, em, nm], n) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i class="ky">${n + 1}</i><span></span><b></b>`; b.querySelector("span").textContent = em; b.querySelector("b").textContent = nm; b.setAttribute("aria-label", nm + " 담기");
       b.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); shAdd(k); }); shEl.querySelector(".mn").append(b); });
     for(let k = 0; k < 3; k++){ const c = document.createElement("button"); c.type = "button"; c.className = "c no"; c.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); shServe(k); }); shEl.querySelector(".cs").append(c); }
     shEl.querySelector(".x").addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); if(G?.type === "shop"){ G.tray = []; shTray(); sfx("blip"); } });
@@ -2283,7 +2305,10 @@ export function start(api){
     ["What do you want to eat?", "뭐 먹고 싶어?", ["A hamburger, please.", "I'm ten.", "It's rainy."], "햄버거 주세요."], ["Do you like pizza?", "피자 좋아해?", ["Yes, I do!", "It's a pizza.", "I'm Yuna."], "네, 좋아해요!"],
     ["See you later!", "나중에 봐!", ["Bye! See you!", "Hello!", "Thank you."], "안녕! 또 봐!"], ["What color do you like?", "무슨 색 좋아해?", ["I like pink.", "I like pizza.", "I'm fine."], "분홍색을 좋아해요."],
     ["Can you help me?", "도와줄 수 있어?", ["Sure!", "I'm ten.", "Good night."], "물론이죠!"], ["What time is it?", "지금 몇 시야?", ["It's three o'clock.", "It's Tuesday.", "It's red."], "세 시예요."]];
-  const enSay = t => { try { if(!AU.on || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.88; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(_){} };
+  /* 회화 목소리 (2026-12-03 감독님 "영어회화때 일레븐 랩스 목소리 못쓰나? 지금 너무 이상해"): 타워 안에서는 클로드 목소리(tts), 안 되면(사이트 사본·거절) 기기 목소리 */
+  const synthSay = (t, lang, rate) => { try { if(!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(_){} };
+  const voiceSay = (t, lang, synthLang, rate) => { if(!AU.on) return; if(TTSV){ TTSV.speak(t, {voice:"airy", language:lang, rate:0.92}).catch(er => { if(er?.code === "not_granted" || er?.code === "unavailable") TTSV = null; if(er?.code !== "viewer_stopped") synthSay(t, synthLang, rate); }); return; } synthSay(t, synthLang, rate); };
+  const enSay = t => voiceSay(t, "en", "en-US", 0.88);
   function enQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "talk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const nm = {yu:"Yuna", mom:"Nora", dad:"Creyong"}[S.char || "yu"] || "Yuna", fix = t => t.replace("Yuna", nm), qs = [...EN_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0;
     npcSay("@uemily", "Hi! Let's talk in English! 🗣️ (영어로 말해 봐요)", 2200);
@@ -2297,7 +2322,7 @@ export function start(api){
     later0(2300, ask); }
   /* 일본: 일본어 한마디 (네 문제). 맞히면 일본어로 읽어 줌 */
   function jpQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "jtalk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
-    const say = t => { try { if(!AU.on || !window.speechSynthesis) return; const x = new SpeechSynthesisUtterance(t); x.lang = "ja-JP"; x.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(x); } catch(_){} };
+    const say = t => voiceSay(t, "ja", "ja-JP", 0.9);
     const qs = [...JP_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0; npcSay("@jsensei", "곤니치와! 일본어 한마디 배워 볼까요? 🗣️", 2200);
     const fin = () => { rec.jpBest = Math.max(rec.jpBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 일본어 한마디 만점! 스고이!" : `🗣️ 네 문제 중 ${okN}개 맞혔어요`, okN === 4 ? "선생님이 종이학을 접어 줬어요" : "다시 하면 다른 말이 나와요", 2800);
       if(okN === 4){ sfx("ding"); if(!carry) setCarry("🕊️"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("jp_talk", "🗣️ 일본어 한마디"); later0(2400, checkBadges); };
@@ -2452,7 +2477,7 @@ export function start(api){
     }
     if(COL.has(type)){
       const bb = type === "bubble", cr = type === "crab", sp = e.playSpots(cr ? 7 : bb ? 12 : 10, Math.random() * 1e9 | 0, bb ? [[AREA.park.gate[0], AREA.park.gate[1], 1.6]] : AVOID, bb ? 1.7 : 1.9);
-      G.items = sp.map((p, k) => ({id:"s" + k, e:cr ? CATCH[catchKind].e : bb ? "🫧" : "🌟", i:p[0], j:p[1], y:cr ? 0.32 : k % 3 === 2 ? 1.12 : 0.4, high:!cr && k % 3 === 2, s:cr ? 0.66 : 0.6, ...(cr ? {glow:false, bob:catchKind !== "crab", r:0.55, ...(catchKind === "crab" ? {model:"crab"} : {})} : {})}));   // 꽃게는 입체 모델, 금색 후광 없음 (2026-12-01 감독님 "금색은 좀 아니다")
+      G.items = sp.map((p, k) => ({id:"s" + k, e:cr ? CATCH[catchKind].e : bb ? "🫧" : "🌟", i:p[0], j:p[1], y:cr ? 0.32 : k % 3 === 2 ? 1.12 : 0.4, high:!cr && k % 3 === 2, s:cr ? 0.66 : 0.6, ...(cr ? {glow:false, bob:catchKind !== "crab", r:0.55, ...(catchKind === "crab" ? {model:"crab"} : catchKind === "hen" ? {model:"hen", bob:false} : {})} : {})}));   // 꽃게는 입체 모델, 금색 후광 없음 (2026-12-01 감독님 "금색은 좀 아니다")
       // 제한 시간: 가까운 별부터 도는 길이 ÷ 걷는 속도 × 1.7 + 여유 (별이 멀리 흩어져도 공평하게)
       let ci = S.st?.i ?? EXIT[0], cj = S.st?.j ?? EXIT[1], len = 0; const left = sp.slice();
       while(left.length){ let bk = 0, bd = 1e9; left.forEach((p, k) => { const d = Math.hypot(p[0] - ci, p[1] - cj); if(d < bd){ bd = d; bk = k; } }); len += bd; [ci, cj] = left.splice(bk, 1)[0]; }
@@ -2744,6 +2769,7 @@ export function start(api){
   function prankSetup(f){
     const e = E(); if(PR.chase) chaseEnd(true); PR.f = f; PR.mess = 0; PR.down = 0; PR.warned = 0; PR.cat = null; PR.place = null;
     if(!e?.playProps) return;
+    if(rec.prank?.fixed){ e.playProps([]); if(f === "home2"){ const at = e.playFree(CAT_HOME.at[0], CAT_HOME.at[1], 0.3); PR.cat = {at:[at[0], at[1]], home:[at[0], at[1]], to:null, back:0}; } return; }   // 한 번 치우면 버릇 고침: 장난감은 정리함에, 다시 안 어질러짐 (2026-12-03 감독님 "버릇이 고쳐지는거지")
     const L = (PRANK[f] || []).map((p, k) => { const at = e.playFreeAt(p.at[0], p.at[1], 0.34) ? p.at : e.playFree(p.at[0], p.at[1], 0.34); return {id:"pr" + k, kind:p.k, at:[at[0], at[1]], h:p.h || 0}; });
     e.playProps(L);
     if(f === "home2"){ const at = e.playFree(CAT_HOME.at[0], CAT_HOME.at[1], 0.3); PR.cat = {at:[at[0], at[1]], home:[at[0], at[1]], to:null, back:0}; }
@@ -2808,7 +2834,9 @@ export function start(api){
   function tidyUp(){
     const e = E(); if(!e?.playTidy?.()) return; S.busy = true; PR.mess = 0; PR.down = 0; PR.warned = 0; sfx("pick"); yuSay(pick(["내가 치울게요~ 🧹", "정리 시작! 🧹"]), 1500);
     const P = rec.prank = rec.prank || {n:0, esc:0, caught:0, tidy:0}; P.tidy = (P.tidy || 0) + 1; save();
-    later0(1100, () => { S.busy = false; sfx("star"); e.playSet({wave:1200}); e.playEmote?.("yu", "✨", 1200); if(P.tidy === 1){ rec.stars++; save(); renderCard(); toast("✨ 말끔!", "스스로 정리했어요 · ⭐ +1", 2200, true); } else toast("✨ 말끔!", "다시 쌓아 놨어요", 1500); });
+    later0(1100, () => { S.busy = false; sfx("star"); e.playSet({wave:1200}); e.playEmote?.("yu", "✨", 1200); if(P.tidy === 1){ rec.stars++; renderCard(); toast("✨ 말끔!", "스스로 정리했어요 · ⭐ +1", 2200, true); } else toast("✨ 말끔!", "다시 쌓아 놨어요", 1500);
+      if(!P.fixed){ P.fixed = 1; later0(2600, () => { toast("🙆‍♀️ 버릇 고쳤다!", "이제 집은 늘 깨끗해요 · 장난감은 정리함에", 2600, true); yuSay("이제 안 어지를게요~ 약속! 🤙", 1800); }); later0(4200, () => { if(live && S.floor === PR.f) E()?.playProps?.([]); }); }
+      save(); });
   }
   function prankTick(st){
     const e = E(), t = now(); if(!e) return;
@@ -3267,7 +3295,7 @@ export function start(api){
       const qn = n && sp && sp.f === st.floor && (sp.talk === n.id || Array.isArray(sp.talk) && sp.talk.includes(n.id));   // 할 일 상대가 엘베 앞에 있어도 말 걸기 먼저
       const land = S.boat && st.floor === "river" && now() - S.boat.t0 > 2500 && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) < 1.7;   // 오리배: 선착장 앞이면 내리기
       if(S.boat && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) > 2.5) S.boat.far = true;
-      { const pq = playing(); if(quitB.hidden === pq) quitB.hidden = !pq; }
+      { const pq = playing(); if(quitB.hidden === pq) quitB.hidden = !pq; const bh = pq || !!st?.swim; if(buttB.hidden !== bh) buttB.hidden = bh; const bp = Math.min(1, (now() - buttAt) / BUTT_CD); buttB.style.setProperty("--p", bp.toFixed(3)); buttB.classList.toggle("full", bp >= 1); }
       let mode = S.sushi ? "sgrab" : S.bike ? (now() - S.bike.t0 > 1200 ? "land" : "") : S.boat ? (land ? "land" : "") : G?.type === "grill" ? "flip" : G?.type === "arcade" ? "mash" : G?.type === "futsal" ? "shoot" : G?.type === "pong" ? "hit" : G?.type === "tennis" ? "" : G?.type === "squirt" ? "squirt" : G?.type === "bumper" ? "bboost" : G?.type === "dodge" ? (G.holder === "yu" ? "dthrow" : "dcatch") : G?.type === "shop" || G?.type === "film" ? "" : G?.type === "race" ? "kick" : G?.type === "claw" ? "grab" : G?.type === "tuho" ? "tuho" : hideAt ? "hide" : PR.chase ? "" : qn ? "talk" : nearElev ? "elev" : retry ? "retry" : booth ? "dress" : myRoom && PR.place ? "place" : use ? "use:" + use.k : n ? "talk" : myRoom ? "room" : !G && !S.busy && PR.down >= 4 && !st.moving && PRANK[st.floor] ? "tidy" : "";
       { const tp = G?.type === "tennis" && G.phase !== "end"; if(tnPad.hidden === tp){ tnPad.hidden = !tp; toastEl.classList.toggle("up", tp); root.classList.toggle("tn", tp); jumpB.style.visibility = tp ? "hidden" : ""; runB.querySelector("b").textContent = tp ? "대시" : "달리기"; }
         const sv = tp && G.phase === "yuserve" ? "1" : tp && G.phase === "toss" ? "2" : ""; if(tp && tnPad.dataset.sv !== sv){ tnPad.dataset.sv = sv; tnPad.querySelector(".d b").textContent = sv === "2" ? "지금!" : sv ? "강서브" : "강타"; tnPad.querySelector(".l b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "로브"; tnPad.querySelector(".p b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "드롭"; } }
@@ -3336,9 +3364,15 @@ export function start(api){
     if(e.target.closest && e.target.closest("input,textarea")) return;
     auInit();
     if(e.key === "Shift"){ if(!e.repeat) doRun(); return; }
+    if(G?.type === "shop" && shEl && !shEl.hidden && !e.repeat){   // 분식집: 1~5 담기 · Q W E 손님에게 내주기 · 백스페이스 비우기 (2026-12-03 감독님 "숫자12345로 키보드 활용해도 좋을듯")
+      const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code), sv = {KeyQ:0, KeyW:1, KeyE:2}[e.code];
+      if(m){ const it = SH_MENU[+m[1] - 1]; if(it){ shAdd(it[0]); const b = shEl.querySelectorAll(".mn button")[+m[1] - 1]; b?.classList.add("kp"); setTimeout(() => b?.classList.remove("kp"), 120); } e.preventDefault(); e.stopPropagation(); return; }
+      if(sv != null){ shServe(sv); e.preventDefault(); e.stopPropagation(); return; }
+      if(e.code === "Backspace"){ G.tray = []; shTray(); sfx("blip"); e.preventDefault(); e.stopPropagation(); return; } }
     if(KM[e.code]){ keys.add(KM[e.code]); push(); e.preventDefault(); e.stopPropagation(); return; }
     if(G?.type === "tennis" && /^Key[JKL]$/.test(e.code)){ if(!e.repeat) tnPress(e.code === "KeyJ" ? "drive" : e.code === "KeyK" ? "lob" : "drop"); e.preventDefault(); return; }   // 테니스: J 강타 · K 로브 · L 드롭 (방향은 화살표)
     if(e.code === "Space"){ doJump(); e.preventDefault(); return; }
+    if(e.code === "KeyB" && !e.repeat){ doButt(); e.preventDefault(); return; }   // B = 엉덩이춤
     if(e.code === "KeyF" && S.st?.swim){ nextStroke(); e.preventDefault(); return; }
     const dn = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);   // 엘리베이터 앞이면 숫자 키로 층 고르기 (2026-11-23 감독님 "키보드로 엘베 층을 고를수없네")
     if(dn && !pickEl.hidden){ const b = pickEl.querySelectorAll("button")[+dn[1] - 1]; if(b){ b.click(); e.preventDefault(); e.stopPropagation(); return; } }
@@ -3361,6 +3395,14 @@ export function start(api){
   joy.addEventListener("pointerup", jend); joy.addEventListener("pointercancel", jend);
   $(".yg-x:not(.yg-snd):not(.yg-mapb):not(.yg-howb)").onclick = () => stop();
   quitB.onclick = () => quitPlay();   // (소리 버튼도 yg-x라 첫 번째로 잡히던 것 고침)
+  /* 엉덩이춤 (2026-12-03 감독님 "유나 점프 말고 기분좋을때 엉덩이춤춰야겠다 버튼하나 만들어 자주는 못하고"): 40초에 한 번, 분홍 고리가 다 차면 다시 출 수 있음 */
+  const BUTT_CD = 40000; let buttAt = -BUTT_CD;
+  function doButt(){ const e = E(), st = S.st; if(!e || playing() || S.busy || !st || st.swim || st.sit) return; const t = now();
+    if(t - buttAt < BUTT_CD){ yuSay(pick(["헉헉 엉덩이 쉬는 중 😆", "조금 있다 또 출게~ 🍑"]), 1100); return; }
+    buttAt = t; S.busy = true; e.playSet({freeze:true, act:{k:"butt"}}); sfx("ding"); yuSay(pick(["씰룩씰룩~ 🍑🎶", "기분 좋다~ 엉덩이 춤! 🍑", "룰루랄라 🎶"]), 1800);
+    [0, 700, 1500, 2300].forEach((ms, n) => later0(ms, () => e.playEmote?.("yu", ["🍑", "🎶", "💕", "✨"][n], 800)));
+    later0(3200, () => { S.busy = false; if(!G && !S.sushi) e.playSet({freeze:false, act:null}); }); }
+  buttB.addEventListener("click", ev => { ev.stopPropagation(); doButt(); });
   function doJump(){ const e = E(); if(!e) return;
     if(G?.type === "grill"){ flipMeat(); return; }
     if(G?.type === "arcade"){ mash(); return; }

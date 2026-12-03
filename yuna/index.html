@@ -6127,6 +6127,9 @@ const S4_SHOOTS = {
     {line:"K팝 커버댄스 촬영 중 💃", cyc:"w", kpop:true, outfit:true},
     {line:"룩북 찍는 중 📸", flash:true, cyc:"w", outfit:true}, {line:"프로필 사진 촬영 중 📸", flash:true, cyc:"w"}, {line:"앨범 재킷 촬영 중 💿", flash:true, cyc:"w", outfit:true}, {line:"뮤비 촬영 중 🎬", cyc:"w", dance:true},
     {line:"크로마키 합성 컷 따는 중 💚", cyc:"g"}, {line:"광고 합성 컷 촬영 중 💚", cyc:"g"}, {line:"뮤비 크로마키 컷 촬영 중 🎬", cyc:"g", dance:true},
+    // 2026-12-03 감독님 "스튜디오층에서 다양한 장르를 찍자 너무 춤만춰 흰색에서": 광고 · 인터뷰 · 화보 · 영화 합성 컷 더함 (tact = 출연자 동작)
+    {line:"음료 광고 촬영 중 🥤", cyc:"w", tact:"cup", flash:true}, {line:"화장품 광고 촬영 중 💄", cyc:"w", flash:true, outfit:true}, {line:"유튜브 인터뷰 촬영 중 🎙️", cyc:"w", tact:"talk"},
+    {line:"아이돌 자기소개 영상 촬영 중 🎤", cyc:"w", outfit:true}, {line:"커피 CF 촬영 중 ☕", cyc:"g", tact:"cup"}, {line:"SF 영화 합성 컷 촬영 중 🚀", cyc:"g"}, {line:"웹드라마 합성 장면 촬영 중 🎬", cyc:"g", tact:"talk"},
   ],
 };
 const S4_CYC = {   // 백록당 두 면: 화이트(i 12.9~20.3) · 그린(i 21.0~28.5)
@@ -6152,6 +6155,7 @@ const s4BoothBusy = b => S4_ALL().some(q => q.on && (q.booth === b || q.boothGo 
 function s4Act(c, role, sp){
   if(sp.act) return sp.act;
   if(c.type.kpop) return role === "T" || role[0] === "N" ? "dance" : role === "Cm" ? "gimbal" : null;
+  if(role === "T" && c.type.tact) return c.type.tact === "talk" ? null : c.type.tact;
   return role === "T" && c.type.dance ? "dance" : role === "T" && c.key === "baek" ? "pose" : null;
 }
 const S4_ROLE_SAY = {"댄서":["5, 6, 7, 8! 💃","동선 맞춰 볼게요","포인트 안무 여기서 🔥"],"센터":["표정까지 갈게요 😊","한 번 더 해 볼게요!"],"상대 배우":["대사 한 번만 맞춰 볼게요","감정 다시 잡을게요 🎭"],"아이돌":["안녕하세요~ 💖","저희 이번에 컴백했어요! 🎶","아 진짜 웃겨 😂"],"MC":["오늘의 게스트 소개합니다! 🎤","다음 코너 가 볼까요~","박수 한 번 주세요 👏"],"주연 배우":["대사 다시 갈게요","이 장면 좋다 🎬"],"촬영감독":["포커스 다시 볼게요","앵글 살짝 낮출게요 🎥","롤 들어갑니다!"],"조명팀":["라이트 한 스톱 올릴게요 💡","디퓨저 하나 더 칠게요"],"메이크업":["잠깐 수정 들어갈게요 💄","파우더 톡톡"],"연출":["모니터 좋아요 👌","한 테이크만 더!"],"출연자":["이렇게요? 😊","다시 해 볼게요!"]};
@@ -6229,7 +6233,7 @@ function s4Legs(c, m, now){
 function s4Spawn(c, now, seed){
   const S = S4_SHOOTS[c.key], kp = S.find(x => x.kpop);
   const hot = S.filter(x => x.hot);
-  c.type = kp && (!c.kpopSeen || Math.random() < (s4Late() ? 0.7 : 0.35)) ? kp : hot.length && Math.random() < 0.55 ? pickOne(hot) : pickOne(S); c.cyc = c.type.cyc || null; if(c.type.kpop) c.kpopSeen = true;
+  c.type = kp && Math.random() < (s4Late() ? 0.25 : 0.12) ? kp : hot.length && Math.random() < 0.55 ? pickOne(hot) : pickOne(S.filter(x => !x.kpop)); c.cyc = c.type.cyc || null; if(c.type.kpop) c.kpopSeen = true;
   const n = c.type.kpop || c.type.extra ? 5 : 3 + (Math.random() * 3 | 0), nx = c.type.kpop ? 3 : c.type.extra || 0; c.mkFirst = n >= 5 && Math.random() < (c.type.kpop ? 0.4 : 0.65); c.flashAt = -1e9;
   const lk = [...S4_LOOKS].sort(() => Math.random() - 0.5);
   c.mem.forEach((m, k) => {

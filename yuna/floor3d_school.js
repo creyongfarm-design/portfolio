@@ -237,7 +237,8 @@ function paint(c, dark){
   p.line(ci, 12, ci, 22, wl, 0.06); p.ellS(ci, cj, 1.1, 1.1, wl, 0.06); p.ell(ci, cj, 0.08, 0.08, wl);
   { const dl = v("rgba(255,224,130,.95)", "rgba(255,214,102,.5)"), a0 = 13.4, b0 = 14.3, a1 = 18.6, b1 = 18.9;   // 피구 코트 (유나 모드 피구: yuna_game.js DG와 같은 자리, 2026-11-28)
     p.rect(a0, b0, a1, b1, v("rgba(255,224,130,.10)", "rgba(255,214,102,.05)")); p.line(a0, b0, a1, b0, dl, 0.08); p.line(a0, b1, a1, b1, dl, 0.08); p.line(a0, b0, a0, b1, dl, 0.08); p.line(a1, b0, a1, b1, dl, 0.08);
-    p.text("피구", a0 + 0.55, b0 + 0.38, 5.5, dl, 800, JUA); }
+    p.text("피구", a0 + 0.55, b0 + 0.38, 5.5, dl, 800, JUA);
+    { const mi = (a0 + a1) / 2; p.line(mi, b0, mi, b1, dl, 0.1); p.ellS(mi, (b0 + b1) / 2, 0.55, 0.55, dl, 0.06); p.text("우리 팀", a0 + 1.3, b1 - 0.4, 4.2, dl, 800, JUA); p.text("상대 팀", a1 - 1.3, b1 - 0.4, 4.2, dl, 800, JUA); } }   // 가운데 줄로 반 나눔 (2026-12-03 감독님 "반갈라서 있어야지")
   [[9.55, 10.9], [21.1, 22.45]].forEach(([a, b]) => { c.strokeStyle = wl; c.lineWidth = 0.06; c.strokeRect(a, 15.3, b - a, 2.6); });
   [[11.4, 16.6], [BALL0[0], BALL0[1]]].forEach(([i, j]) => p.ell(i, j, 0.07, 0.07, wl));
   c.restore();

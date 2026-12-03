@@ -119,7 +119,7 @@ function islandPts3(g = 0){ const [ci,cj] = ISLAND.c, {hl, r} = ISLAND, rr = r +
   for(let k = 0; k <= 14; k++){ const a = Math.PI/2 + k * Math.PI / 14; out.push([ci - hl + rr*Math.cos(a), cj + rr*Math.sin(a)]); }
   return out; }
 const HEAD = {"-j":Math.PI, "+j":0, "+i":Math.PI / 2, "-i":-Math.PI / 2}, deskHead = r => HEAD[r.dir || "-j"];
-const PLANTS = [[0.45,0.45,true],[11.75,6.7,true],[13.45,6.7,true],[11.75,9.3,true],[12.25,10.75,true],[18.2,15.4,false],[11.75,15.6,true],[5.6,16.9,true],[11.75,19.6,true],[13.45,19.6,true],[17.55,12.7,true],[18.2,9.5,true],[23.6,0.5,true],[28.6,6.6,false],[28.65,19.5,true],[31.15,0.45,false],[35.6,6.6,true]];
+const PLANTS = [[0.45,0.45,true],[11.75,6.7,true],[13.45,6.7,true],[11.75,9.3,true],[12.25,10.75,true],[18.2,15.4,false],[11.75,15.6,true],[5.6,16.9,true],[11.75,19.6,true],[13.45,19.6,true],[17.55,12.7,true],[18.2,9.5,true],[23.6,0.5,true],[28.6,6.6,false],[28.65,19.5,true],[31.15,0.45,false],[35.6,6.6,true],[10.06,9.86,false],[10.58,12.36,false]];   // 회의실 오른쪽 좁은 막다른 틈 두 곳 막음 (2026-12-03 감독님 "갇혔다")
 
 let R = null;
 /* 다른 층 (2026-11-22 감독님 "다른 층도 다 해야지"): opts.floor = 층 정의(floor3d_*.js). 없으면 업무층 */
@@ -328,8 +328,9 @@ const KIT = {
 
 /* ---------- 장면 ---------- */
 function build(host, opts){
-  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:coarse ? "low-power" : "high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
+  /* 폰: 계단 현상 없애기(MSAA)를 끄고 해상도로 대신 → 그래픽 메모리 약 1/3 (2026-12-03 감독님 "범퍼카하다 튕기노", 인형뽑기 때도 폰에서 튕김) */
+  const renderer = new THREE.WebGLRenderer({antialias:!coarse, alpha:true, powerPreference:coarse ? "low-power" : "high-performance"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1744,6 +1745,8 @@ const PLAY_LOOKS = {
   /* 동네 사람들 (2026-11-24 감독님 "세계관 팍팍 늘려봐"): 공원 · 학교 앞 골목에 서 있음 */
   ice:{look:{skin:"#E2B994", hair:"#2A221E", style:"short", hat:"bucket", hatC:"#FFFFFF", shirt:"#FFFFFF", pants:"#6FA8DC"}, b:{h:1.04, w:1.12}},   // 아이스크림 트럭 아저씨
   kid:{look:{skin:"#EFC9A8", hair:"#1E1B18", style:"short", shirt:"#6FA8DC", pants:"#3A3D42"}, b:{h:0.76, w:0.92}},   // 놀이터 친구 연재
+  dg1:{look:{skin:"#EEC6A4", hair:"#1E1B18", style:"short", shirt:"#E0473A", pants:"#2A2A28"}, b:{h:0.77, w:0.92}},   // 피구 상대 팀 민준 (2026-12-03)
+  dg2:{look:{skin:"#F4D3BE", hair:"#5A3A2A", style:"pig", ribbon:"#7A5CC8", shirt:"#9C7BE0", pants:"#3A3D42"}, b:{h:0.74, w:0.88}},   // 피구 상대 팀 하린
   aunt:{look:{skin:"#EDC6A6", hair:"#3A2A20", style:"bob", shirt:"#E8607F", pants:"#3A3D42"}, b:{h:0.95, w:1.02}},   // 분식집 이모
   gran:{look:{skin:"#EBC9AE", hair:"#C9C4BE", style:"bob", shirt:"#C8B4D0", pants:"#6A5E70"}, b:{h:0.88, w:0.98}},   // 문방구 할머니
   teach:{look:{skin:"#F2D2BA", hair:"#2A221E", style:"long", shirt:"#72C4AE", pants:"#F7F1EC"}, b:{h:0.98, w:0.9}},   // 담임 선생님
@@ -1824,7 +1827,7 @@ Object.assign(PLAY_LOOKS, {
   jv6:{look:{skin:"#F6D9C6", hair:"#2A1E18", style:"braid", ribbon:"#B5483A", shirt:"#A8DCC8", sleeve:"#A8DCC8", skirt:"#F4A7B9", skirtL:0.64, legs:"#FFFFFF", shoe:"#F4A7B9"}, b:{h:0.93, w:0.88}},   // 아씨
   jv7:{look:{skin:"#D6A884", hair:"#2A221E", style:"short", hat:"bucket", hatC:"#DDB95E", shirt:"#F4F1EA", sleeve:"#F4F1EA", pants:"#8A7A5E", shoe:"#C9A26B"}, b:{h:1.04, w:1.15}}});   // 보부상
 const ACT_KEYS = Object.keys(PLAY_LOOKS).filter(k => k !== "yu");
-const ACT_NAME = {dad:"아빠", mom:"엄마", fr:"지유", ice:"아이스크림 아저씨", kid:"연재", aunt:"분식집 이모", gran:"문방구 할머니", teach:"선생님", chef:"조리사님", coach:"체육 선생님", classmate:"서아", chaplain:"목사님", staff:"직원 언니", cotton:"솜사탕 언니", clown:"풍선 광대", pastor:"목사님", fisher:"낚시 할아버지", boatman:"오리배 아저씨", picnic:"소풍 아주머니", halmi:"채소 할머니", tteok:"떡집 사장님", fishm:"생선가게 아저씨", hotteok:"호떡 이모", v1:"산책 할머니", v2:"중학생 오빠", v3:"회사원 언니", v4:"택배 아저씨", v5:"강아지 산책 아주머니", v6:"꼬마 동생", v7:"운동하는 할아버지", v8:"대학생 언니", v9:"아기 아빠", v10:"옆 반 친구", jumo:"주모", hunjang:"훈장님", pojol:"포졸", yeot:"엿장수", gat:"갓 장수", wang:"임금님", dol:"도령", soon:"순이", jv1:"선비", jv2:"아낙", jv3:"나무꾼", jv4:"꼬마 도령", jv5:"양반 할아버지", jv6:"아씨", jv7:"보부상", msample:"시식 이모", mcash:"계산원 언니", mfood:"푸드코트 오빠", msample2:"시식 아저씨", jchef:"라멘 아저씨", jsushi:"초밥 아저씨", jtako:"타코야키 아주머니", jhana:"하나", jclerk:"편의점 언니", uwait:"다이너 언니", uhot:"프레첼 아저씨", ucoach:"농구 코치", usax:"색소폰 아저씨", ucop:"경찰 아저씨", uemily:"에밀리 선생님", upizza:"피자 아저씨", jfruit:"과일전 아주머니", jfish:"어물전 아저씨", jsmith:"대장장이", jninja:"닌자 사부", jsensei:"일본어 선생님", acheck:"체크인 언니", asec:"보안 요원", aduty:"면세점 언니", apilot:"기장님", acrew:"승무원 언니"};
+const ACT_NAME = {dg1:"민준", dg2:"하린", dad:"아빠", mom:"엄마", fr:"지유", ice:"아이스크림 아저씨", kid:"연재", aunt:"분식집 이모", gran:"문방구 할머니", teach:"선생님", chef:"조리사님", coach:"체육 선생님", classmate:"서아", chaplain:"목사님", staff:"직원 언니", cotton:"솜사탕 언니", clown:"풍선 광대", pastor:"목사님", fisher:"낚시 할아버지", boatman:"오리배 아저씨", picnic:"소풍 아주머니", halmi:"채소 할머니", tteok:"떡집 사장님", fishm:"생선가게 아저씨", hotteok:"호떡 이모", v1:"산책 할머니", v2:"중학생 오빠", v3:"회사원 언니", v4:"택배 아저씨", v5:"강아지 산책 아주머니", v6:"꼬마 동생", v7:"운동하는 할아버지", v8:"대학생 언니", v9:"아기 아빠", v10:"옆 반 친구", jumo:"주모", hunjang:"훈장님", pojol:"포졸", yeot:"엿장수", gat:"갓 장수", wang:"임금님", dol:"도령", soon:"순이", jv1:"선비", jv2:"아낙", jv3:"나무꾼", jv4:"꼬마 도령", jv5:"양반 할아버지", jv6:"아씨", jv7:"보부상", msample:"시식 이모", mcash:"계산원 언니", mfood:"푸드코트 오빠", msample2:"시식 아저씨", jchef:"라멘 아저씨", jsushi:"초밥 아저씨", jtako:"타코야키 아주머니", jhana:"하나", jclerk:"편의점 언니", uwait:"다이너 언니", uhot:"프레첼 아저씨", ucoach:"농구 코치", usax:"색소폰 아저씨", ucop:"경찰 아저씨", uemily:"에밀리 선생님", upizza:"피자 아저씨", jfruit:"과일전 아주머니", jfish:"어물전 아저씨", jsmith:"대장장이", jninja:"닌자 사부", jsensei:"일본어 선생님", acheck:"체크인 언니", asec:"보안 요원", aduty:"면세점 언니", apilot:"기장님", acrew:"승무원 언니"};
 /* 유나 옷 (2026-11-23 감독님 "탈의실에서 옷 예쁘게 갈아입혀 지면 재밌겠네 수영장에도 탈의실에서 수영복") */
 const YU_SKIN = "#F6D7C2", YU_B = {h:0.74, w:0.9}, yuL = o => ({look:{skin:YU_SKIN, hair:"#3A261C", style:"pig", ribbon:"#FF5FA8", ...o}, b:YU_B, extra:o.extra});
 const YU_FITS = {
@@ -1890,6 +1893,16 @@ function groundH(i, j){ if(PL.water.some(w => inRect(w.walk || w.rect, i, j))) r
 function freeAt(i, j, r = YU_R){ if(cellBlocked(i, j)) return false; for(let k = 0; k < 8; k++){ const a = k * Math.PI / 4; if(cellBlocked(i + Math.cos(a) * r, j + Math.sin(a) * r)) return false; } return true; }
 function nearFree(i, j, r0 = YU_R){ if(freeAt(i, j, r0)) return [i, j]; for(let r = 0.15; r < 7; r += 0.15) for(let k = 0; k < 20; k++){ const a = k * Math.PI / 10, x = i + Math.cos(a) * r, y = j + Math.sin(a) * r; if(freeAt(x, y, r0)) return [x, y]; } return [i, j]; }
 
+/* 갇힌 구석 구하기 (2026-12-03 감독님 "갇혔다;; 이런일 있으면 안돼"): 유나가 밖으로 이어지지 않는 작은 틈(4㎡ 미만 덩어리)에 들어가
+   움직이려고 1초 넘게 애쓰면, 가장 가까운 큰 길로 옮겨 줌. 물·탈것·앉기·놀이 고정 중엔 안 함 */
+function pocketRescue(dt){
+  if(PL.freeze || PL.act || PL.sit || PL.swim || PL.water.length || !R) return;
+  const G = playGrid(), M = mainMap(); if(!M || !G.lab) return; const c = cellIdx(PL.i, PL.j); if(c < 0) return;
+  const L = G.lab[c], small = !L || G.labN[L] * G.C * G.C < 4; if(!small || M[c]){ PL.pocketT = 0; return; }
+  PL.pocketT = (PL.pocketT || 0) + dt; if(PL.pocketT < 1) return; PL.pocketT = 0;
+  for(let r = 0.2; r < 8; r += 0.15) for(let k = 0; k < 24; k++){ const a = k * Math.PI / 12, x = PL.i + Math.cos(a) * r, y = PL.j + Math.sin(a) * r, n = cellIdx(x, y);
+    if(n >= 0 && M[n] && freeAt(x, y)){ PL.i = x; PL.j = y; try { fxRing(x, y, 0.05, true); } catch(_){} try { PL.cb?.onRescue?.(); } catch(_){} return; } }
+}
 function reachMap(){
   const G = playGrid(); if(G.reach !== undefined) return G.reach;
   const M = new Uint8Array(G.W * G.H), q = [], [si, sj] = nearFree(13.9, 17.1), s0 = cellIdx(si, sj);
@@ -1904,13 +1917,14 @@ function reachMap(){
    걸을 수 있는 칸을 이어진 덩어리로 나눠 가장 큰 덩어리(= 그 층 바닥)를 찾고, 도착 자리가 화단·울타리 안 같은 작은 덩어리면 가장 가까운 큰 덩어리 칸으로 옮김 */
 function mainMap(){
   const G = playGrid(); if(G.main !== undefined) return G.main;
-  const n = G.W * G.H, ok = new Uint8Array(n), lab = new Int32Array(n), st = new Int32Array(n); let best = 0, bs = 0, id = 0;
+  const n = G.W * G.H, ok = new Uint8Array(n), lab = new Int32Array(n), st = new Int32Array(n), SZ = [0]; let best = 0, bs = 0, id = 0;
   for(let k = 0; k < n; k++) ok[k] = freeAt(G.e0 + (k % G.W + 0.5) * G.C, G.f0 + ((k / G.W | 0) + 0.5) * G.C) ? 1 : 0;
   for(let k = 0; k < n; k++){ if(!ok[k] || lab[k]) continue; id++; let top = 0, size = 0; st[top++] = k; lab[k] = id;
     while(top){ const c = st[--top], x = c % G.W, y = c / G.W | 0; size++;
       if(x > 0 && ok[c - 1] && !lab[c - 1]){ lab[c - 1] = id; st[top++] = c - 1; } if(x < G.W - 1 && ok[c + 1] && !lab[c + 1]){ lab[c + 1] = id; st[top++] = c + 1; }
       if(y > 0 && ok[c - G.W] && !lab[c - G.W]){ lab[c - G.W] = id; st[top++] = c - G.W; } if(y < G.H - 1 && ok[c + G.W] && !lab[c + G.W]){ lab[c + G.W] = id; st[top++] = c + G.W; } }
-    if(size > bs){ bs = size; best = id; } }
+    if(size > bs){ bs = size; best = id; } SZ[id] = size; }
+  G.lab = lab; G.labN = SZ;   // 칸마다 덩어리 번호 · 덩어리 크기 (갇힘 구하기용)
   if(!best) return G.main = null; const M = new Uint8Array(n); for(let k = 0; k < n; k++) M[k] = lab[k] === best ? 1 : 0; return G.main = M;
 }
 function spawnSpot(i, j){
@@ -2009,7 +2023,44 @@ function crabPose(c, x, g, z, now, t, dt, big){
   c.claws.forEach(k => { k.g.rotation.x = -0.15 - mv * 0.75 + Math.sin(t * 3 + k.sd) * 0.07; k.g.rotation.y = k.sd * (0.55 + mv * 0.35); const sn = 0.22 + 0.2 * Math.sin(t * (6 + mv * 10) + k.sd * 2); k.f1.rotation.x = -sn; k.f2.rotation.x = sn * 0.7; });
   c.eyes.forEach((e, k) => { e.rotation.z = Math.sin(t * 2.3 + k * 2) * 0.18; e.rotation.x = Math.sin(t * 1.7 + k) * 0.12 - mv * 0.2; });
 }
+/* 닭 (2026-12-03 감독님 "닭도 게처럼 해야지 ㅠㅠ 얼굴만있어 무섭게"): 몸통·날개·꼬리·볏·부리·다리가 있는 입체 닭. +z = 앞 */
+function henRig(){
+  const WH = "#FBF7EF", SH = "#E9E1D2", RD = "#E0473A", YL = "#F4B33C", K2 = "#1E1B18", m = (g, c, x, y, z, par) => { const o = new THREE.Mesh(g, catMat(c)); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  const root = new THREE.Group(), body = new THREE.Group(); body.position.y = 0.13; root.add(body);
+  m(sph(1, 16, 12), WH, 0, 0, 0, body).scale.set(0.085, 0.08, 0.11);   // 몸통
+  m(sph(1, 12, 8), SH, 0, -0.03, 0.01, body).scale.set(0.07, 0.055, 0.085);
+  const tail = new THREE.Group(); tail.position.set(0, 0.03, -0.09); body.add(tail);
+  [-0.025, 0, 0.025].forEach((x, k) => { const f = m(sph(1, 8, 6), k === 1 ? WH : SH, x, 0.035, -0.012, tail); f.scale.set(0.018, 0.05, 0.026); f.rotation.x = -0.5; });
+  const wings = [-1, 1].map(sd => { const g = new THREE.Group(); g.position.set(sd * 0.078, 0.012, -0.005); body.add(g); m(sph(1, 10, 8), SH, sd * 0.008, -0.01, -0.01, g).scale.set(0.022, 0.05, 0.075); return g; });
+  const head = new THREE.Group(); head.position.set(0, 0.085, 0.075); body.add(head);
+  m(cap(0.032, 0.03), WH, 0, -0.03, -0.006, head).rotation.x = 0.35;   // 목
+  m(sph(1, 12, 10), WH, 0, 0, 0, head).scale.setScalar(0.045);
+  [[0, 0.05, -0.008, 0.016], [0, 0.047, 0.016, 0.014], [0, 0.044, -0.03, 0.012]].forEach(([x, y, z, r]) => m(sph(1, 8, 6), RD, x, y, z, head).scale.set(0.008, r * 1.2, r));   // 볏
+  m(geo("henBk", () => new THREE.ConeGeometry(0.014, 0.034, 6)), YL, 0, -0.004, 0.052, head).rotation.x = Math.PI / 2;   // 부리
+  m(sph(1, 8, 6), RD, 0, -0.032, 0.036, head).scale.set(0.01, 0.018, 0.01);   // 턱볏
+  [-1, 1].forEach(sd => { m(sph(1, 8, 6), K2, sd * 0.034, 0.01, 0.026, head).scale.setScalar(0.009); m(sph(1, 6, 4), "#FFFFFF", sd * 0.037, 0.014, 0.03, head).scale.setScalar(0.003); });
+  const legs = [-1, 1].map(sd => { const hip = new THREE.Group(); hip.position.set(sd * 0.032, -0.06, 0.005); body.add(hip);
+    m(cyl(0.007, 0.007, 0.07, 6), YL, 0, -0.035, 0, hip); const ft = new THREE.Group(); ft.position.set(0, -0.07, 0); hip.add(ft);
+    [-0.5, 0, 0.5].forEach(a => { const t = m(cyl(0.004, 0.004, 0.032, 5), YL, Math.sin(a) * 0.014, 0, Math.cos(a) * 0.014, ft); t.rotation.set(Math.PI / 2, 0, -a); });
+    return {hip, sd}; });
+  return {root, body, head, wings, tail, legs, hen:true, ph:Math.random() * 6, yaw:Math.random() * 6.28, mv:0, px:null, pz:null};
+}
+function henPose(c, x, g, z, now, t, dt, big){
+  const P = c.px != null ? Math.hypot(x - c.px, z - c.pz) : 0, sp = dt > 0 ? P / dt : 0;
+  if(P > 0.0008 && P < 1) c.yaw += wrapA(Math.atan2(x - c.px, z - c.pz) - c.yaw) * Math.min(1, dt * 8);   // 가는 쪽을 봄
+  c.px = x; c.pz = z; c.mv += (Math.min(1, sp / 1.1) - c.mv) * Math.min(1, dt * 9); const mv = c.mv; c.ph += dt * (2 + mv * 16);
+  c.root.position.set(x, g, z); c.root.rotation.y = c.yaw; c.root.scale.setScalar(big);
+  c.body.position.y = 0.13 + Math.abs(Math.sin(c.ph)) * 0.012 * mv; c.body.rotation.x = 0.12 * mv; c.body.rotation.z = Math.sin(c.ph) * 0.06 * mv;
+  c.legs.forEach(l => { l.hip.rotation.x = Math.sin(c.ph + (l.sd > 0 ? 0 : Math.PI)) * 0.7 * mv; });
+  const peck = mv < 0.15 ? Math.max(0, Math.sin(t * 1.3 + c.yaw * 3)) ** 8 : 0;   // 서 있으면 가끔 모이 쪼기
+  c.head.position.z = 0.075 + Math.sin(c.ph * 2) * 0.012 * mv + peck * 0.03; c.head.rotation.x = peck * 1.0; c.head.position.y = 0.085 - peck * 0.05;
+  c.wings.forEach(w => { w.rotation.z = w.position.x > 0 ? -(0.15 + Math.abs(Math.sin(t * 22)) * 0.9 * Math.max(0, mv - 0.55) * 2) : (0.15 + Math.abs(Math.sin(t * 22)) * 0.9 * Math.max(0, mv - 0.55) * 2); });   // 빨리 뛰면 파닥파닥
+  c.tail.rotation.x = Math.sin(t * 3 + c.ph) * 0.08;
+}
 function itemObj(it){
+  if(it.model === "hen"){ const c = henRig(); R.scene.add(c.root);
+    if(!SHG){ SHG = new THREE.CircleGeometry(0.15, 20); SHM = new THREE.MeshBasicMaterial({color:0x2A2030, transparent:true, opacity:0.22, depthWrite:false}); }
+    const sh = new THREE.Mesh(SHG, SHM); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.6, 2.0, 1); sh.renderOrder = 4; R.scene.add(sh); return {s:c.root, sh, crab:c}; }
   if(it.model === "crab"){ const c = crabRig(); R.scene.add(c.root);
     if(!SHG){ SHG = new THREE.CircleGeometry(0.15, 20); SHM = new THREE.MeshBasicMaterial({color:0x2A2030, transparent:true, opacity:0.22, depthWrite:false}); }
     const sh = new THREE.Mesh(SHG, SHM); sh.rotation.x = -Math.PI / 2; sh.scale.set(2.6, 1.9, 1); sh.renderOrder = 4; R.scene.add(sh); return {s:c.root, sh, crab:c}; }
@@ -2030,7 +2081,7 @@ function itemsPost(now, t){
     if(o.cat){ const g = groundH(it.i, it.j), dt = Math.min(0.1, (now - (o.cat.tl || now)) / 1000); o.cat.tl = now; catPose(o.cat, X(it.i), g, Z(it.j), now, t, dt);
       o.sh.position.set(X(it.i), g + 0.015, Z(it.j)); o.sh.rotation.z = o.cat.yaw; o.sh.visible = true; o.s.visible = !it.pop; continue; }
     if(o.crab){ const g = groundH(it.i, it.j), dt = Math.min(0.1, (now - (o.crab.tl || now)) / 1000), k = it.pop ? Math.min(1, (now - it.pop) / 320) : 0; o.crab.tl = now;   // 잡히면 폴짝 뛰며 작아짐
-      crabPose(o.crab, X(it.i), g + Math.sin(k * Math.PI) * 0.35, Z(it.j), now, t, dt, (it.s || 0.66) * 1.9 * (1 - k * 0.85)); if(k) o.crab.root.rotation.y += k * 9;
+      (o.crab.hen ? henPose : crabPose)(o.crab, X(it.i), g + Math.sin(k * Math.PI) * 0.35, Z(it.j), now, t, dt, (it.s || 0.66) * (o.crab.hen ? 2.4 : 1.9) * (1 - k * 0.85)); if(k) o.crab.root.rotation.y += k * 9;
       o.sh.position.set(X(it.i), g + 0.015, Z(it.j)); o.sh.rotation.z = o.crab.yaw; o.sh.visible = !k; continue; }
     if(it.on){ if(Array.isArray(it.on)){ x = X(it.on[0]); z = Z(it.on[1]); y = groundH(it.on[0], it.on[1]) + (it.on[2] ?? 1); o.s.visible = true; }
       else { const hp = headOf(it.on); o.s.visible = !!hp; if(!hp) continue;
@@ -2143,6 +2194,7 @@ function playTick(now, t, dt){
     if(!mv && PL.bump && clock() - PL.bumpAt > 2600){ PL.bumpAt = clock(); PL.cb?.onBump?.(PL.bump); }
     /* 갇힘 풀기 (2026-12-03 감독님 "갇혔다;; 이런일 있으면 안돼"): 좁은 길에서 따라오던 지유·직원이 입구를 막으면 못 나가던 것
        → 같은 사람한테 0.7초 넘게 막히면 그 사람은 2.5초 동안 지나갈 수 있게 */
+    pocketRescue(dt);
     if(!mv && PL.bump){ if(PL.stuckBy !== PL.bump){ PL.stuckBy = PL.bump; PL.stuckT = clock(); } else if(clock() - PL.stuckT > 700){ gh[PL.bump] = clock() + 2500; PL.stuckBy = null; } } else if(mv) PL.stuckBy = null;
     if(PL.face == null) PL.h += wrapA(Math.atan2(mi, mj) - PL.h) * Math.min(1, dt * 12);
     PL.lat = mi * Math.cos(PL.h) - mj * Math.sin(PL.h); PL.fwd = mi * Math.sin(PL.h) + mj * Math.cos(PL.h);   // 옆걸음 · 앞뒤 (테니스)
@@ -2514,6 +2566,13 @@ function actPose(p, t, now){
   else if(k === "squat"){ const u = (1 - Math.cos(el * 2.4)) / 2; pose(p, "stand", t, {});   // 케틀벨 스쿼트
     p.hips.position.y = 0.9 - 0.3 * u; p.legs.forEach(l => { l.hip.rotation.x = -1.15 * u; l.knee.rotation.x = 1.9 * u; }); p.chest.rotation.x = 0.38 * u; p.head.rotation.x = -0.3 * u;
     arms2(-0.7 - 0.5 * u, 0.12, -1.6); }
+  else if(k === "butt"){ pose(p, "stand", t, {});   // 엉덩이춤 (2026-12-03 감독님 "기분좋을때 엉덩이춤"): 등 돌려 살짝 숙이고 엉덩이 씰룩씰룩, 가끔 뒤돌아 봄
+    const w = reduce ? 0 : Math.sin(t * 13), u = Math.min(1, (now - A.t0) / 300);
+    p.hips.position.y = 0.9 - 0.07 * u; p.hips.rotation.z = w * 0.2 * u; p.hips.rotation.y = w * 0.22 * u;
+    p.legs.forEach(l => { l.hip.rotation.x = -0.32 * u; l.knee.rotation.x = 0.55 * u; });
+    p.chest.rotation.x = 0.42 * u; p.chest.rotation.z = -w * 0.26 * u; p.chest.rotation.y = -w * 0.18 * u;
+    p.arms.forEach((a, n) => { a.sh.rotation.set(-0.55 * u, 0, (n ? -1 : 1) * 0.12); a.el.rotation.set(-0.35 * u, 0, 0); });
+    p.head.rotation.y = Math.sin(t * 1.8) > 0.3 ? 0.75 * u : 0; p.head.rotation.x = -0.2 * u; }
   else if(k === "pong"){ const sw = A.swing ? Math.max(0, 1 - (now - A.t0) / 380) : 0; pose(p, "stand", t, {});   // 탁구 (치면 sw)
     p.hips.position.y = 0.84; p.legs.forEach(l => { l.hip.rotation.x = -0.25; l.knee.rotation.x = 0.45; }); p.chest.rotation.x = 0.15;
     p.arms[1].sh.rotation.set(-0.7 - sw * 0.6, 0, -0.5 + sw * 0.9); p.arms[1].el.rotation.set(-0.9 + sw * 0.5, 0, 0); p.arms[0].sh.rotation.set(-0.45, 0, 0.2); p.arms[0].el.rotation.set(-0.6, 0, 0);
