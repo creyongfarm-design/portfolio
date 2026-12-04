@@ -7743,7 +7743,7 @@ document.fonts?.ready.then(redraw);
 </style>
 <script>
 (() => {
-  const H = "4895819a95fbb62aa06ad6be322172ca5f7ca6ae76335f30192e062c0b244fa4", KEY = "crayon-yuna-gate", g = document.getElementById("yg-gate");
+  const H = "cbed6b55f9698b3c09928965d50f2bc9fd9d70ac7329638edde9da706cbb89a5", KEY = "crayon-yuna-gate", g = document.getElementById("yg-gate");
   const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
   const standalone = navigator.standalone || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
   if(standalone) document.getElementById("yg-tip").hidden = true;
@@ -7754,7 +7754,7 @@ document.fonts?.ready.then(redraw);
     const w = setInterval(() => {   // 3D가 다 뜨고 유나 모드가 켜지면 걷어냄 (20초 넘으면 그냥 걷음)
       const up = !document.getElementById("f3msg") && document.querySelector(".mapwrap.play");
       if(up || Date.now() - t0 > 20000){ clearInterval(w); setTimeout(done, up ? 700 : 0); } }, 150); };
-  const XB = "", XV = XB ? XB.slice(0, 12) : "";
+  const XB = "kg0VhHsnWoo1voindupOng==.fclxAX6bX4IXsY8A.NHp5t0Nh6WH0WcrcOi7+QIzDqJ3O+/rjBZJMhCFOFt0XeBJAyN/1Wy4Pab2EFNerEtoJvuXKhfYmWXfKhw84+myGOa/AFc3yFdEkRCsn/Q95Z369N41RHFsOZD5AihMIjRAzPruAmKqlXb0DlPmf5oIR2WZ3091Ii2lfYfPbH4yxjcvUcj8xfTQa54e6cOmuC1AlJdiljJNIcYe4Tqy8CDY9vRmeaMGga3kkWPm4Q7IxRov/JOElFeIL0ytOiwaKPx0bXMXINQ==", XV = XB ? XB.slice(0, 12) : "";
   const xiOpen = async pw => { if(!XB) return; try { const [sa, iv, ct] = XB.split(".").map(b => Uint8Array.from(atob(b), c => c.charCodeAt(0)));
       const bk = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
       const k = await crypto.subtle.deriveKey({name:"PBKDF2", salt:sa, iterations:150000, hash:"SHA-256"}, bk, {name:"AES-GCM", length:256}, false, ["decrypt"]);
