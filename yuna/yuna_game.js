@@ -936,6 +936,17 @@ Object.assign(ACTS, {   // 한양 저잣거리 (2026-12-01 감독님 "조선도 
 const JP_Q = [["'안녕하세요'는 일본말로?", "こんにちは", ["곤니치와", "사요나라", "오야스미"]], ["'고마워요'는 일본말로?", "ありがとう", ["아리가토", "스미마셍", "오하요"]], ["'맛있어요'는 일본말로?", "おいしい", ["오이시이", "카와이이", "사무이"]],
   ["'잘 먹겠습니다'는 일본말로?", "いただきます", ["이타다키마스", "고치소사마", "곤방와"]], ["헤어질 때 '안녕'은 일본말로?", "さようなら", ["사요나라", "곤니치와", "아리가토"]], ["'귀여워'는 일본말로?", "かわいい", ["카와이이", "오이시이", "스고이"]],
   ["'대단해!'는 일본말로?", "すごい", ["스고이", "사무이", "아츠이"]], ["'실례합니다'는 일본말로?", "すみません", ["스미마셍", "오하요", "사요나라"]], ["아침 인사는 일본말로?", "おはよう", ["오하요", "곤방와", "오야스미"]], ["'잘 자'는 일본말로?", "おやすみ", ["오야스미", "오하요", "이타다키마스"]]];
+/* 일본어 2단계 (일본말 → 뜻) · 3단계 (상황 회화) — 2026-12-05 감독님 "좀 쉽네... 문제가 레벨 고를 수 있음 좋겠네" */
+const JP_Q2 = [["'いぬ'(이누)는 무슨 뜻?", "いぬ", ["강아지", "고양이", "새"]], ["'ねこ'(네코)는 무슨 뜻?", "ねこ", ["고양이", "물고기", "토끼"]], ["'みず'(미즈)는 무슨 뜻?", "みず", ["물", "불", "바람"]],
+  ["'いち、に、さん' 다음 숫자는?", "よん", ["욘", "고", "하치"]], ["'あか'(아카)는 무슨 색?", "あか", ["빨강", "파랑", "노랑"]], ["'ともだち'(토모다치)는 무슨 뜻?", "ともだち", ["친구", "선생님", "엄마"]],
+  ["'がっこう'(갓코)는 무슨 뜻?", "がっこう", ["학교", "병원", "공원"]], ["'たべる'(타베루)는 무슨 뜻?", "たべる", ["먹다", "자다", "달리다"]], ["'おおきい'(오오키이)는 무슨 뜻?", "おおきい", ["크다", "작다", "빠르다"]],
+  ["'さくら'(사쿠라)는 무슨 뜻?", "さくら", ["벚꽃", "눈", "비"]], ["'おかあさん'(오카아상)은 누구?", "おかあさん", ["엄마", "아빠", "할머니"]], ["'あめ'(아메)는 무슨 날씨?", "あめ", ["비", "맑음", "눈"]]];
+const JP_Q3 = [["가게에서 '이거 주세요'는?", "これください", ["코레 쿠다사이", "코레 아리가토", "코레 오이시이"]], ["'얼마예요?'는?", "いくらですか", ["이쿠라 데스카", "이츠 데스카", "도코 데스카"]],
+  ["'화장실 어디예요?'는?", "トイレはどこですか", ["토이레와 도코데스카", "토이레와 이쿠라데스카", "토이레 쿠다사이"]], ["밥 다 먹고 '잘 먹었습니다'는?", "ごちそうさまでした", ["고치소사마데시타", "이타다키마스", "오사키니"]],
+  ["처음 만난 사람한테 '처음 뵙겠습니다'는?", "はじめまして", ["하지메마시테", "히사시부리", "오츠카레사마"]], ["오랜만에 만난 친구한테?", "ひさしぶり", ["히사시부리", "하지메마시테", "마타네"]],
+  ["헤어질 때 '또 만나'는?", "またね", ["마타네", "오야스미", "이랏샤이"]], ["가게 점원이 손님한테 '어서 오세요'는?", "いらっしゃいませ", ["이랏샤이마세", "잇테키마스", "타다이마"]],
+  ["집에 돌아와서 '다녀왔습니다'는?", "ただいま", ["타다이마", "잇테키마스", "오카에리"]], ["넘어진 친구한테 '괜찮아?'는?", "だいじょうぶ", ["다이죠부?", "다메!", "스고이!"]],
+  ["'일본어 조금 할 수 있어요'는?", "にほんごがすこしできます", ["니혼고가 스코시 데키마스", "니혼고가 다이스키데스", "니혼고와 무즈카시이"]], ["길 물어볼 때 '역은 어디예요?'는?", "えきはどこですか", ["에키와 도코데스카", "에키와 이쿠라데스카", "에키 쿠다사이"]]];
 const JQ = [["하늘 천(天) 다음에 오는 글자는?", ["따 지(地)", "물 수(水)", "불 화(火)"], 0], ["한글을 만드신 임금님은?", ["세종대왕", "태조 이성계", "광개토대왕"], 0], ["조선 시대 아이들이 글을 배우던 곳은?", ["서당", "피시방", "키즈카페"], 0],
   ["선비가 머리에 쓰는 것은?", ["갓", "헬멧", "야구 모자"], 0], ["조선의 수도 한양은 지금의 어디?", ["서울", "부산", "제주"], 0], ["조선 시대에 쓰던 돈은?", ["엽전", "신용카드", "게임 머니"], 0],
   ["거북선으로 유명한 장군은?", ["이순신", "강감찬", "을지문덕"], 0], ["임금님이 사는 집은?", ["궁궐", "아파트", "주막"], 0], ["조선 시대에 먼 길을 갈 때 탄 것은?", ["말", "지하철", "비행기"], 0]];
@@ -2305,6 +2316,29 @@ export function start(api){
     ["What do you want to eat?", "뭐 먹고 싶어?", ["A hamburger, please.", "I'm ten.", "It's rainy."], "햄버거 주세요."], ["Do you like pizza?", "피자 좋아해?", ["Yes, I do!", "It's a pizza.", "I'm Yuna."], "네, 좋아해요!"],
     ["See you later!", "나중에 봐!", ["Bye! See you!", "Hello!", "Thank you."], "안녕! 또 봐!"], ["What color do you like?", "무슨 색 좋아해?", ["I like pink.", "I like pizza.", "I'm fine."], "분홍색을 좋아해요."],
     ["Can you help me?", "도와줄 수 있어?", ["Sure!", "I'm ten.", "Good night."], "물론이죠!"], ["What time is it?", "지금 몇 시야?", ["It's three o'clock.", "It's Tuesday.", "It's red."], "세 시예요."]];
+  const EN_Q2 = [["What time do you get up?", "몇 시에 일어나?", ["I get up at seven.", "I'm seven years old.", "It's seven dollars."], "7시에 일어나요."],
+    ["What's your favorite color?", "제일 좋아하는 색이 뭐야?", ["My favorite color is pink.", "I have a pink.", "Pink is eating."], "제일 좋아하는 색은 분홍이에요."],
+    ["How's the weather today?", "오늘 날씨 어때?", ["It's sunny.", "I'm sunny.", "It's Tuesday."], "맑아요."], ["What are you doing?", "뭐 하고 있어?", ["I'm drawing a picture.", "I'm a picture.", "Yes, I drew."], "그림 그리고 있어요."],
+    ["Can you swim?", "수영할 수 있어?", ["Yes, I can.", "Yes, I am.", "Yes, it is."], "네, 할 수 있어요."], ["Who is she?", "저 사람은 누구야?", ["She is my mom.", "He is my mom.", "It's my mom's."], "우리 엄마예요."],
+    ["Where is the bathroom?", "화장실이 어디야?", ["It's over there.", "It's very clean.", "I'm in the bathroom."], "저기 있어요."], ["What did you eat for lunch?", "점심에 뭐 먹었어?", ["I ate pasta.", "I eat pasta tomorrow.", "Pasta is long."], "파스타 먹었어요."],
+    ["Would you like some juice?", "주스 좀 마실래?", ["Yes, please!", "Yes, I'm juice.", "It's juicy."], "네, 주세요!"], ["What's your hobby?", "취미가 뭐야?", ["I like dancing.", "I'm a hobby.", "Dancing is Monday."], "춤추는 걸 좋아해요."],
+    ["Can I borrow your pencil?", "연필 좀 빌려줄래?", ["Sure, here you are.", "No, I'm a pencil.", "The pencil is yellow."], "그래, 여기 있어."], ["How do you go to school?", "학교에 어떻게 가?", ["I walk to school.", "I go to school at eight.", "School is big."], "걸어서 가요."]];
+  const EN_Q3 = [["Have you ever been to New York?", "뉴욕에 가 본 적 있어?", ["Yes, I have. It was great!", "Yes, I have went there.", "Yes, I go there yesterday."], "네, 가 봤어요. 정말 좋았어요!"],
+    ["Which do you like better, cats or dogs?", "고양이랑 강아지 중에 뭐가 더 좋아?", ["I like cats better.", "I like cats more better.", "Cats is better than dog."], "고양이가 더 좋아요."],
+    ["Could you tell me the way to the station?", "역 가는 길 좀 알려 줄래?", ["Go straight and turn left.", "Go straight and turn to left at.", "The station is go straight."], "쭉 가서 왼쪽으로 돌아요."],
+    ["What were you doing at eight last night?", "어젯밤 8시에 뭐 하고 있었어?", ["I was reading a book.", "I am reading a book.", "I read a book tomorrow."], "책 읽고 있었어요."],
+    ["Why do you want to learn English?", "왜 영어를 배우고 싶어?", ["Because I want to travel the world.", "Because of I want travel.", "Because travel the world."], "세계 여행을 하고 싶어서요."],
+    ["Do you mind if I sit here?", "여기 앉아도 될까?", ["No, not at all. Go ahead.", "Yes, sit down please.", "No, I mind it very."], "그럼요, 앉으세요."],
+    ["What's the weather going to be like tomorrow?", "내일 날씨 어떨 것 같아?", ["It's going to rain.", "It rained tomorrow.", "It's going to raining."], "비가 올 거예요."],
+    ["How about going to the park after school?", "학교 끝나고 공원 가는 거 어때?", ["That sounds great!", "That's sound great!", "It sounds greatly!"], "좋아!"],
+    ["What would you do if you were a bird?", "네가 새라면 뭘 할 거야?", ["I would fly to Paris.", "I will flew to Paris.", "I fly to Paris if I am bird."], "파리로 날아갈 거예요."],
+    ["How long does it take to get to school?", "학교까지 얼마나 걸려?", ["It takes ten minutes.", "It's ten years old.", "It takes at ten o'clock."], "10분 걸려요."],
+    ["Have you finished your homework yet?", "숙제 벌써 다 했어?", ["Not yet. I'll do it soon.", "Not yet. I do it yesterday.", "Yes, I finish it tomorrow."], "아직요. 곧 할게요."],
+    ["What do you want to be when you grow up?", "커서 뭐가 되고 싶어?", ["I want to be a movie director.", "I want to be a movie director yesterday.", "I am grow up a director."], "영화감독이 되고 싶어요."]];
+  /* 단계 고르기 (2026-12-05 감독님 "문제가 레벨 고를 수 있음 좋겠네"): 1 쉬움 · 2 보통 · 3 어려움. 만점 받은 단계엔 🏅 */
+  function lvPick(title, key, L3){ const R = rec[key] || {}, old = rec[key === "enLv" ? "enBest" : "jpBest"] || 0, m = n => Math.max(R[n] || 0, n === 1 && !rec[key] ? old : 0) >= 4 ? " 🏅" : "";
+    E()?.playSet({freeze:true}); S.busy = true;   // 고르는 동안 멈춤 (걸어 나가면 판이 다른 층에 남던 것)
+    return choose(title, "몇 단계로 할까?", [["🌱", "1단계 · 쉬움" + m(1), 1], ["🌿", "2단계 · 보통" + m(2), 2], ["🌳", "3단계 · 어려움" + (L3 ? " (" + L3 + ")" : "") + m(3), 3], ["↩️", "다음에 할래", 0]]).then(o => { S.busy = false; E()?.playSet({freeze:false}); return o[2] || 0; }); }
   /* 회화 목소리 (2026-12-03 감독님 "영어회화때 일레븐 랩스 목소리 못쓰나? 지금 너무 이상해"): 타워 안에서는 클로드 목소리(tts), 안 되면(사이트 사본·거절) 기기 목소리 */
   const synthSay = (t, lang, rate) => { try { if(!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = lang; u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(_){} };
   /* 일레븐랩스 (2026-12-04 감독님 "녹음 싫다고 · 입장때 비번 넣으면 되잖아"): 사이트 사본에서 입장 비번으로 풀린 키가 localStorage에 있을 때만. 키는 코드에 없고 비번으로 잠긴 채로만 올라감 */
@@ -2317,25 +2351,25 @@ export function start(api){
     if(xiGet() && !xiOff){ const v = lang === "ja" ? XI.ja : who === "kid" ? XI.kid : XI.en; if(v){ xiSpeak(t, v).catch(() => synthSay(t, synthLang, rate)); return; } }
     if(TTSV){ TTSV.speak(t, {voice:"airy", language:lang, rate:0.92}).catch(er => { if(er?.code === "not_granted" || er?.code === "unavailable") TTSV = null; if(er?.code !== "viewer_stopped") synthSay(t, synthLang, rate); }); return; } synthSay(t, synthLang, rate); };
   const enSay = (t, who) => voiceSay(t, "en", "en-US", 0.88, who);
-  function enQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "talk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
-    const nm = {yu:"Yuna", mom:"Nora", dad:"Creyong"}[S.char || "yu"] || "Yuna", fix = t => t.replace("Yuna", nm), qs = [...EN_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0;
+  function enQuiz(u, lv = 1){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "talk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
+    const nm = {yu:"Yuna", mom:"Nora", dad:"Creyong"}[S.char || "yu"] || "Yuna", fix = t => t.replace("Yuna", nm), qs = [...(lv === 3 ? EN_Q3 : lv === 2 ? EN_Q2 : EN_Q)].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0, hint = lv < 3;
     npcSay("@uemily", "Hi! Let's talk in English! 🗣️ (영어로 말해 봐요)", 2200);
-    const fin = () => { rec.enBest = Math.max(rec.enBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 영어 회화 만점! Perfect!" : `🗣️ 네 문장 중 ${okN}개 맞혔어요`, okN === 4 ? "에밀리 선생님이 별 스티커를 줬어요" : "다시 하면 다른 문장이 나와요", 2800);
+    const fin = () => { rec.enBest = Math.max(rec.enBest || 0, okN); rec.enLv = rec.enLv || {}; rec.enLv[lv] = Math.max(rec.enLv[lv] || 0, okN); save(); toast(okN === 4 ? `🗣️ 영어 ${lv}단계 만점! Perfect!` + (lv < 3 ? ` 다음엔 ${lv + 1}단계!` : "") : `🗣️ ${lv}단계 · 네 문장 중 ${okN}개 맞혔어요`, okN === 4 ? "에밀리 선생님이 별 스티커를 줬어요" : "다시 하면 다른 문장이 나와요", 2800);
       if(okN === 4){ sfx("ding"); if(!carry) carryFor("🌟", 12000, "별 스티커 가방에 쏙 넣었다 🎒"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("us_talk", "🗣️ 영어 회화 연습"); later0(2400, checkBadges); };
-    const ask = () => { if(S.floor !== "usa"){ S.busy = false; return; } const q = qs[n]; enSay(q[0]); npcSay("@uemily", `${q[0]} (${q[1]})`, 3400);
-      choose(`🗣️ 에밀리 선생님 ${n + 1}/4`, `${q[0]}  — ${q[1]}`, q[2].map((t, k) => ["💬", fix(t), k === 0]).sort(() => Math.random() - 0.5)).then(o => {
+    const ask = () => { if(S.floor !== "usa"){ S.busy = false; return; } const q = qs[n]; enSay(q[0]); npcSay("@uemily", hint ? `${q[0]} (${q[1]})` : q[0], 3400);
+      choose(`🗣️ 에밀리 선생님 ${lv}단계 · ${n + 1}/4`, hint ? `${q[0]}  — ${q[1]}` : q[0], q[2].map((t, k) => ["💬", fix(t), k === 0]).sort(() => Math.random() - 0.5)).then(o => {
         if(o[2]){ okN++; sfx("star"); enSay(o[1], "kid"); yuSay(`${o[1]} 😆`, 1900); later0(1100, () => npcSay("@uemily", pick(["Great job! 👏 (잘했어!)", "Perfect! 🌟 (완벽해!)", "Good! 😄 (좋아!)"]), 1700)); }
         else { sfx("bump"); yuSay("어… 😅", 1000); later0(600, () => { enSay(fix(q[2][0])); npcSay("@uemily", `"${fix(q[2][0])}" (${q[3]})`, 3000); }); }
         n++; later0(o[2] ? 2900 : 3800, n < 4 ? ask : fin); }); };
     later0(2300, ask); }
   /* 일본: 일본어 한마디 (네 문제). 맞히면 일본어로 읽어 줌 */
-  function jpQuiz(u){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "jtalk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
+  function jpQuiz(u, lv = 1){ const e = E(); if(!e || S.busy || G) return; S.busy = true; S.howK = "jtalk"; e.playSet({freeze:true, mark:null, pos:[u.at[0], u.at[1], u.h ?? PI]});
     const say = t => voiceSay(t, "ja", "ja-JP", 0.9);
-    const qs = [...JP_Q].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0; npcSay("@jsensei", "곤니치와! 일본어 한마디 배워 볼까요? 🗣️", 2200);
-    const fin = () => { rec.jpBest = Math.max(rec.jpBest || 0, okN); save(); toast(okN === 4 ? "🗣️ 일본어 한마디 만점! 스고이!" : `🗣️ 네 문제 중 ${okN}개 맞혔어요`, okN === 4 ? "선생님이 종이학을 접어 줬어요" : "다시 하면 다른 말이 나와요", 2800);
+    const qs = [...(lv === 3 ? JP_Q3 : lv === 2 ? JP_Q2 : JP_Q)].sort(() => Math.random() - 0.5).slice(0, 4); let n = 0, okN = 0; npcSay("@jsensei", "곤니치와! 일본어 한마디 배워 볼까요? 🗣️", 2200);
+    const fin = () => { rec.jpBest = Math.max(rec.jpBest || 0, okN); rec.jpLv = rec.jpLv || {}; rec.jpLv[lv] = Math.max(rec.jpLv[lv] || 0, okN); save(); toast(okN === 4 ? `🗣️ 일본어 ${lv}단계 만점! 스고이!` + (lv < 3 ? ` 다음엔 ${lv + 1}단계!` : "") : `🗣️ ${lv}단계 · 네 문제 중 ${okN}개 맞혔어요`, okN === 4 ? "선생님이 종이학을 접어 줬어요" : "다시 하면 다른 말이 나와요", 2800);
       if(okN === 4){ sfx("ding"); if(!carry) carryFor("🕊️", 12000, "종이학 가방에 쏙 넣었다 🎒"); } e.playSet({freeze:false, wave:1200}); S.busy = false; firstUse("jp_talk", "🗣️ 일본어 한마디"); later0(2400, checkBadges); };
     const ask = () => { if(S.floor !== "japan"){ S.busy = false; return; } const q = qs[n];
-      choose(`🗣️ 일본어 선생님 ${n + 1}/4`, q[0], q[2].map((t, k) => ["💬", t, k === 0]).sort(() => Math.random() - 0.5)).then(o => {
+      choose(`🗣️ 일본어 선생님 ${lv}단계 · ${n + 1}/4`, q[0], q[2].map((t, k) => ["💬", t, k === 0]).sort(() => Math.random() - 0.5)).then(o => {
         if(o[2]){ okN++; sfx("star"); say(q[1]); yuSay(`${q[2][0]}! 😆`, 1700); later0(1000, () => npcSay("@jsensei", pick(["세이카이! ⭕ (정답!)", "스고이~ 👏 (대단해요)", "요쿠 데키마시타! 🌸 (참 잘했어요)"]), 1700)); }
         else { sfx("bump"); yuSay("어… 😅", 1000); later0(600, () => { say(q[1]); npcSay("@jsensei", `'${q[2][0]}' (${q[1]}) 랍니다 😊`, 2800); }); }
         n++; later0(o[2] ? 2800 : 3600, n < 4 ? ask : fin); }); };
@@ -2927,13 +2961,13 @@ export function start(api){
     if(u.k === "mt_list"){ mtList(u); return; }
     if(BAR_USE[u.k]){ barKind = BAR_USE[u.k]; startGame("tuho"); return; }
     if(CATCH_USE[u.k]){ catchKind = CATCH_USE[u.k]; startGame("crab"); return; }
-    if(u.k === "jp_talk"){ jpQuiz(u); return; }
+    if(u.k === "jp_talk"){ lvPick("🗣️ 일본어 한마디", "jpLv", "상황 회화").then(lv => { if(lv && S.floor === "japan" && !S.busy && !G) jpQuiz(u, lv); }); return; }
     if(u.k === "jp_sushi"){ sushiStart(u); return; }
     if(u.k === "ap_pass"){ const L = [["japan", "🗼 일본"], ["usa", "🗽 미국"], ["joseon", "⏳ 조선"]], got = L.filter(x => rec.vis?.[x[0]]); sfx("star");   // 여권 도장: 가 본 곳
       toast(`📕 내 여권 · 도장 ${got.length}/3`, got.length ? got.map(x => x[1]).join(" · ") + (got.length < 3 ? " · 아직 안 가 본 곳이 있어요" : " · 다 모았어요!") : "아직 도장이 없어요. 탑승구에서 비행기를 타 봐요", 3800);
       yuSay(got.length >= 3 ? "도장 다 모았다!! 📕" : got.length ? "도장 꾹! 더 모아야지 📕" : "빈 여권이야… 어디부터 갈까 🤔", 1900); firstUse("ap_pass", "📕 여권 도장 보기"); later0(2400, checkBadges); return; }
     if(u.k === "ap_tokyo" || u.k === "ap_ny"){ const to = u.k === "ap_tokyo" ? "japan" : "usa"; if(!S.busy && !G && !pendingFloor) walkTo({f:"airport", to, spawn:AREA[to].spawn}); return; }
-    if(u.k === "us_talk"){ enQuiz(u); return; }
+    if(u.k === "us_talk"){ lvPick("🗣️ 영어 회화", "enLv", "힌트 없음").then(lv => { if(lv && S.floor === "usa" && !S.busy && !G) enQuiz(u, lv); }); return; }
     if(u.k === "js_seodang"){ sdQuiz(u); return; }
     if(FUN_RIDE[u.k]){ funRide(u); return; }
     if(u.k === "futsal") startGame("futsal");

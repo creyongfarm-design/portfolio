@@ -105,7 +105,7 @@ function animate(tm, dt){
   if(!W || !W.gm) return;
   // 비행기: 왼쪽에서 달려와 가운데쯤에서 떠오름 (18초마다 한 대씩)
   W.planes.forEach(P => { const cyc = ((tm / 1000 + P.off) % 18), u = cyc / 8; if(u > 1){ P.m.visible = false; return; } P.m.visible = true; const x = -30 + u * u * 90, up = Math.max(0, x - 14); P.m.position.set(T.X(x), 1.1 + up * 0.22, T.Z(-7.2)); P.m.rotation.z = up > 0 ? Math.min(0.24, up * 0.03) : 0; });
-  W.bags.forEach(Bg => { const a = (tm * 0.00022 + Bg.ph) * PI * 2; Bg.m.position.set(T.X(BELT.ci + Math.cos(a) * BELT.rx), T.hz(11), T.Z(BELT.cj + Math.sin(a) * BELT.ry)); Bg.m.rotation.y = -a + PI / 2; });
+  W.bags.forEach(Bg => { const a = (tm * 0.00007 + Bg.ph) * PI * 2; Bg.m.position.set(T.X(BELT.ci + Math.cos(a) * BELT.rx), T.hz(11), T.Z(BELT.cj + Math.sin(a) * BELT.ry)); Bg.m.rotation.y = -a + PI / 2; });
   { const L = XRAY.i1 - XRAY.i0 - 0.8, u = (tm * 0.00016) % 1, x = XRAY.i0 + 0.4 + u * L; W.xbag.position.set(T.X(x), T.hz(16), T.Z(XRAY.j)); W.xbag.visible = !(x > 16.2 && x < 17.8); }
   T.glowTick(tm);
 }
@@ -113,7 +113,8 @@ function animate(tm, dt){
 export const AIRPORT = {
   name:"크레용 국제공항",
   gate:GATE, spawnGate:SPAWN, arrive:ARRIVE,
-  seats:SEATROWS.map(([i, j]) => ({a:[i + 0.5, j + 0.3], b:[i + 4.5, j + 0.3], h:PI, H:H(13.4), k:"ap_seat"})),
+  /* 앉는 자리를 의자 앞쪽으로 (2026-12-05 감독님 "무릎이 묻히는게 아쉬워"): 깊이 0.3이면 무릎·정강이가 방석 속에 묻혔음 */
+  seats:SEATROWS.map(([i, j]) => ({a:[i + 0.5, j + 0.12], b:[i + 4.5, j + 0.12], h:PI, H:H(13.4), k:"ap_seat"})),
   sitLines:{ap_seat:["비행기 뜬다!! ✈️", "탑승 시간 언제지… 두근두근 💓", "창가 자리 앉고 싶다 🪟", "딩동~ 방송 나왔어 📢"]},
   use:[
     {at:[4.3, 7.7], k:"checkin", h:PI, r:0.8},
