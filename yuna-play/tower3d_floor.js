@@ -1118,7 +1118,7 @@ function makePerson(look, b = {}, extra = {}){
 /* 자세 (tower3d.js pose 그대로, 앉은 엉덩이 높이만 2.5D 의자에 맞춤) */
 function pose(p, kind, t, opt = {}){
   const {hips, chest, head, legs, arms} = p;
-  hips.position.y = 0.9; hips.rotation.set(0, 0, 0); chest.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0); head.scale.y = 1;
+  hips.position.y = 0.9; hips.position.x = 0; hips.rotation.set(0, 0, 0); chest.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0); head.scale.y = 1;
   legs.forEach(l => { l.hip.rotation.set(0, 0, 0); l.knee.rotation.set(0, 0, 0); });
   arms.forEach((a, k) => { a.sh.rotation.set(0, 0, (k ? -1 : 1) * 0.07); a.el.rotation.set(0, 0, 0); });
   chest.scale.set(1, 1 + (reduce ? 0 : Math.sin(t * 1.6 + (opt.ph || 0)) * 0.012), 1);
@@ -2485,7 +2485,9 @@ function playPost(){
   if(H){ const sl = now < PL.slosh ? (PL.slosh - now) / 700 : 0;
     p.arms.forEach((a, n) => { const sg = n ? -1 : 1; a.sh.rotation.set(-0.78 + (PL.moving ? Math.sin(PL.step * 2) * 0.03 : 0) - sl * 0.25, 0, sg * 0.1); a.el.rotation.set(-1.05, 0, sg * 0.62); });
     if(PL.moving){ p.chest.rotation.x = 0.06; p.head.rotation.x = 0.22; } }   // 컵 내려다보며 걷기
-  if(now < (PL.wig || 0) && !reduce){ const w = Math.sin(t * 13), u = Math.min(1, (PL.wig - now) / 250); p.hips.rotation.z += w * 0.24 * u; p.hips.rotation.y += w * 0.26 * u; p.chest.rotation.z -= w * 0.22 * u; p.chest.rotation.y -= w * 0.12 * u; }
+  if(now < (PL.wig || 0) && !reduce && standing()){ const w = Math.sin(t * 10), u = Math.min(1, (PL.wig - now) / 250), dx = w * 0.075 * u, tl = w * 0.15 * u;   /* 엉덩이를 양옆으로 (2026-12-22) */
+    p.hips.position.x += dx; p.hips.rotation.z += tl; p.chest.rotation.z -= tl * 1.5;
+    p.legs.forEach(l => { l.hip.rotation.z -= tl + Math.asin(dx / 0.8); }); }
   placeBody(p, PL.i, PL.j, PL.h + spin, PL.gy + PL.jy + hop + (PL.moving && !PL.jy && !PL.swim && !reduce ? Math.abs(Math.sin(PL.step)) * (H ? 0.012 : 0.035) : 0), PL.swim, t, 0, PL.moving, PL.stroke);
   if(PL.sit && (PL.sit.swing || PL.sit.sway) && !reduce){   // 그네·해먹: 앉은 채로 앞뒤(swing) · 옆(sway)으로 흔들 (2026-11-23 감독님 "그네 같은 물건도 이용할수있게")
     const s = PL.sit, w = Math.sin((now - (s.t0 || (s.t0 = now))) / 1000 * (s.swing ? 2.4 : 1.3)), fw = (s.swing || 0) * w, sw = (s.sway || 0) * w, h = PL.h;
@@ -2568,10 +2570,11 @@ function actPose(p, t, now){
     p.hips.position.y = 0.9 - 0.3 * u; p.legs.forEach(l => { l.hip.rotation.x = -1.15 * u; l.knee.rotation.x = 1.9 * u; }); p.chest.rotation.x = 0.38 * u; p.head.rotation.x = -0.3 * u;
     arms2(-0.7 - 0.5 * u, 0.12, -1.6); }
   else if(k === "butt"){ pose(p, "stand", t, {});   // 엉덩이춤 (2026-12-03 감독님 "기분좋을때 엉덩이춤"): 등 돌려 살짝 숙이고 엉덩이 씰룩씰룩, 가끔 뒤돌아 봄
-    const w = reduce ? 0 : Math.sin(t * 13), u = Math.min(1, (now - A.t0) / 300);
-    p.hips.position.y = 0.9 - 0.07 * u; p.hips.rotation.z = w * 0.2 * u; p.hips.rotation.y = w * 0.22 * u;
-    p.legs.forEach(l => { l.hip.rotation.x = -0.32 * u; l.knee.rotation.x = 0.55 * u; });
-    p.chest.rotation.x = 0.42 * u; p.chest.rotation.z = -w * 0.26 * u; p.chest.rotation.y = -w * 0.18 * u;
+    /* 2026-12-22 감독님 "다리 위주로 움직이네 엉덩이가 양옆으로 움직여야 재밌지": 엉덩이를 옆으로 밀고(x) 기울이되 발은 제자리에 두고, 윗몸은 반대로 버팀 */
+    const w = reduce ? 0 : Math.sin(t * 10), u = Math.min(1, (now - A.t0) / 300), dx = w * 0.085 * u, tl = w * 0.17 * u;
+    p.hips.position.y = 0.9 - 0.07 * u; p.hips.position.x = dx; p.hips.rotation.z = tl; p.hips.rotation.y = w * 0.07 * u;
+    p.legs.forEach(l => { l.hip.rotation.x = -0.32 * u; l.knee.rotation.x = 0.55 * u; l.hip.rotation.z = -tl - Math.asin(dx / 0.8); });
+    p.chest.rotation.x = 0.42 * u; p.chest.rotation.z = -tl * 1.5; p.chest.rotation.y = -w * 0.08 * u;
     p.arms.forEach((a, n) => { a.sh.rotation.set(-0.55 * u, 0, (n ? -1 : 1) * 0.12); a.el.rotation.set(-0.35 * u, 0, 0); });
     p.head.rotation.y = Math.sin(t * 1.8) > 0.3 ? 0.75 * u : 0; p.head.rotation.x = -0.2 * u; }
   else if(k === "pong"){ const sw = A.swing ? Math.max(0, 1 - (now - A.t0) / 380) : 0; pose(p, "stand", t, {});   // 탁구 (치면 sw)
@@ -2666,11 +2669,13 @@ function playNear(){
   Object.entries(PL.actors).forEach(([k, a]) => { const d = Math.hypot(a.i - PL.i, a.j - PL.j); if(d < 1.7 && d - 0.9 < bd){ bd = d - 0.9; /* 아빠·엄마·지유는 옆 사람보다 먼저 */ best = {id:"@" + k, name:ACT_NAME[k] || k, role:"", task:"", d}; } });
   return best;
 }
+const NOSTAND = new Set(["bath", "bounce", "play", "ride", "bike", "horse", "sushi", "pullup", "yoga", "read", "eat", "draw", "vod", "pray", "run", "squat"]);   // 서 있지 않은 동작 (엉덩이춤 못 춤)
+const standing = () => !PL.swim && !PL.sit && !(PL.act && (PL.act.drive || PL.act.fn || NOSTAND.has(PL.act.k)));
 function playState(){
   const m = markPos(); let mark = null;
   if(m){ PV2.set(m.x, m.y + 1.4, m.z).project(R.camera); mark = {x:(PV2.x * 0.5 + 0.5) * R.w, y:(-PV2.y * 0.5 + 0.5) * R.h, front:PV2.z < 1, d:Math.hypot(m.x + OX - PL.i, m.z + OZ - PL.j)}; }
   const act = {}; Object.entries(PL.actors).forEach(([k, a]) => act[k] = {i:a.i, j:a.j, moving:a.moving});
-  return {floor:R.fid, i:PL.i, j:PL.j, h:PL.h, jy:PL.jy, boost:Math.max(0, PL.boost - clock()), swim:!!PL.swim, sit:PL.sit ? (PL.sit.id || "seat") : null, fit:curFit(), moving:PL.moving, dv:PL.act?.drive ? Math.abs(PL.dv || 0) : 0, near:playNear(), ball:PL.ball && {i:PL.ball.i, j:PL.ball.j, v:Math.hypot(PL.ball.vi, PL.ball.vj)}, mark, actors:act, w:R.w, hgt:R.h};
+  return {floor:R.fid, i:PL.i, j:PL.j, h:PL.h, jy:PL.jy, boost:Math.max(0, PL.boost - clock()), swim:!!PL.swim, stand:standing(), sit:PL.sit ? (PL.sit.id || "seat") : null, fit:curFit(), moving:PL.moving, dv:PL.act?.drive ? Math.abs(PL.dv || 0) : 0, near:playNear(), ball:PL.ball && {i:PL.ball.i, j:PL.ball.j, v:Math.hypot(PL.ball.vi, PL.ball.vj)}, mark, actors:act, w:R.w, hgt:R.h};
 }
 function playTags(now){
   if(!R.pl) return;

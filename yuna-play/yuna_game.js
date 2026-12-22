@@ -1249,7 +1249,7 @@ export function start(api){
     dodge:["🤾 피구", "가운데 줄 왼쪽이 우리 팀. 날아오는 공은 피하고, 닿기 직전에 누르면 받아요. 받은 공은 상대 팀에게 던져 맞혀요", "WASD · 화살표 = 이동, 스페이스 · E = 받기 · 던지기", "동그라미 = 이동, 분홍 버튼 = 받기 · 던지기"],
     shop:["🍢 분식집 알바", "손님이 말한 음식을 눌러 쟁반에 담고 내 줘요", "숫자 1~5 = 음식 담기 · Q W E = 손님에게 내주기 · ⌫ = 비우기", "손가락으로 음식 누르기"],
     film:["🎬 영화 촬영", "감독: NG가 보이면 컷, 깨끗하면 OK · 촬영감독: 틀을 움직여 배우 따라가기 · 배우: 맞는 표정 고르기", "스페이스 = 큰 버튼 · 숫자 1~4 = 고르기 · 화살표 = 카메라 틀", "화면 버튼 누르기 · 화면 끌어서 카메라 틀"],
-    race:["🏊 수영 시합", "삐 소리에 출발! 노란 원이 버튼에 닿을 때마다 박자 맞춰 눌러요. 마구 누르면 느려져요", "스페이스 · E = 출발 · 박자", "💨 버튼 = 출발 · 박자"],
+    race:["🏊 수영 시합", "3 · 2 · 1 출발! 하면 눌러서 뛰어들어요. 노란 원이 버튼에 닿을 때마다 박자 맞춰 눌러요. 마구 누르면 느려져요", "스페이스 · E = 출발 · 박자", "💨 버튼 = 출발 · 박자"],
     hide:["🙈 숨바꼭질", "숨은 사람을 찾아다녀요. 가까워지면 뜨거워져요", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
     tag:["🏃 술래잡기", "시간 안에 쫓아가서 잡아요. 번개 사탕을 먹으면 빨라져요", "WASD · 화살표 = 이동, Shift = 달리기", "동그라미 = 이동, 🏃 = 달리기"],
     freeze:["🧊 얼음!", "들키지 않게 움직이지 말고 가만히 있어요", "키에서 손 떼기", "동그라미에서 손 떼기"],
@@ -2183,10 +2183,12 @@ export function start(api){
     Object.keys(S.vil || {}).forEach(k => { const a = S.st?.actors?.[k]; if(a && a.j < M.pool.walk[3] + 0.4 && a.i < M.blockI + 0.3) e.playActor(k, {at:[1.6 + Math.random() * 1.6, 27.2 + Math.random() * 1.4, PI], to:null}); });   // 출발대 뒤 사람은 비켜 줌
     setup(); rcBoard();
     if(G.riv.length){ const k = G.riv[G.riv.length - 1]; npcSay("@" + k, pick(RC_RIV[k].hi), 2400); }
-    toast(G.cup ? `🏆 동네 수영 대회 · ${G.cup === "heat" ? "예선 (2등 안에 들면 결승)" : "결승"}` : mode === "solo" ? "⏱️ 50m 기록 재기!" : "🏊 50m 수영 시합!", "삐 소리에 💨 출발 · 그다음엔 버튼이 반짝일 때 박자 맞춰 누르기 (스페이스)", 3400);
+    toast(G.cup ? `🏆 동네 수영 대회 · ${G.cup === "heat" ? "예선 (2등 안에 들면 결승)" : "결승"}` : mode === "solo" ? "⏱️ 50m 기록 재기!" : "🏊 50m 수영 시합!", "3 · 2 · 1 출발! 하면 💨 · 그다음엔 버튼이 반짝일 때 박자 맞춰 누르기 (스페이스)", 3400);
     later(1300, () => { if(G?.type === "race") yuSay(S.st?.fit === "swim" ? "수영복 입었으니까 더 빠를 거야 🩱" : "앗 수영복 입을걸… 탈의실 🩱 (조금 느려요)", 1800); });
-    later(2600, () => { if(G?.type !== "race") return; toast("자리에~", "", 900); sfx("blip"); E()?.playEmote?.("yu", "🏁", 900);
-      later(1000 + Math.random() * 900, () => { if(G?.type !== "race") return; G.phase = "race"; G.t1 = now(); sfx("go"); toast("삐—! 출발 🏊", "", 900);
+    /* 3·2·1 카운트 (2026-12-22 감독님 "수영할때 스타트타이밍을 모르겠어 3 2 1 해줘"): 예전엔 "자리에~" 뒤 아무 때나 삐 */
+    later(2600, () => { if(G?.type !== "race") return; E()?.playEmote?.("yu", "🏁", 900);
+      ["3", "2", "1"].forEach((n, k) => later(k * 850, () => { if(G?.type !== "race" || G.phase !== "ready") return; tmShow("good", n); toast(n, "", 700); sfx("blip"); }));
+      later(3 * 850, () => { if(G?.type !== "race") return; G.phase = "race"; G.t1 = now(); sfx("go"); tmShow("perfect", "출발!"); toast("출발! 🏊 지금 💨", "", 900);
         G.riv.forEach((k, n) => later(160 + Math.random() * 220 + (k === "coach" ? -60 : 0), () => { if(G?.type !== "race") return; const L = RC_RIV[k];
           G.spd[k] = L.v * 1.3; E()?.playActor(k, {at:[M.startI, M.lanes[L.lane], PI / 2], pose:"swim", to:[M.endI, M.lanes[L.lane]], spd:G.spd[k]}); }));
         later(1400, () => { if(G?.type === "race" && !G.dove) rcDive(true); }); }); }); }
@@ -2195,7 +2197,7 @@ export function start(api){
     if(!late && G.react < 450){ yuSay("출발 완벽! ⚡", 1200); e.playEmote?.("yu", "⚡", 900); } else if(late) yuSay("앗 늦었다! 💦", 1200);
     toast("노란 원이 버튼에 닿을 때 💨!", "하나 · 둘 박자를 맞추면 빨라지고, 마구 누르면 느려져요", 3600); }
   function rcTap(){ if(G?.type !== "race") return; const t = now();
-    if(G.phase === "ready"){ if(t - G.last > 600){ G.early++; yuSay(G.early > 1 ? "아직이야 아직! 😳" : "앗 아직 삐 안 했어! 😳", 1100); } G.last = t; return; }
+    if(G.phase === "ready"){ if(t - G.last > 600){ G.early++; yuSay(G.early > 1 ? "아직이야 아직! 😳" : "앗 아직 출발 안 했어! 3 2 1 기다려~ 😳", 1300); } G.last = t; return; }
     if(G.phase !== "race" || G.fin.yu) return;
     if(!G.dove){ rcDive(false); G.last = t; return; }
     if(t - G.last < 85) return; G.last = t;
@@ -3357,7 +3359,7 @@ export function start(api){
       const qn = n && sp && sp.f === st.floor && (sp.talk === n.id || Array.isArray(sp.talk) && sp.talk.includes(n.id));   // 할 일 상대가 엘베 앞에 있어도 말 걸기 먼저
       const land = S.boat && st.floor === "river" && now() - S.boat.t0 > 2500 && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) < 1.7;   // 오리배: 선착장 앞이면 내리기
       if(S.boat && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) > 2.5) S.boat.far = true;
-      { const pq = playing(); if(quitB.hidden === pq) quitB.hidden = !pq; const bh = false; if(buttB.hidden !== bh) buttB.hidden = bh; const bp = Math.min(1, (now() - buttAt) / BUTT_CD); buttB.style.setProperty("--p", bp.toFixed(3)); buttB.classList.toggle("full", bp >= 1); }
+      { const pq = playing(); if(quitB.hidden === pq) quitB.hidden = !pq; const bh = !st?.stand || !!(S.boat || S.bike || S.sushi || G?.type === "race"); if(buttB.hidden !== bh) buttB.hidden = bh; const bp = Math.min(1, (now() - buttAt) / BUTT_CD); buttB.style.setProperty("--p", bp.toFixed(3)); buttB.classList.toggle("full", bp >= 1); }
       let mode = S.sushi ? "sgrab" : S.bike ? (now() - S.bike.t0 > 1200 ? "land" : "") : S.boat ? (land ? "land" : "") : G?.type === "grill" ? "flip" : G?.type === "arcade" ? "mash" : G?.type === "futsal" ? "shoot" : G?.type === "pong" ? "hit" : G?.type === "tennis" ? "" : G?.type === "squirt" ? "squirt" : G?.type === "bumper" ? "bboost" : G?.type === "dodge" ? (G.holder === "yu" ? "dthrow" : "dcatch") : G?.type === "shop" || G?.type === "film" ? "" : G?.type === "race" ? "kick" : G?.type === "claw" ? "grab" : G?.type === "tuho" ? "tuho" : hideAt ? "hide" : PR.chase ? "" : qn ? "talk" : nearElev ? "elev" : retry ? "retry" : booth ? "dress" : myRoom && PR.place ? "place" : use ? "use:" + use.k : n ? "talk" : myRoom ? "room" : !G && !S.busy && PR.down >= 4 && !st.moving && PRANK[st.floor] ? "tidy" : "";
       { const tp = G?.type === "tennis" && G.phase !== "end"; if(tnPad.hidden === tp){ tnPad.hidden = !tp; toastEl.classList.toggle("up", tp); root.classList.toggle("tn", tp); jumpB.style.visibility = tp ? "hidden" : ""; runB.querySelector("b").textContent = tp ? "대시" : "달리기"; }
         const sv = tp && G.phase === "yuserve" ? "1" : tp && G.phase === "toss" ? "2" : ""; if(tp && tnPad.dataset.sv !== sv){ tnPad.dataset.sv = sv; tnPad.querySelector(".d b").textContent = sv === "2" ? "지금!" : sv ? "강서브" : "강타"; tnPad.querySelector(".l b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "로브"; tnPad.querySelector(".p b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "드롭"; } }
@@ -3461,7 +3463,8 @@ export function start(api){
   /* 엉덩이춤 (2026-12-03 감독님 "유나 점프 말고 기분좋을때 엉덩이춤춰야겠다 버튼하나 만들어 자주는 못하고"): 40초에 한 번, 분홍 고리가 다 차면 다시 출 수 있음 */
   const BUTT_CD = 40000; let buttAt = -BUTT_CD;
   function doButt(){ const e = E(), st = S.st; if(!e || !st) return; const t = now();
-    if(playing() || S.busy || S.boat || st.swim || st.sit){   /* 놀이·탈것 중엔 하던 걸 멈추지 않고 엉덩이만 씰룩 (2026-12-22 감독님 "게임 중간에 엉덩이춤은 출수있어야해 전체적으로") */
+    if(!st.stand || S.boat || S.bike || S.sushi || G?.type === "race") return;   /* 서 있을 때만 (2026-12-22 감독님 "수영에서 엉덩이춤 빼야지... 서있는 상황에서만 해줘") */
+    if(playing() || S.busy){   /* 놀이·탈것 중엔 하던 걸 멈추지 않고 엉덩이만 씰룩 (2026-12-22 감독님 "게임 중간에 엉덩이춤은 출수있어야해 전체적으로") */
       if(t - buttAt < 1500) return; buttAt = t - BUTT_CD + 1500; e.playSet({wig:2200}); sfx("ding"); yuSay(pick(["씰룩씰룩~ 🍑🎶", "신난다~ 🍑", "룰루랄라 🎶"]), 1400);
       [0, 700, 1400].forEach((ms, n) => later0(ms, () => e.playEmote?.("yu", ["🍑", "🎶", "✨"][n], 800))); return; }
     if(t - buttAt < BUTT_CD){ yuSay(pick(["헉헉 엉덩이 쉬는 중 😆", "조금 있다 또 출게~ 🍑"]), 1100); return; }
