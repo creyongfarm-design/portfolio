@@ -2165,7 +2165,8 @@ export function start(api){
     fr:{n:"지유", lane:3, v:1.5, kick:0, fade:0.06, hi:["나 수영 학원 다닌다~ 😆", "유나 옆 레인이다! 화이팅~"], win:"내가 이겼다~ 😜", lose:"와 너 진짜 빠르다! 👏"},
     mom:{n:"엄마", lane:5, v:1.56, kick:0.03, fade:0, hi:["엄마도 열심히 할게~ 😉", "유나야 천천히 해도 돼~ 💕"], win:"엄마가 이겼네~ 😆", lose:"우리 유나 최고! 👏"},
     coach:{n:"선생님", lane:6, v:1.86, kick:0.08, fade:0, hi:["선생님은 국가대표 출신이다~ 💪", "전력으로 간다! 🏊"], win:"아직 선생님이 한 수 위~ 💪", lose:"이야… 선생님이 졌다! 국가대표감! 🥇"}};
-  const RC_BEAT = 500;   // 물장구 박자 (2026-11-28 감독님 "타이밍도 섬세하게"): 버튼이 반짝일 때 맞춰 누르면 PERFECT. 막 누르기보다 박자가 빠름
+  const RC_BEAT = 700, RC_OK = 170, RC_GOOD = 300;   // 2026-12-22 감독님 "수영이 타이밍 맞추기 힘들어" → 박자 0.5→0.7초, 맞는 폭 넓힘(PERFECT ±90→±170ms, GOOD ±170→±300ms), 엇박도 조금은 나감
+    // 물장구 박자 (2026-11-28 감독님 "타이밍도 섬세하게"): 버튼이 반짝일 때 맞춰 누르면 PERFECT. 막 누르기보다 박자가 빠름
   const RC_SUIT = 1.07;   // 수영복 입으면 7% 빠름 (2026-11-28 감독님 "수영복 입으면 더 빨라진다던가")
   const RC_T = 1.75;   // 화면 기록 = 실제 초 × 1.75 (50m가 30~50초쯤으로 보이게)
   const rcFmt = ms => (ms / 1000 * RC_T).toFixed(2);
@@ -2195,14 +2196,14 @@ export function start(api){
     if(G.phase !== "race" || G.fin.yu) return;
     if(!G.dove){ rcDive(false); G.last = t; return; }
     if(t - G.last < 85) return; G.last = t;
-    const n = Math.round((t - G.dove) / RC_BEAT), d = Math.abs(t - G.dove - n * RC_BEAT), gr = d <= 90 ? "perfect" : d <= 170 ? "good" : "off", ga = gr === "perfect" ? 1.1 : gr === "good" ? 0.8 : 0.2;
+    const n = Math.round((t - G.dove) / RC_BEAT), d = Math.abs(t - G.dove - n * RC_BEAT), gr = d <= RC_OK ? "perfect" : d <= RC_GOOD ? "good" : "off", ga = gr === "perfect" ? 1.1 : gr === "good" ? 0.85 : 0.45;
     /* 박자 0.5초 (2026-11-29 감독님 "무슨 원리로 속도를 올리는건지 모르겠음" → 느리게 + 모여드는 원). 한 박자 안에서는 제일 잘 맞은 것만 치고, 더 누를수록 조금씩 깎임 (허우적) */
     if(n !== G.beatN){ G.beatN = n; G.bTaps = 0; G.bBest = 0; G.bAdd = 0;
       G.combo = gr === "perfect" ? (G.combo || 0) + 1 : 0; if(gr === "perfect"){ G.perf = (G.perf || 0) + 1; G.bestCombo = Math.max(G.bestCombo || 0, G.combo); }
       tmShow(gr === "off" ? "late" : gr, gr === "perfect" ? "PERFECT" : gr === "good" ? "GOOD" : "엇박 💦", G.combo >= 3 ? `${G.combo} 콤보 🔥` : ""); }
-    else if(G.bTaps === 2){ G.combo = 0; tmShow("late", "허우적 💦", "박자에 한 번씩만!"); }
-    G.bTaps++; G.bBest = Math.max(G.bBest, ga); const want = Math.max(0.3, G.bBest - 0.1 * (G.bTaps - 1)), add = want - G.bAdd; G.bAdd = want;
-    G.pow = Math.max(0, Math.min(2.2, G.pow + add)); if(G.pow > 1.45 && Math.random() < 0.12) E()?.playEmote?.("yu", "💨", 600); }
+    else if(G.bTaps === 3){ G.combo = 0; tmShow("late", "허우적 💦", "박자에 한 번씩만!"); }
+    G.bTaps++; G.bBest = Math.max(G.bBest, ga); const want = Math.max(0.4, G.bBest - 0.06 * Math.max(0, G.bTaps - 2)), add = want - G.bAdd; G.bAdd = want;
+    G.pow = Math.max(0, Math.min(2.2, G.pow + add * RC_BEAT / 500)); /* 박자가 느려진 만큼 한 번에 더 나감 */ if(G.pow > 1.45 && Math.random() < 0.12) E()?.playEmote?.("yu", "💨", 600); }
   function rcPlace(st){ const M = AREA_MOD.gym, x = k => G.fin[k] ? 1e9 - G.fin[k] : k === "yu" ? (st?.i ?? 0) : (st?.actors?.[k]?.i ?? 0);
     return ["yu", ...G.riv].sort((a, b) => x(b) - x(a)); }
   function rcHud(){ if(!G.riv) return "🏊"; if(G.phase === "ready") return "🏁 삐 소리 나면 💨!"; const M = AREA_MOD.gym, st = S.st; if(!st || !M) return "🏊";
@@ -2234,7 +2235,7 @@ export function start(api){
     if(G.phase !== "race") return;
     const len = M.endI - M.startI;
     if(G.dove && !G.fin.yu){ G.pow *= Math.exp(-dt * 1.6); const glide = Math.max(0, 1 - (t - G.dove) / 1000) * 0.6, suit = st.fit === "swim" ? RC_SUIT : 1, v = Math.min(2.15 * suit, (0.55 + G.pow + glide) * suit);
-      { const ph = (t - G.dove) % RC_BEAT, on = ph < 90 || ph > RC_BEAT - 90, u = ph / RC_BEAT; if(act.classList.contains("beat") !== on) act.classList.toggle("beat", on);
+      { const ph = (t - G.dove) % RC_BEAT, on = ph < RC_OK || ph > RC_BEAT - RC_OK, u = ph / RC_BEAT; if(act.classList.contains("beat") !== on) act.classList.toggle("beat", on);
         act.classList.add("rhy"); act.style.setProperty("--rg", (1 + (1 - u) * 0.95).toFixed(3)); act.style.setProperty("--ro", (0.25 + u * 0.75).toFixed(2)); }   // 원이 버튼에 딱 닿는 순간 = 박자
       if(Math.abs(v - G.v) > 0.03 || !G.vSent){ G.v = v; G.vSent = 1; e.playSet({auto:{h:PI / 2, v}}); }
       if(st.i >= M.endI - 0.02){ G.fin.yu = t - G.t1; e.playSet({auto:null}); sfx("pick"); act.classList.remove("beat", "rhy"); } }
