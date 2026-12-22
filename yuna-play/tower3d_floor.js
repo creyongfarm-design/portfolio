@@ -2485,6 +2485,7 @@ function playPost(){
   if(H){ const sl = now < PL.slosh ? (PL.slosh - now) / 700 : 0;
     p.arms.forEach((a, n) => { const sg = n ? -1 : 1; a.sh.rotation.set(-0.78 + (PL.moving ? Math.sin(PL.step * 2) * 0.03 : 0) - sl * 0.25, 0, sg * 0.1); a.el.rotation.set(-1.05, 0, sg * 0.62); });
     if(PL.moving){ p.chest.rotation.x = 0.06; p.head.rotation.x = 0.22; } }   // 컵 내려다보며 걷기
+  if(now < (PL.wig || 0) && !reduce){ const w = Math.sin(t * 13), u = Math.min(1, (PL.wig - now) / 250); p.hips.rotation.z += w * 0.24 * u; p.hips.rotation.y += w * 0.26 * u; p.chest.rotation.z -= w * 0.22 * u; p.chest.rotation.y -= w * 0.12 * u; }
   placeBody(p, PL.i, PL.j, PL.h + spin, PL.gy + PL.jy + hop + (PL.moving && !PL.jy && !PL.swim && !reduce ? Math.abs(Math.sin(PL.step)) * (H ? 0.012 : 0.035) : 0), PL.swim, t, 0, PL.moving, PL.stroke);
   if(PL.sit && (PL.sit.swing || PL.sit.sway) && !reduce){   // 그네·해먹: 앉은 채로 앞뒤(swing) · 옆(sway)으로 흔들 (2026-11-23 감독님 "그네 같은 물건도 이용할수있게")
     const s = PL.sit, w = Math.sin((now - (s.t0 || (s.t0 = now))) / 1000 * (s.swing ? 2.4 : 1.3)), fw = (s.swing || 0) * w, sw = (s.sway || 0) * w, h = PL.h;
@@ -2715,6 +2716,7 @@ export function playSet(o){
   if("face" in o) PL.face = o.face ?? null;
   if("auto" in o) PL.auto = o.auto ? {h:o.auto.h ?? PL.h, v:o.auto.v ?? 0} : null;
   if("wave" in o) PL.wave = clock() + o.wave;
+  if("wig" in o) PL.wig = o.wig ? clock() + o.wig : 0;   // 놀이 중 엉덩이춤: 하던 자세 위에 엉덩이만 씰룩 (2026-12-22 감독님 "게임 중간에 엉덩이춤은 출수있어야해")
   if("boost" in o) PL.boost = o.boost ? clock() + o.boost : 0;
   if(o.cam){ const c = o.cam; if(c.yaw != null) PL.yaw = c.yaw; if(c.el != null) PL.el = c.el; if(c.d != null){ PL.d = c.d; PL.dd = c.d; } }   // 시험용 카메라 (2026-11-26)
   if("ball" in o) PL.ball = o.ball ? {i:o.ball[0], j:o.ball[1], vi:0, vj:0} : null;

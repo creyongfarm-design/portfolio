@@ -400,6 +400,7 @@ const CSS = `
 @media (max-width:520px){.yg-help{display:none}.yg-hud{top:calc(max(10px,env(safe-area-inset-top)) + 80px)}
   .yg-toast{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 124px);max-width:calc(100% - 28px);width:max-content;white-space:normal;word-break:keep-all;font-size:17px;line-height:1.3;padding:9px 16px}}   /* 폰: 아래 버튼에 가려서 위로 (2026-11-29) */
 .t3-bub.yu{border-color:#FF6FA8}.t3-stem.yu{background:#FF6FA8}
+.yg-jump.nosit{visibility:hidden!important}
 .yg-jump{pointer-events:auto;position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 9px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 108px);display:grid;justify-items:center;gap:4px;border:0;background:none;padding:0}
 .yg-jump span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--card) 88%,transparent);border:1.5px solid #FF8FB8;color:#E2507F;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 20px -10px rgba(200,40,110,.6)}
 .yg-jump span{font-size:26px;line-height:1}
@@ -1259,7 +1260,7 @@ export function start(api){
     edit:["🎞️ 몰래 편집", "장면 · 음악 · 자막을 하나씩 골라요", "숫자 키로도 골라요", "눌러서 골라요"],
     list:["🛒 장보기 쪽지", "쪽지에 적힌 세 가지를 잘 외웠다가, 진열대에서 맞는 걸 골라요", "숫자 키 1 · 2 · 3 으로도 골라요", "눌러서 골라요"],
     swim:["🏊‍♀️ 수영 시합", "출발하면 수영장 반대쪽 끝까지 먼저 가요", "WASD · 화살표 = 헤엄치기", "동그라미 = 헤엄치기"],
-    boat:["🦢 오리배", "직접 저어서 강을 돌아다녀요. 선착장으로 돌아오면 내려요", "WASD · 화살표 = 젓기, E = 내리기", "동그라미 = 젓기, ⚓ 버튼 = 내리기"],
+    boat:["🦢 오리배", "강에 떠 있는 아기오리 🐥 6마리를 찾아 배를 대 줘요. 다 찾으면 선착장으로 돌아와 내려요", "WASD · 화살표 = 젓기, E = 내리기", "동그라미 = 젓기, ⚓ 버튼 = 내리기"],
     sushi:["🍣 회전초밥", "접시가 내 앞에 오면 ✋ 집기! 검은 접시 초록 초밥은 와사비라 피해요", "E · 스페이스 = 집기", "✋ 버튼 = 집기"],
     bike:["🚲 자전거", "직접 몰아서 달려요. 다 타면 🚲 버튼으로 내려요", "WASD · 화살표 = 달리기, E = 내리기", "동그라미 = 달리기, 🚲 버튼 = 내리기"]};
   /* 2026-12-01 감독님 "하는법은 한번에 보여주면 쓸모없어. 그 상황에 맞는게 게임할때 볼수있어야지": 놀이 중엔 그 놀이 한 줄만, 돌아다닐 땐 바로 앞 놀이 · 지금 있는 곳 · 걷는 법만 */
@@ -1478,12 +1479,14 @@ export function start(api){
     if(PR.cat && PR.f === f) L.push({id:"hcat", e:"🐈", model:"cat", i:PR.cat.at[0], j:PR.cat.at[1], y:0.27, s:0.62, pick:false, glow:false, bob:false});
     if(G?.type === "catmeat" && G.cat) L.push({id:"pcat", e:"🐈", model:"cat", meat:true, i:G.cat[0], j:G.cat[1], y:0.27, s:0.62, pick:false, glow:false, bob:false});
     if(!G) (PLAY_SIGN[f] || []).forEach(([k, em]) => { const u = (USE[f] || []).find(x => x.k === k); if(u) L.push({id:"sg_" + k, e:em, i:u.at[0], j:u.at[1], y:1.55, s:0.5, pick:false, glow:true, bob:true}); });
+    if(S.boat?.ducks) S.boat.ducks.forEach(d => { if(!d.got) L.push({id:d.id, e:"🐥", i:d.i, j:d.j, y:0.5, s:0.62, r:0.8}); });
     if(REQ && REQ.floor === f) L.push({id:"req", e:"💬", on:REQ.id, pick:false, glow:false, s:0.4});
     e.playItems(L);
   }
   /* 주웠을 때 */
   function onPick(id){
     const e = E(), f = S.floor;
+    if(id.startsWith("bd") && S.boat?.ducks){ boatDuck(id); return; }
     if(id[0] === "t" && TREASURE[f]){ const k = +id.slice(1), tr = TREASURE[f][k]; if(!tr) return; rec.tre[`${f}:${k}`] = 1; save(); sfx("pick");
       const n = floorFound(f); e?.playEmote?.("yu", tr[0], 1600); yuSay(pick(["보물이다!! ✨", "우와 이거 내 거! 😆", "반짝반짝 ✨", "찾았다~! 🎉"]), 1800);
       toast(`${tr[0]} ${tr[1]} 찾았다!`, `${flS(f)} 보물 ${n}/6`);
@@ -1502,7 +1505,7 @@ export function start(api){
   }
 
   /* ---------- 미니게임 ---------- */
-  function endGame(){ if(!G) return; const was = G.type, wasRv = G.rv, wasG = G; clearInterval(G.iv); G.tm?.forEach(clearTimeout); const e = E(); if(e){ e.playSet({ball:null, freeze:false, act:null}); } if(was === "claw"){ try { WFM?.claw?.stop(); if(e){ e.playSet({camLock:null}); if(wasG.cam) e.playSet({cam:wasG.cam}); } } catch(_){} } G = null; tnPad.classList.remove("go"); act.classList.remove("beat", "rhy"); hud.hidden = true; grillEl.hidden = true; grillEl.classList.remove("claw"); grillEl.querySelector(".bar em").style.left = ""; pickEl.hidden = true;
+  function endGame(){ if(!G) return; const was = G.type, wasRv = G.rv, wasG = G; clearInterval(G.iv); G.tm?.forEach(clearTimeout); const e = E(); if(e){ e.playSet({ball:null, freeze:false, act:null}); } if(was === "claw"){ try { WFM?.claw?.stop(); if(e){ e.playSet({camLock:null, camLead:null}); if(wasG.cam) e.playSet({cam:wasG.cam}); } } catch(_){} } G = null; tnPad.classList.remove("go"); act.classList.remove("beat", "rhy"); hud.hidden = true; grillEl.hidden = true; grillEl.classList.remove("claw"); grillEl.querySelector(".bar em").style.left = ""; pickEl.hidden = true;
     if(was === "ending"){ nightEl.classList.remove("on"); lbOn(false); credEl.hidden = true; fade.classList.remove("on"); }
     if(COL.has(was) || was === "catmeat") refreshItems();
     if(was === "tennis") tnClean(wasRv);
@@ -2498,7 +2501,7 @@ export function start(api){
     }
     if(type === "claw"){   // 인형뽑기
       { const c = e.playDebug?.() || {}; G.cam = c.d ? {el:c.el, d:c.d} : null; }   // 놀이 동안만 기계를 가까이서 내려다봄
-      e.playSet({freeze:true, mark:null, at:[27.97, 2.42, PI], act:{k:"claw", lift:1.9}, camLock:0.42}); e.playSet({cam:{yaw:0.42, el:0.36, d:2.1}});   // lift: 기계 윗부분(유리 안)이 잘려 안 보이지 않게
+      e.playSet({freeze:true, mark:null, at:[27.97, 2.42, PI], act:{k:"claw", lift:1.9}, camLock:0.42, camLead:0}); e.playSet({cam:{yaw:0.42, el:0.36, d:2.1}});   /* camLead:0 — 가로 폰에서 시선이 앞으로 밀려 기계가 아래로 잘리던 것 (2026-12-22 감독님 "인형뽑기 누르면 화면이 잘 안보이네") */   // lift: 기계 윗부분(유리 안)이 잘려 안 보이지 않게
       G.tries = 3; G.got = []; G.phase = "aim"; G.t0 = now() + 1200; if(!WFM?.claw?.start()){ later(50, endGame); return; }
       toast("🧸 인형뽑기! 3번", "동그라미로 집게를 옮기고 🪝 버튼으로 내려요", 2600); yuSay("저 토끼 꼭 뽑을 거야! 🐰", 1600);
     }
@@ -3103,8 +3106,16 @@ export function start(api){
       ok:(i, j) => B.water ? B.water(i, j) : true, set:(i, j, h) => { try { B.set(i, j, h); } catch(_){} },
       bump:() => { sfx("bump"); e.playEmote?.("yu", "💦", 900); if(now() - S.boat.say > 5000){ S.boat.say = now(); yuSay(pick(["앗 부딪혔다 😅", "여긴 못 가요~ 🦢", "후진 후진! 😆"]), 1400); } }}}});
     sfx("go"); yuSay("오리배 출발! 내가 저어 볼게 🦢", 1800); npcSay("@boatman", "구명조끼 꼭 입고~ 선착장으로 돌아오면 내려요 😊", 2600);
-    toast("🦢 오리배", "조이스틱으로 저어요 · 선착장에 오면 내리기");
+    /* 길 잃은 아기오리 찾기 (2026-12-22 감독님 "오리배에서는 뭔가 추가 요소가 필요해 보임. 너무 단순해서"): 강 여기저기 떠 있는 🐥 6마리에 배를 대면 구출 */
+    { const ok = B.water || (() => true), ducks = []; for(let n = 0; n < 6; n++){ for(let g = 0; g < 40; g++){ const i = 1.5 + (n + Math.random()) * 31.5 / 6, j = 1.6 + Math.random() * 3.3;
+        if(ok(i, j) && Math.hypot(i - bt[0], j - bt[1]) > 2.4 && ducks.every(d => Math.hypot(d.i - i, d.j - j) > 2.5)){ ducks.push({id:"bd" + n, i, j}); break; } } }
+      S.boat.ducks = ducks; S.boat.got = 0; refreshItems(); }
+    toast("🦢 오리배", `길 잃은 아기오리 ${S.boat.ducks.length}마리를 찾아 줘요 🐥 · 선착장에 오면 내리기`, 3200);
   }
+  function boatDuck(id){ const b = S.boat, d = b?.ducks.find(x => x.id === id); if(!d || d.got) return; d.got = 1; b.got++; const e = E(), n = b.ducks.length; sfx("pick"); e?.playEmote?.("yu", "🐥", 1500);
+    if(b.got < n){ toast(`🐥 아기오리 ${b.got} / ${n}`, b.got === n - 1 ? "한 마리 남았어요!" : "", 1500); yuSay(pick(["아기오리 찾았다! 🐥", "이리 와~ 같이 가자 🐥", "삐약삐약 🐥", "우리 배에 타! 🦢"]), 1400); refreshItems(); return; }
+    refreshItems(); rec.stars++; rec.ducks = (rec.ducks || 0) + 1; save(); sfx("star"); e?.playSet({wig:2200});
+    toast("🐥 아기오리 다 찾았다!", "⭐ +1 · 선착장으로 데려다 줘요", 3000, true); yuSay("다 찾았다!! 엄마 오리한테 데려다 줄게 🦢💕", 2400); }
   function landBoat(){
     const e = E(), B = AREA_MOD.river?.boat, b = S.boat; if(!b) return; S.boat = null; clearInterval(b.fx); try { B?.set(null); } catch(_){}
     const d = B?.dock || [26.2, 4.85, PI]; e?.playSet({act:null, freeze:false, wave:1200, pos:[d[0], d[1], d[2] ?? PI]}); S.busy = false; sfx("pick");
@@ -3346,7 +3357,7 @@ export function start(api){
       const qn = n && sp && sp.f === st.floor && (sp.talk === n.id || Array.isArray(sp.talk) && sp.talk.includes(n.id));   // 할 일 상대가 엘베 앞에 있어도 말 걸기 먼저
       const land = S.boat && st.floor === "river" && now() - S.boat.t0 > 2500 && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) < 1.7;   // 오리배: 선착장 앞이면 내리기
       if(S.boat && Math.hypot(st.i - S.boat.bt[0], st.j - S.boat.bt[1]) > 2.5) S.boat.far = true;
-      { const pq = playing(); if(quitB.hidden === pq) quitB.hidden = !pq; const bh = pq || !!st?.swim; if(buttB.hidden !== bh) buttB.hidden = bh; const bp = Math.min(1, (now() - buttAt) / BUTT_CD); buttB.style.setProperty("--p", bp.toFixed(3)); buttB.classList.toggle("full", bp >= 1); }
+      { const pq = playing(); if(quitB.hidden === pq) quitB.hidden = !pq; const bh = false; if(buttB.hidden !== bh) buttB.hidden = bh; const bp = Math.min(1, (now() - buttAt) / BUTT_CD); buttB.style.setProperty("--p", bp.toFixed(3)); buttB.classList.toggle("full", bp >= 1); }
       let mode = S.sushi ? "sgrab" : S.bike ? (now() - S.bike.t0 > 1200 ? "land" : "") : S.boat ? (land ? "land" : "") : G?.type === "grill" ? "flip" : G?.type === "arcade" ? "mash" : G?.type === "futsal" ? "shoot" : G?.type === "pong" ? "hit" : G?.type === "tennis" ? "" : G?.type === "squirt" ? "squirt" : G?.type === "bumper" ? "bboost" : G?.type === "dodge" ? (G.holder === "yu" ? "dthrow" : "dcatch") : G?.type === "shop" || G?.type === "film" ? "" : G?.type === "race" ? "kick" : G?.type === "claw" ? "grab" : G?.type === "tuho" ? "tuho" : hideAt ? "hide" : PR.chase ? "" : qn ? "talk" : nearElev ? "elev" : retry ? "retry" : booth ? "dress" : myRoom && PR.place ? "place" : use ? "use:" + use.k : n ? "talk" : myRoom ? "room" : !G && !S.busy && PR.down >= 4 && !st.moving && PRANK[st.floor] ? "tidy" : "";
       { const tp = G?.type === "tennis" && G.phase !== "end"; if(tnPad.hidden === tp){ tnPad.hidden = !tp; toastEl.classList.toggle("up", tp); root.classList.toggle("tn", tp); jumpB.style.visibility = tp ? "hidden" : ""; runB.querySelector("b").textContent = tp ? "대시" : "달리기"; }
         const sv = tp && G.phase === "yuserve" ? "1" : tp && G.phase === "toss" ? "2" : ""; if(tp && tnPad.dataset.sv !== sv){ tnPad.dataset.sv = sv; tnPad.querySelector(".d b").textContent = sv === "2" ? "지금!" : sv ? "강서브" : "강타"; tnPad.querySelector(".l b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "로브"; tnPad.querySelector(".p b").textContent = sv === "2" ? "지금!" : sv ? "서브" : "드롭"; } }
@@ -3391,8 +3402,9 @@ export function start(api){
       gameTick(st);
       { const idle = !G && !S.busy && !S.boat; if(idle && S.wasBusy && !pendingFloor){ if(Q || S.goto) setup(); else refreshItems(); } S.wasBusy = !idle; }   // 놀이·놀이기구가 끝나면 할 일 표시 다시
       if(st.swim && st.moving){ rec.strokes = rec.strokes || {}; if(!rec.strokes[S.stroke]){ rec.strokes[S.stroke] = 1; save(); later0(1500, checkBadges); } }
-      { const jm = G?.type === "futsal" ? "pass" : st.swim ? "stroke:" + S.stroke : st.sit ? "stand" : !G && nearSeat(st) ? "sit" : "jump", sk = STROKES[(STROKES.findIndex(x => x[0] === S.stroke) + 1) % STROKES.length];   // 버튼엔 바꿀 영법 (2026-11-28 감독님 "바꾸고 싶은게 나와야지")
-        if(jm !== jumpB.dataset.m){ jumpB.dataset.m = jm; jumpB.querySelector("span").innerHTML = jm === "pass" ? "🤝" : jm === "jump" ? JUMP_SVG : jm === "sit" ? "🪑" : st.swim ? sk[1] : "🧍‍♀️";
+      { const jm = G?.type === "futsal" ? "pass" : st.swim ? "stroke:" + S.stroke : st.sit ? "stand" : "jump", sk = STROKES[(STROKES.findIndex(x => x[0] === S.stroke) + 1) % STROKES.length];   // 버튼엔 바꿀 영법 (2026-11-28 감독님 "바꾸고 싶은게 나와야지")
+        { const hideJ = jm === "stand" || !!S.boat; if(jumpB.classList.contains("nosit") !== hideJ) jumpB.classList.toggle("nosit", hideJ); }   /* 오리배 위 점프 없음 (2026-12-22 감독님 "오리배타면서 점프는 이상해") */
+        if(jm !== jumpB.dataset.m){ jumpB.dataset.m = jm;   /* 앉기·일어나기 버튼 없음 (2026-12-22 감독님 "유나 게임에서는 앉기 일어서기 이런건 없어야지") — 앉은 채면 점프 버튼을 숨김 */ jumpB.querySelector("span").innerHTML = jm === "pass" ? "🤝" : jm === "jump" ? JUMP_SVG : jm === "sit" ? "🪑" : st.swim ? sk[1] : "🧍‍♀️";
           jumpB.querySelector("b").textContent = jm === "pass" ? "패스" : jm === "jump" ? "점프" : jm === "sit" ? "앉기" : st.swim ? sk[2] + "으로" : "일어나기"; jumpB.setAttribute("aria-label", st.swim ? sk[2] + "으로 바꾸기" : jumpB.querySelector("b").textContent); } }
       if(st.moving && !helpT){ helpT = setTimeout(() => { help.style.opacity = 0; }, 5000); }
     },
@@ -3448,12 +3460,15 @@ export function start(api){
   quitB.onclick = () => quitPlay();   // (소리 버튼도 yg-x라 첫 번째로 잡히던 것 고침)
   /* 엉덩이춤 (2026-12-03 감독님 "유나 점프 말고 기분좋을때 엉덩이춤춰야겠다 버튼하나 만들어 자주는 못하고"): 40초에 한 번, 분홍 고리가 다 차면 다시 출 수 있음 */
   const BUTT_CD = 40000; let buttAt = -BUTT_CD;
-  function doButt(){ const e = E(), st = S.st; if(!e || playing() || S.busy || !st || st.swim || st.sit) return; const t = now();
+  function doButt(){ const e = E(), st = S.st; if(!e || !st) return; const t = now();
+    if(playing() || S.busy || S.boat || st.swim || st.sit){   /* 놀이·탈것 중엔 하던 걸 멈추지 않고 엉덩이만 씰룩 (2026-12-22 감독님 "게임 중간에 엉덩이춤은 출수있어야해 전체적으로") */
+      if(t - buttAt < 1500) return; buttAt = t - BUTT_CD + 1500; e.playSet({wig:2200}); sfx("ding"); yuSay(pick(["씰룩씰룩~ 🍑🎶", "신난다~ 🍑", "룰루랄라 🎶"]), 1400);
+      [0, 700, 1400].forEach((ms, n) => later0(ms, () => e.playEmote?.("yu", ["🍑", "🎶", "✨"][n], 800))); return; }
     if(t - buttAt < BUTT_CD){ yuSay(pick(["헉헉 엉덩이 쉬는 중 😆", "조금 있다 또 출게~ 🍑"]), 1100); return; }
     buttAt = t; S.busy = true; e.playSet({freeze:true, act:{k:"butt"}}); sfx("ding"); yuSay(pick(["씰룩씰룩~ 🍑🎶", "기분 좋다~ 엉덩이 춤! 🍑", "룰루랄라 🎶"]), 1800);
     [0, 700, 1500, 2300].forEach((ms, n) => later0(ms, () => e.playEmote?.("yu", ["🍑", "🎶", "💕", "✨"][n], 800)));
     later0(3200, () => { S.busy = false; if(!G && !S.sushi) e.playSet({freeze:false, act:null}); }); }
-  buttB.addEventListener("click", ev => { ev.stopPropagation(); doButt(); });
+  buttB.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); doButt(); });   /* 놀이 중 왼손으로 조이스틱 잡은 채 눌러도 되게 */
   function doJump(){ const e = E(); if(!e) return;
     if(G?.type === "grill"){ flipMeat(); return; }
     if(G?.type === "arcade"){ mash(); return; }
@@ -3467,8 +3482,9 @@ export function start(api){
     if(G?.type === "race"){ rcTap(); return; }
     if(G?.type === "claw"){ grab(); return; }
     if(G?.type === "tuho"){ thThrow(); return; }
+    if(S.boat) return;
     if(S.st?.sit){ e.playSit?.(null); sfx("blip"); return; }
-    { const s = !G && nearSeat(S.st);
+    { const s = null;   /* 의자 앉기 뺌 (2026-12-22) */
       if(s && s.k !== "church" && s.k !== "pew" && (e.playPeople?.() || []).some(q => Math.hypot(q.i - s.i, q.j - s.j) < 0.35)){ yuSay("앗 누가 앉아 있네 😅", 1400); return; }
       if(s && e.playSit?.(s)){ sfx("blip"); S.seatK = s.k; const L = SIT_YU[s.k]; sitPlay(s);
         if(s.k === "church" || s.k === "pew"){ rec.pray = (rec.pray || 0) + 1; save(); checkBadges(); later0(700, () => { yuSay(pick(L), 3200); e.playEmote?.("yu", "🙏", 1800); }); }
